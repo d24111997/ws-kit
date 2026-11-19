@@ -43,7 +43,7 @@ Mỗi cụm:
 
 1. Nêu dữ kiện đã biết — không hỏi lại điều trả lời được bằng code/tài liệu.
 2. Phân tích kỹ thuật nếu tự trả lời được.
-3. Câu hỏi: số hiệu · phạm vi chạm tới · phương án `A/B/C/D` kèm hệ quả · **đề xuất** kèm lý do.
+3. Câu hỏi: phạm vi chạm tới · phương án `A/B/C/D` kèm hệ quả · **đề xuất** kèm lý do. Nhãn `Câu <cụm>.<số>` do panel suy từ cây — không tự đánh số, không đánh số tuần tự toàn thread.
 4. Chừa chỗ `=>` cho người làm.
 
 Câu trong cùng cụm phải độc lập nhau; câu phụ thuộc → cụm sau.

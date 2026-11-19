@@ -9,7 +9,7 @@
 
 | Thành phần | Kit cho gì |
 |---|---|
-| **Skills** | 18 skill (`discuss-*`, `plan-custom`, `test-driven-development`, `to-test-scenario`…) — bản generic, không gắn dự án |
+| **Skills** | 19 skill (`discuss-*`, `plan-custom`, `test-driven-development`, `to-test-scenario`…) — bản generic, không gắn dự án |
 | **Hướng dẫn** | `docs/00` → `docs/07`: workspace convention, cài base tools, headroom, config, secrets, vault, troubleshooting, task store |
 | **Ví dụ tham chiếu** | `docs/examples/opencode.jsonc` (config) + `docs/examples/opencode/` (agents · commands · plugins · references · `cli.json` · `package.json`) — **để đọc, không để cài** |
 | **Vault skeleton** | `vault-template/`: taxonomy 00→12 + templates + `.obsidian` config |
