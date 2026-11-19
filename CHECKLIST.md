@@ -65,7 +65,7 @@ Cần có: `opencode.jsonc` ở chỗ opencode đọc. Không có bản mẫu đ
 
 ## Task store (tuỳ chọn)
 
-> Chỉ khi bạn có một instance TMS thật. Không có → đừng khai block `tms`, và bỏ 3 skill `discuss-*` vì chúng gọi `task_get`/`decision_record`.
+> Chỉ khi bạn có một instance TMS thật. Không có → đừng khai block `tms`, và bỏ các skill `discuss-*` vì chúng gọi `task_get`/`decision_record`.
 
 - [ ] File key (`~/.secrets/tms-api-key`) tồn tại + `chmod 600`
 - [ ] `url` trong block `tms` trỏ `<tms-host>/write/mcp` — không có tiền tố `/read/`

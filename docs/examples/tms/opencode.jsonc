@@ -1,0 +1,6 @@
+// ĐOẠN GHÉP — không phải file config đầy đủ.
+// Ghép khoá `instructions` vào `opencode.jsonc` của project, giữ nguyên các khoá khác.
+// Đường dẫn tính từ gốc repo; file luật lấy từ `docs/examples/tms/TMS_RULES.md`.
+{
+  "instructions": ["docs/general/TMS_RULES.md"]
+}

@@ -6,7 +6,7 @@ description: Mở một cuộc thảo luận mới trên thread TMS — dựng k
 # Skill: `discuss-open-thread`
 
 > **Đường vào "mở cuộc"** của bộ máy thảo luận trên thread.
-> Luật nội dung (cụm · phương án · đề xuất · cách chốt) lấy từ `DISCUSS_TEMPLATE.md` §1 và `TASK_SYSTEM.md` — vị trí hai file ghi ở `AGENTS.md` §0 của repo dự án.
+> Luật nội dung (cụm · phương án · đề xuất · cách chốt) lấy từ `DISCUSS_TEMPLATE.md` §1 và `TASK_SYSTEM.md` — hai file ở `08-task-system/` của vault dự án, chờ chuyển vào guide của TMS (`T-96`); guide đã có nội dung thì đọc ở đó, không đọc bản cũ.
 > Skill này quy định **hình dạng thread**: bao nhiêu comment, comment nào chứa gì, câu hỏi đặt ở đâu.
 > Bản file `discuss-<N>-t<n>.md` là dạng cũ; hai đường vào của nó là `discuss-continue-task` · `discuss-next-task`. Skill này chỉ dùng khi mở thread trên TMS.
 

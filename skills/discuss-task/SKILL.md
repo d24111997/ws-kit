@@ -5,7 +5,7 @@ description: Thảo luận có cấu trúc gắn với task của workspace — 
 
 # Skill: `discuss-task`
 
-> Quy trình gốc: `TASK_SYSTEM.md` §5 · §6 · §7 · §8 · §9 · §10. Khung file: `DISCUSS_TEMPLATE.md`. Vị trí hai file này ghi ở `AGENTS.md` §0 của repo dự án.
+> Quy trình gốc: `TASK_SYSTEM.md` §5 · §6 · §7 · §8 · §9 · §10. Khung file: `DISCUSS_TEMPLATE.md`. Hai file này ở `08-task-system/` của vault dự án, chờ chuyển vào guide của TMS (`T-96`); guide đã có nội dung thì đọc ở đó, không đọc bản cũ.
 
 ## Nguyên tắc
 

@@ -40,7 +40,13 @@ tags:
 
 ---
 
-## 2. Đọc gì trước tiên?
+## 2. Quy trình làm việc
+
+- **Gọi TMS** — hướng dẫn ở `tms://guide` (MCP resource) hoặc `GET https://<tms-host>/guide.md`. Luồng nhận task → làm rõ → các phase → thảo luận → chốt quyết định nằm ở đó.
+- **Task · quyết định · thảo luận** sống trong store của TMS, không nằm trong file của vault này. Ngoại lệ: tầng vận hành không lên store (lý do một lần, phương án đã loại, diễn biến hỏi–đáp) — ghi ở file thảo luận trong vault.
+- Không chép nội dung guide vào vault; đổi quy trình thì sửa guide.
+
+## 3. Đọc gì trước tiên?
 
 Khi mới vào vault, đọc theo thứ tự:
 
@@ -50,7 +56,7 @@ Khi mới vào vault, đọc theo thứ tự:
 
 ---
 
-## 3. Liên kết tới Project Repos
+## 4. Liên kết tới Project Repos
 
 Mỗi project repo có `AGENTS.md` riêng — **phải đọc file đó** trước khi code.
 
@@ -67,7 +73,7 @@ Mỗi project repo có `AGENTS.md` riêng — **phải đọc file đó** trư�
 
 ---
 
-## 4. Documentation Map
+## 5. Documentation Map
 
 | Nếu cần... | Đọc ở đây |
 |---|---|
@@ -83,7 +89,7 @@ Mỗi project repo có `AGENTS.md` riêng — **phải đọc file đó** trư�
 
 ---
 
-## 5. Conventions
+## 6. Conventions
 
 - **ADRs** follow template tại `_templates/adr-template.md`
 - **Flow docs** follow pattern: sequence diagram → steps → error codes → reference
@@ -116,4 +122,5 @@ Mỗi project repo có `AGENTS.md` riêng — **phải đọc file đó** trư�
 
 | Date | Change |
 |------|--------|
+| 2026-11-19 | Thêm §2 "Quy trình làm việc" — trỏ guide của TMS, không chép nội dung; đánh số lại §3–§6 (`T-95/D-17`) |
 | <YYYY-MM-DD> | Khởi tạo vault skeleton (từ ws-kit) |

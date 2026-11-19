@@ -9,9 +9,9 @@
 
 | Thành phần | Kit cho gì |
 |---|---|
-| **Skills** | 19 skill (`discuss-*`, `plan-custom`, `test-driven-development`, `to-test-scenario`…) — bản generic, không gắn dự án |
+| **Skills** | bộ skill (`discuss-*`, `plan-custom`, `test-driven-development`, `to-test-scenario`…) — bản generic, không gắn dự án |
 | **Hướng dẫn** | `docs/00` → `docs/07`: workspace convention, cài base tools, headroom, config, secrets, vault, troubleshooting, task store |
-| **Ví dụ tham chiếu** | `docs/examples/opencode.jsonc` (config) + `docs/examples/opencode/` (agents · commands · plugins · references · `cli.json` · `package.json`) — **để đọc, không để cài** |
+| **Ví dụ tham chiếu** | `docs/examples/opencode.jsonc` (config) + `docs/examples/opencode/` (agents · commands · plugins · references · `cli.json` · `package.json`) + `docs/examples/tms/` (file luật cứng + đoạn `instructions` cho project dùng TMS) — **để đọc, không để cài** |
 | **Vault skeleton** | `vault-template/`: taxonomy 00→12 + templates + `.obsidian` config |
 | **Script** | `scripts/new-vault.sh` — tạo vault mới từ `vault-template/` |
 | **Snippets** | `snippets/zsh-ws.zsh` — helper git đa repo (lazygit + tmux: `lgall`/`wsst`) |

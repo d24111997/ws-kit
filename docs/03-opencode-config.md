@@ -20,6 +20,7 @@
 | Skills | chỉ đường dẫn tới skill | skill không hiện |
 | Permissions | chặn/hỏi những lệnh nguy hiểm (`git push`, `rm -rf`…) | chạy được mọi thứ — kể cả thứ bạn không muốn |
 | MCP servers | tool ngoài (obsidian, serena, headroom, chrome, task store) | không có tool tương ứng |
+| `instructions` | nạp **sẵn** nội dung file vào prompt của mọi phiên mở trong repo — khác `AGENTS.md` ở chỗ không phụ thuộc client có đọc `AGENTS.md` hay không | luật chỉ nằm trong file, agent phải tự đi đọc mới biết |
 
 Mỗi khối dưới đây là *cần gì*, không phải *viết thế nào*.
 
@@ -54,6 +55,18 @@ Mỗi server là một mục: loại (tiến trình local hay remote HTTP), lệ
 - Key cho MCP thường phải là **file** chứ không phải env: service có thể được spawn không kèm env của shell bạn → biến rỗng → server `Connection closed`. Xem [docs/04](04-secrets.md) §2.
 - Server remote cần **một instance thật** phía server. Kit ship hình dạng, không ship instance; không có instance thì đừng khai (hoặc tắt tường minh) — chi tiết ở [docs/07](07-task-store.md).
 - Đường ghi và đường đọc có thể là hai endpoint khác nhau. Đừng tự thêm tiền tố đoán ra — sai là `404`.
+
+### `instructions`
+
+Mảng đường dẫn **tương đối từ gốc repo**; nội dung mỗi file được chèn vào prompt của mọi phiên mở trong repo, **không cần agent gọi gì**.
+
+```jsonc
+"instructions": ["docs/general/TMS_RULES.md"]
+```
+
+Dùng khi có luật phải có hiệu lực **trước** lời gọi tool đầu tiên (ví dụ luật của TMS — [docs/07](07-task-store.md) §2). Khác `AGENTS.md` ở chỗ: client nào không đọc `AGENTS.md` thì vẫn nhận `instructions`.
+
+Đừng nhét nội dung dài vào đây: file được nạp mỗi phiên, kể cả phiên không liên quan. Một file luật cứng khoảng 1K là đủ; phần giải thích để ở tài liệu thường.
 
 ## 3. Biến thể model (reasoning + temperature)
 

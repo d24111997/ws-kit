@@ -53,20 +53,12 @@ Mỗi repo có bộ tài liệu riêng:
 - **Vault**: tài liệu cross-project + quyết định chung + ký ức dài hạn.
 - **Artifact** (discuss/plan/handover/review reports): ghi tại thời điểm, không sửa lại — để truy vết quyết định.
 
-## 6. Vòng đời task (gợi ý)
+## 6. Vòng đời task
 
-1. **Discuss** — làm rõ yêu cầu, log vào `discuss-<N>-t<n>.md` (trong repo/worktree).
-2. **Plan** — plan.md với vertical slices.
-3. **Build** — implement theo TDD, từng slice.
-4. **Review** — impl-review → test coverage → code review + security (song song).
-5. **Verify** — full test suite + lint + build.
-6. **Handover** — `docs/handover/HANDOVER_N_*.md` khi kết thúc session.
+Nhận task → làm rõ → các phase → chốt quyết định. **Chi tiết các phase và luật của từng phase nằm trong guide của TMS** (`tms://guide` · `GET https://<tms-host>/guide.md`) — kit không chép lại; đổi quy trình thì sửa guide, không sửa file này.
 
-- Trạng thái task và quyết định nằm trong **task store** (MCP `tms`) khi workspace có instance;
-  thảo luận và plan vẫn là file md trong git — xem `docs/07-task-store.md`.
-- Không có instance → quy trình chạy bằng file như cũ: bỏ block `tms` và ba skill `discuss-*`.
-
-> Các bước trên được hỗ trợ bởi bộ agents/commands/skills trong `ws-kit` (jack, planner, developer, ... — xem `docs/03-opencode-config.md`).
+- Trạng thái task, quyết định, thảo luận nằm trong **TMS** (task store, MCP `tms`); hướng dẫn và danh sách tool đọc ở guide, phần nối client ở `docs/07-task-store.md`.
+- Các bước trên được hỗ trợ bởi bộ agents/commands/skills trong `ws-kit` (jack, planner, developer, … — xem `docs/03-opencode-config.md`).
 
 ---
 

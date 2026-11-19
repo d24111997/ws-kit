@@ -1,39 +1,42 @@
-# 07 — Task store qua MCP (`tms`)
+# 07 — TMS (task store) — nối client
 
-> Kit ship ba skill `discuss-*` gọi tool của một **task store** (`task_get` · `decision_record` · …).
-> Kit **không** ship task store đó. File này mô tả hình dạng client và cách kiểm.
-> Không có instance → xem §7.
+> Kit ship các skill `discuss-*` gọi tool của **TMS**. Kit **không** ship TMS, và **không** chép nội dung của nó.
+> Hướng dẫn dùng TMS — luồng làm việc, danh sách tool, quyền của từng đường, dựng máy mới, mã lỗi — đọc ở `tms://guide` (MCP resource) hoặc `GET https://<tms-host>/guide.md`.
+> File này chỉ giữ phần thuộc về **máy khách**: khai MCP trong config, chỗ lưu key, một lệnh kiểm.
 
 ---
 
 ## 1. Vai trò
 
-Task store giữ dữ kiện của task ngoài file: `project` · `task` · `decision`, mỗi task một số hiệu `T-<n>`, mỗi quyết định một số `D-<n>` do store cấp. Văn xuôi (mục tiêu, phạm vi, đầu ra, lý do quyết định) vẫn ở file thảo luận/plan trong vault.
+TMS giữ dữ kiện làm việc ngoài file: task (số `T-<n>`) · quyết định (`D-<n>`) · thread và cây comment. Số hiệu do store cấp; không đánh tay.
 
-Hệ quả với agent: đọc tiến độ bằng `task_list` / `task_get`, ghi trạng thái bằng `task_update`, khoá quyết định bằng `decision_record` — **không** sửa file task bằng tay.
+Hệ quả với agent: đọc tiến độ và quyết định bằng tool, ghi bằng tool — **không** sửa file để mô phỏng trạng thái task.
 
-## 2. Hợp đồng tool
+## 2. Bắt buộc với project dùng TMS
 
-6 tool: `task_list` · `task_get` · `task_create` · `task_update` · `decision_record` · `decision_list`.
+Project nào dùng TMS thì phải có **một file luật cứng** nạp sẵn, và **một dòng trỏ guide** trong `AGENTS.md` của project. Ba việc:
 
-Kit nêu **việc cần làm với tool**, không chép chữ ký tham số: store có thể đổi tham số mà không đổi tên tool — chép vào kit thì mỗi lần store đổi lại phải sửa kit. Hình dạng tham số theo tài liệu của instance đang dùng.
+1. Copy `docs/examples/tms/TMS_RULES.md` vào repo, đặt tên `TMS_RULES.md`. Đường dẫn tuỳ project (ví dụ `docs/general/TMS_RULES.md`, `.opencode/TMS_RULES.md`).
+2. Khai trong `opencode.jsonc` của project — đoạn mẫu: `docs/examples/tms/opencode.jsonc`.
 
-- **Đọc** — `task_list` cho tiến độ · `task_get` cho một task (đọc được từng mục, không nhất thiết kéo cả thân) · `decision_list` cho quyết định (phân trang khi nhiều).
-- **Ghi** — `task_create` tạo task · `task_update` sửa task (sửa được từng mục, một lời gọi là một transaction; sửa một dòng thì không gửi lại cả thân task) · `decision_record` khoá quyết định.
-- **Nhiều máy cùng ghi** — store có khoá lạc quan: đọc trước khi ghi, lệch thì không ghi và báo lại.
+   ```jsonc
+   "instructions": ["docs/general/TMS_RULES.md"]
+   ```
 
-## 3. Đường vào
+3. Trong `AGENTS.md` của project, thêm **một mục** trỏ guide:
 
-| Đường | Server | Quyền | Dùng khi |
-|---|---|---|---|
-| `/write/mcp` | `tmsd` | 6 tool: tạo · đọc · sửa task, ghi · đọc quyết định | Agent làm việc — đường chính |
-| `/sse` + `/messages/` | `postgres-mcp` | chỉ `SELECT` trên `task` · `decision` · `project` | Cần truy vấn SQL thô |
+   ```
+   ## Quy trình làm việc
+   Gọi TMS — hướng dẫn ở tms://guide hoặc GET https://<tms-host>/guide.md
+   ```
 
-Hai đường **khác gốc**, không có tiền tố chung: đọc ở `/sse`, ghi ở `/write/mcp`. Gọi `/read/sse` hay `/read/write/mcp` → `404`.
+Vì sao phải nạp sẵn thay vì để agent tự đọc guide: luật như "không tự đóng task" phải có hiệu lực **trước** lời gọi tool đầu tiên; guide nằm sau một lời gọi tool.
 
-Xác thực: bearer key **theo máy**. Store chỉ giữ `sha256` của key; key thô in ra đúng một lần lúc tạo, không xem lại được.
+Vì sao file giữ ngắn: nó được chèn vào mọi phiên, kể cả phiên không liên quan TMS. Toàn văn quy trình ở guide, không ở file này.
 
-## 4. Khai trong config
+**Không** đặt file này ở config global: global nạp vô điều kiện cho mọi phiên của mọi project, kể cả project không dùng TMS.
+
+## 3. Khai trong config
 
 Hình dạng block (ví dụ tham chiếu trong `docs/examples/opencode.jsonc`, §`mcp.servers`):
 
@@ -47,11 +50,11 @@ Hình dạng block (ví dụ tham chiếu trong `docs/examples/opencode.jsonc`, 
 }
 ```
 
-- `url` phải trỏ `/write/mcp`; `<tms-host>` là host thật của instance.
+- `url` trỏ `/write/mcp` — đường ghi. Đường đọc SQL thô (nếu instance có) là một server riêng, xem guide.
 - Key đọc bằng `{file:}` chứ không `{env:}`: opencode service có thể được macOS spawn không kèm env của shell, làm MCP nhận key rỗng rồi fail `Connection closed` (xem `docs/04-secrets.md` §2).
-- `codemode: false` để tool hiện native (`task_get`, …) đúng như skill mô tả.
+- `codemode: false` để tool hiện native đúng như skill mô tả.
 
-## 5. Lưu key
+## 4. Lưu key
 
 ```bash
 mkdir -p ~/.secrets
@@ -59,11 +62,11 @@ printf '%s' '<key>' > ~/.secrets/tms-api-key
 chmod 600 ~/.secrets/tms-api-key
 ```
 
-Nếu nhóm của bạn có runbook riêng cho task store, chỗ lưu key do runbook quyết định — chỉ cần đường dẫn trong `{file:}` khớp. Không đưa key qua chat, không commit vào repo.
+Đường dẫn trong `{file:}` phải khớp chỗ lưu. Không đưa key qua chat, không commit vào repo.
 
 Nhãn key nên đặt **đúng tên máy** (`macbook-pro`, `mac-mini`, …): nhãn là thứ duy nhất để chọn đúng key khi cần thu hồi.
 
-## 6. Kiểm và lỗi thường gặp
+## 5. Kiểm và lỗi thường gặp
 
 ```bash
 KEY=$(cat ~/.secrets/tms-api-key)
@@ -75,17 +78,11 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST https://<tms-host>/write/mcp \
 |---|---|---|
 | `200` / `4xx` có JSON-RPC | Qua được cổng xác thực | Lỗi còn lại là của tool, đọc message |
 | `401` | Thiếu header · key sai · key đã thu hồi | Kiểm `Authorization: Bearer <key>`; xem danh sách key còn hiệu lực, tạo key mới nếu mất |
-| `404` | Gọi đường đọc có tiền tố, hoặc đường ghi sai | Đọc `/sse` + `/messages/`, ghi `/write/mcp` |
+| `404` | Sai đường | Đọc đường ghi ở guide; gọi đường đọc có tiền tố là 404 |
 | `429` | Vượt rate limit | Giãn nhịp; hạn mức tính theo IP nên nhiều agent cùng máy dùng chung |
 
-Thu hồi là **mềm**: dòng key giữ nguyên, chỉ đặt mốc thu hồi; key đó trả `401` ngay từ lời gọi kế tiếp.
+## 6. Không có instance
 
-## 7. Khi chưa có instance
+TMS là hạ tầng làm việc của workspace, không phải thành phần tuỳ chọn. Chưa có instance thì dựng theo mục "dựng máy mới" trong guide; đừng khai `url` giả để "cho đủ bộ" — agent sẽ thử, fail, rồi coi như task không đọc được.
 
-Task store là thành phần tuỳ chọn của workspace. Không có instance thì:
-
-1. Bỏ block `tms` khỏi config (hoặc để `"disabled": true`).
-2. Bỏ ba skill `discuss-task` · `discuss-continue-task` · `discuss-next-task` khỏi thư mục skill bạn dùng — chúng gọi tool không tồn tại, agent sẽ lặp lại lời gọi lỗi.
-3. Giữ nguyên phần còn lại: skill, agent, vault, plan/SCN không phụ thuộc task store.
-
-Đừng khai `url` giả để "cho đủ bộ": agent sẽ thử, fail, rồi coi như task không đọc được — tốn một vòng debug vô ích.
+Nếu chỉ dùng kit để dựng thử mà chưa muốn dựng TMS: bỏ các skill `discuss-*` khỏi thư mục skill, phần còn lại (agent · vault · plan · test) không phụ thuộc TMS.
