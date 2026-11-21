@@ -6,23 +6,24 @@
 
 ## 1. Repo layout
 
-- Tất cả repo nằm trong 1 workspace chung (ví dụ `~/Documents/<workspace>/`) theo pattern `NN.<tên-repo>` (NN = số thứ tự 2 chữ số).
-- Mỗi repo là một git repo độc lập, có `AGENTS.md` riêng ở root.
-- Vault (Obsidian) nằm riêng ở `~/Documents/<Tên-vault>/`.
+- Repo nằm trong một workspace chung, chia theo dự án: `~/Documents/<workspace>/<NN>-<dự án>/<repo>` (NN = số thứ tự 2 chữ số của dự án).
+- Tên repo đặt theo vai trò (`hris-docs`, `inngo-be`, `inngo-fe-ops`…); bên trong dự án không đánh số, để thêm/bớt repo không phải sửa path.
+- Mỗi repo là một git repo độc lập, có `AGENTS.md` riêng ở root; folder dự án chỉ là chỗ nhóm.
+- Vault (Obsidian) là một repo nằm trong dự án của nó.
 - **Git repo local-only** (không remote — sinh tự động khi setup):
   - `~/.config/opencode` — config (`git init` + commit đầu)
   - `<skills-path>` — skills (`git init`, nếu bạn giữ bản riêng)
-  - `~/Documents/<Tên-vault>` — vault (`new-vault.sh` tự `git init`)
+  - `~/Documents/<workspace>/<NN>-<dự án>/<repo>` — vault (`new-vault.sh` tự `git init`)
   - Muốn backup → tự thêm remote private (không bắt buộc).
 
 ## 2. Worktree
 
-Khi làm task lớn, tạo worktree **cạnh repo** (mirror path):
+Khi làm task lớn, tạo worktree **trong thư mục dự án**, mỗi repo một nhánh con để hai repo không đụng tên nhánh:
 
 ```bash
-git worktree add -b <branch> ../<repo>.wt/<branch> <base-branch>
+git worktree add -b <branch> <dự án>/_worktrees/<repo>/<branch> <base-branch>
 # ví dụ:
-git worktree add -b feat_week_1/my-task ../my-repo.wt/feat_week_1/my-task origin/dev
+git worktree add -b feat_week_1/my-task 10.Projects/01-hris/_worktrees/hris-docs/feat_week_1/my-task origin/dev
 ```
 
 - Naming convention branch: `feat_week_N/<task-name>` — đổi cho khớp team bạn.

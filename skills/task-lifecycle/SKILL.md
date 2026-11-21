@@ -27,7 +27,7 @@ description: Chạy lifecycle cho một task TO — collect context, worktree, d
 
 1. **COLLECT CONTEXT**
    - Đọc `docs/` theo thứ tự: SYSTEM_CONTEXT → DOMAIN_REFERENCE để biết context tổng quan dự án
-   - Đọc tài liệu theo hướng dẫn ở `/Users/dungpham/Documents/ECG/AGENTS.md` (vault ECG — truy cập bằng file path) để nắm context dự án
+   - Đọc tài liệu theo hướng dẫn ở `/Users/dungpham/Documents/10.Projects/03-inngo/inngo-vault/AGENTS.md` (vault ECG — truy cập bằng file path) để nắm context dự án
    - Đọc `AGENTS.md` để nắm operational commands
    - Task TO → hỏi luôn: "Cần worktree không? Branch name? Base từ branch nào? Repo nào (BE/FE customer/FE ops)?"
    - **Confirm cả tên branch + base branch.** Không tự đoán base branch.
@@ -37,7 +37,7 @@ description: Chạy lifecycle cho một task TO — collect context, worktree, d
 2. **WORKTREE SETUP** (nếu cần)
    - Cho mỗi repo:
      ```bash
-     git worktree add -b feat_week_N/<task> ../<repo>.wt/feat_week_N/<task> <base-branch>
+     git worktree add -b feat_week_N/<task> <dự án>/_worktrees/<repo>/feat_week_N/<task> <base-branch>
      ```
    - `<base-branch>` là branch đã được user confirm ở phase COLLECT CONTEXT. Không tự động dùng `dev`.
    - Setup dev env:
@@ -48,7 +48,7 @@ description: Chạy lifecycle cho một task TO — collect context, worktree, d
    - **Toàn bộ các phase sau (DISCUSS → PLAN → BUILD → ...) chạy trong worktree.**
 
 3. **DISCUSS** (trong worktree — hoặc repo gốc nếu không worktree)
-   - Đọc các tài liệu liên quan đến yêu cầu trong specs (trong vault ECG — root: `/Users/dungpham/Documents/ECG/`) và các source code liên quan (trong BE và FE nếu cần thiết)
+   - Đọc các tài liệu liên quan đến yêu cầu trong specs (trong vault ECG — root: `/Users/dungpham/Documents/10.Projects/03-inngo/inngo-vault/`) và các source code liên quan (trong BE và FE nếu cần thiết)
    - Dùng skill `discuss-task` để làm rõ yêu cầu. Cách ghi theo mô hình người làm đang dùng cho task đó: **file** — mở file mới bằng `discuss-next-task`, ghi tiếp file đang mở bằng `discuss-continue-task`, log Q&A ra `discuss-<N>-t<n>.md` **tại thư mục hiện tại (worktree)**; **thread TMS** — `discuss-open-thread`, hỏi/đáp bằng comment. Không tự đổi mô hình giữa đường.
    - Quyết định đã chốt phải ghi về task bằng `decision_record` (store cấp `D-<n>`) — file thảo luận chỉ giữ *vì sao* và *phương án đã loại*.
    - Walk decision tree — không nhảy vào plan/code khi chưa hết ambiguity
@@ -58,7 +58,7 @@ description: Chạy lifecycle cho một task TO — collect context, worktree, d
    - Jack viết `plan-context.md` — dump các quyết định đã confirm, trade-off đã loại bỏ, ambiguous points đã resolve, boundaries implicit
    - Lưu ý trong plan-context.md:
      - Mock → API real: Liệt kê component nào đang dùng mock data (localStorage/hardcode), map sang API endpoint tương ứng (có sẵn hay cần tạo mới). Plan phải có slice riêng để migration.
-     - Hướng test: Ghi rõ *"Đọc `test-plan-general.md` trong vault (`/Users/dungpham/Documents/ECG/11_Testing/test-plan-general.md`) để biết test strategy — Classicist ưu tiên, Mockist chỉ khi bất khả thi."*
+     - Hướng test: Ghi rõ *"Đọc `test-plan-general.md` trong vault (`/Users/dungpham/Documents/10.Projects/03-inngo/inngo-vault/11_Testing/test-plan-general.md`) để biết test strategy — Classicist ưu tiên, Mockist chỉ khi bất khả thi."*
    - Spawn subagent `planner`: subagent(agent="planner", description="Create implementation plan",
        prompt="Create detailed plan. Read plan-context.md + collect context. Follow plan-custom skill. Output plan.md")
    - Sử dụng persona `planner.md`
@@ -86,7 +86,7 @@ description: Chạy lifecycle cho một task TO — collect context, worktree, d
         prompt="Implement changes per plan.md.
                 Đọc `AGENTS.md` + `docs/general/*.md` (nếu có) rồi load skill test-driven-development, incremental-implementation.
                 Đọc plan.md, coding rules, boundaries, testing guide.
-                Đọc `test-plan-general.md` trong vault (`/Users/dungpham/Documents/ECG/11_Testing/test-plan-general.md`)
+                Đọc `test-plan-general.md` trong vault (`/Users/dungpham/Documents/10.Projects/03-inngo/inngo-vault/11_Testing/test-plan-general.md`)
                 để biết test strategy — Classicist ưu tiên, Mockist chỉ khi bất khả thi.
                 Implement từng slice theo TDD.
                 Sau mỗi slice báo Jack OK. Sau hết slices báo BUILD DONE."
@@ -130,7 +130,7 @@ description: Chạy lifecycle cho một task TO — collect context, worktree, d
       ```
       subagent(agent="test-engineer", description="Analyze test coverage",
            prompt="Analyze test coverage for changes in plan.md. Identify gaps, write missing tests, output test-coverage-*.md.
-                   Đọc `test-plan-general.md` trong vault (`/Users/dungpham/Documents/ECG/11_Testing/test-plan-general.md`)
+                   Đọc `test-plan-general.md` trong vault (`/Users/dungpham/Documents/10.Projects/03-inngo/inngo-vault/11_Testing/test-plan-general.md`)
                    để biết test strategy — Classicist ưu tiên, Mockist chỉ khi bất khả thi.")
       ```
    - **Resume (re-verify):**
