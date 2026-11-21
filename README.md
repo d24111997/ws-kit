@@ -11,7 +11,7 @@
 |---|---|
 | **Skills** | bộ skill (`discuss-*`, `plan-custom`, `test-driven-development`, `to-test-scenario`…) — bản generic, không gắn dự án |
 | **Hướng dẫn** | `docs/00` → `docs/07`: workspace convention, cài base tools, headroom, config, secrets, vault, troubleshooting, task store |
-| **Agent · command · reference** | `agents/` (11) · `commands/` (7) · `references/` (10) — nội dung **sống**: máy đọc thẳng từ kit (xem §Dùng agent của kit). Agent không mang `model` |
+| **Agent · command · reference** | `agents/` (11) · `commands/` (3) · `references/` (10) — nội dung **sống**: máy đọc thẳng từ kit (xem §Dùng agent của kit). Agent không mang `model` |
 | **Ví dụ tham chiếu** | `docs/examples/opencode.jsonc` (config) + `docs/examples/opencode/` (plugins · `cli.json` · `package.json` · `AGENTS.md`) + `docs/examples/tms/` (file luật cứng + đoạn `instructions`) — **để đọc, không để cài** |
 | **Vault skeleton** | `vault-template/`: taxonomy 00→12 + templates + `.obsidian` config |
 | **Script** | `scripts/new-vault.sh` — tạo vault mới từ `vault-template/` |

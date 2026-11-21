@@ -44,7 +44,7 @@ Cần có: `opencode.jsonc` ở chỗ opencode đọc. Không có bản mẫu đ
 
 - [ ] `skills` trong config trỏ tới đúng thư mục (clone kit, hoặc thư mục riêng của bạn)
 - [ ] Trong opencode: skill hiện trong danh sách skill khả dụng
-- [ ] Chạy thử một skill (`/plan-custom`, `/discuss-task`) → chạy được
+- [ ] Chạy thử một skill (bảo agent load `plan-custom`; hoặc `/discuss-next-task`) → chạy được
 
 ## Secrets + account
 
