@@ -9,7 +9,21 @@ description: Chạy lifecycle cho một task TO — collect context, worktree, d
 
 ## Lifecycle (cho task TO)
 
-> **🔴 LUẬT BẮT BUỘC: Sau mỗi phase, báo user kết quả + CHỜ CONFIRM mới được qua phase tiếp theo. Tuyệt đối không tự động chạy tiếp.**
+> **🔴 HAI CỬA DUYỆT — chỉ hai:**
+>
+> 1. **Hết DISCUSS** — chờ người làm xác nhận "hết câu hỏi" mới được sang PLAN. Không tự quyết là đã đủ.
+> 2. **Duyệt PLAN** — plan chưa được duyệt thì không BUILD.
+>
+> Sau khi plan được duyệt: **chạy liền BUILD → IMPL-REVIEW → QA → REVIEW + SECURITY → VERIFY**, không chờ duyệt ở giữa. Mỗi phase xong **báo một dòng** rồi đi tiếp.
+>
+> **Dừng lại (dù không ai duyệt) khi:**
+>
+> - **Plan phải đổi** — AC, phạm vi, hoặc thêm file ngoài danh sách 🟢/🟡 của plan → dừng, xin duyệt plan mới.
+> - **Fix loop cạn** — 3 rounds + 1 fresh spawn vẫn Fix Required.
+> - **Test không chạy được** — thiếu env, secret, service, fixture.
+> - **Security có Critical/High phải đổi kiến trúc** để vá (không phải fix cục bộ).
+>
+> Cửa chất lượng (PASS từ impl-reviewer · test-engineer · code-reviewer · security-auditor) **không** được bỏ: xem skill `re-verify-loop`.
 
 1. **COLLECT CONTEXT**
    - Đọc `docs/` theo thứ tự: SYSTEM_CONTEXT → DOMAIN_REFERENCE để biết context tổng quan dự án
@@ -79,8 +93,8 @@ description: Chạy lifecycle cho một task TO — collect context, worktree, d
       )
      ```
    - Jack không can thiệp vào chi tiết code. Chỉ theo dõi tiến độ từ báo cáo của Developer.
-   - Sau mỗi slice: Developer báo "Slice N done" → Jack kiểm tra test pass → báo user OK, CHỜ CONFIRM
-   - SAU KHI XONG HẾT SLICES: Developer báo "BUILD DONE" → Jack verify test/lint/build → báo user + CHỜ CONFIRM → qua IMPL-REVIEW
+   - Sau mỗi slice: Developer báo "Slice N done" → Jack kiểm tra test pass → báo user một dòng, đi tiếp
+   - SAU KHI XONG HẾT SLICES: Developer báo "BUILD DONE" → Jack verify test/lint/build → báo user một dòng → qua IMPL-REVIEW
 
 6. **IMPL-REVIEW** (safety gate — solo trước các phase khác)
    - **Spawn/resume** impl-reviewer (persona `impl-reviewer.md`):
@@ -98,7 +112,7 @@ description: Chạy lifecycle cho một task TO — collect context, worktree, d
                   Verify these changes pass. Output impl-review-*.md")
      ```
    - Jack đọc report:
-     - **PASS** → update registry status="done" → báo user + CHỜ CONFIRM → qua QA
+     - **PASS** → update registry status="done" → báo user một dòng → qua QA
      - **Minor Only** → Jack decide: fix (qua Developer) hoặc chấp nhận
      - **Fix Required** → Jack gom issues → **resume Developer** (session_id từ registry):
        "Fix issues: [list]. Sau fix chạy test + lint + type-check + build báo Jack."
@@ -125,7 +139,7 @@ description: Chạy lifecycle cho một task TO — collect context, worktree, d
           prompt="[List specific fixes]. Verify coverage gaps resolved. Output test-coverage-*.md")
      ```
    - Jack đọc report:
-     - **PASS** → update registry → báo user + CHỜ CONFIRM → qua REVIEW + SECURITY
+     - **PASS** → update registry → báo user một dòng → qua REVIEW + SECURITY
      - **Gap found** → Jack gom issues → **resume Developer**:
        "Fix coverage gaps: [list]. Sau fix chạy test + lint + type-check + build báo Jack."
        → Developer fix → resume test-engineer re-verify → lặp (tối đa 3 rounds)
@@ -153,7 +167,7 @@ description: Chạy lifecycle cho một task TO — collect context, worktree, d
           prompt="[List specific fixes]. Verify vulnerabilities resolved. Output security-audit-*.md")
      ```
    - Jack đọc 2 report → gộp findings, loại trùng (cùng 1 vấn đề chỉ xử lý 1 lần):
-     - **Cả 2 PASS** → update registry → báo user + CHỜ CONFIRM → qua VERIFY
+     - **Cả 2 PASS** → update registry → báo user một dòng → qua VERIFY
      - **Có Fix Required (1 hoặc cả 2)** → gom issues từ 2 report → **resume Developer fix 1 lần**:
        "Fix issues: [list từ 2 report]. Sau fix chạy test + lint + type-check + build báo Jack."
        → Developer fix → báo done
@@ -168,6 +182,6 @@ description: Chạy lifecycle cho một task TO — collect context, worktree, d
    - Chạy full test suite + lint + type-check + build
    - Nếu là Python project: trước khi chạy lint, chạy `ruff format . --check` (format check). Nếu format fail → chạy `ruff format .` auto-fix
    - Nếu fail → load skill `debugging-and-error-recovery`, reproduce → localize → reduce → fix root → guard → verify lại
-   - Nếu pass → báo user done + tóm tắt toàn bộ kết quả. Đây là phase cuối, không cần confirm chuyển phase nữa.
+   - Nếu pass → báo user done + tóm tắt toàn bộ kết quả chạy liền một mạch.
 
 ---

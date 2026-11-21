@@ -1,0 +1,108 @@
+# Registry của subagent — `subagent-registry.json`
+
+> File này là bản duy nhất cho cấu trúc và luật của registry. `jack` giữ phần tóm tắt; persona khác chỉ đọc nhánh `test` theo `~/.config/opencode/references/test-registry.md`.
+
+### File: `<plan-folder>/subagent-registry.json`
+
+Jack tạo và quản lý file này xuyên suốt lifecycle. File giữ **hai nhánh độc lập**:
+
+- `subagents` — `session_id` (child session ID) của từng subagent để resume, tránh spawn lại. **Chỉ Jack ghi.**
+- `test` — tham số chạy test (`config`) và lịch sử chạy test (`runs` · `last`). **Mọi persona ghi nhánh này** qua `~/.config/opencode/bin/registry write` (luật đầy đủ: `~/.config/opencode/references/test-registry.md`); Jack không phải người ghi hộ, và Jack **không** chạy test bằng tay rồi tự viết mục `runs`.
+
+> Ghi chú: tool v2 là `subagent` — spawn bằng `subagent(agent=..., description=..., prompt=...)`; resume child session bằng cách truyền lại `sessionID` đã lưu.
+
+### Structure
+
+```json
+{
+  "project": "<project-name>",
+  "task": "<task-name>",
+  "created_at": "<ISO-datetime>",
+  "workspace": { "repo": "<BE|FE customer|FE ops>", "branch": "feat_week_N/<task>", "worktree": true },
+  "subagents": {
+    "developer": {
+      "session_id": "ses_dev01",
+      "role": "developer",
+      "status": "active",
+      "round": 1,
+      "notes": "Persistent — tồn tại đến hết lifecycle"
+    },
+    "impl-reviewer": {
+      "session_id": "ses_ir01",
+      "role": "impl-reviewer",
+      "status": "done",
+      "round": 2,
+      "last_result": "pass",
+      "notes": ""
+    },
+    "test-engineer": {
+      "session_id": "ses_te01",
+      "role": "test-engineer",
+      "status": "pending",
+      "round": 0,
+      "last_result": null,
+      "notes": ""
+    },
+    "code-reviewer": {
+      "session_id": "ses_cr01",
+      "role": "code-reviewer",
+      "status": "pending",
+      "round": 0,
+      "last_result": null,
+      "notes": ""
+    },
+    "security-auditor": {
+      "session_id": "ses_sa01",
+      "role": "security-auditor",
+      "status": "pending",
+      "round": 0,
+      "last_result": null,
+      "notes": ""
+    }
+  },
+  "test": {
+    "config": {
+      "fingerprint_paths": ["src/", "tests/", "migrations/", "pyproject.toml", "alembic.ini"],
+      "exclude": ["*/__pycache__/*", "*.pyc"],
+      "full_suite": "pytest -q",
+      "scope_rule": "full bao phủ mọi phạm vi; một file bao phủ chính nó và file::test"
+    },
+    "runs": [
+      {
+        "fingerprint": "a1b2c3d4e5f6",
+        "scope": "tests/unit/test_x.py",
+        "result": "pass",
+        "at": "2026-11-10T10:43:16+07:00",
+        "duration_s": 3.58,
+        "summary": "60 passed, 1 warning in 3.58s"
+      }
+    ],
+    "last": {
+      "fingerprint": "a1b2c3d4e5f6",
+      "scope": "tests/unit/test_x.py",
+      "result": "pass",
+      "at": "2026-11-10T10:43:16+07:00",
+      "duration_s": 3.58,
+      "summary": "60 passed, 1 warning in 3.58s"
+    }
+  }
+}
+```
+
+### Status lifecycle
+
+`pending` → `active` → `done` | `fix-required`
+
+### Rules
+
+1. **Tạo registry** khi bắt đầu BUILD phase (nếu chưa có), kèm `test.config` đã chốt lúc mở flow — persona chỉ chạy test khi đã có `test.config` trong file
+2. **Ghi session_id** (sessionID trả về) ngay sau khi spawn subagent lần đầu
+3. **Update status** sau mỗi report:
+   - PASS → `done`
+   - Fix Required → `fix-required` + tăng `round`
+4. **Resume:** đọc session_id từ registry → gọi `subagent(sessionID="...", prompt=...)`
+5. **Round limit:** nếu `round >= 3` → force spawn mới (fresh review)
+6. **Cleanup:** KHÔNG xoá registry hay bất kỳ artifact files nào. Tất cả đều là tài liệu cho người dùng.
+7. **Nhánh `test`:** Jack ghi `test.config` lúc mở flow; `test.runs`/`test.last` do persona tự ghi sau mỗi lần chạy test — Jack không ghi hộ, chỉ đọc khi cần kiểm.
+
+---
