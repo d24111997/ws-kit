@@ -6,7 +6,7 @@ description: Mở một cuộc thảo luận mới trên thread TMS — dựng k
 # Skill: `discuss-open-thread`
 
 > **Đường vào "mở cuộc"** của bộ máy thảo luận trên thread.
-> Luật nội dung (cụm · phương án · đề xuất · cách chốt) lấy từ `DISCUSS_TEMPLATE.md` §1 và `TASK_SYSTEM.md` — hai file ở `08-task-system/` của vault dự án, chờ chuyển vào guide của TMS (`T-96`); guide đã có nội dung thì đọc ở đó, không đọc bản cũ.
+> Luật nội dung (cụm · phương án · đề xuất · cách chốt) ở skill `discuss-task`; dữ kiện phải nạp trước ở `references/context-loading.md` § "Trước một phiên thảo luận".
 > Skill này quy định **hình dạng thread**: bao nhiêu comment, comment nào chứa gì, câu hỏi đặt ở đâu.
 > Bản file `discuss-<N>-t<n>.md` là dạng cũ; hai đường vào của nó là `discuss-continue-task` · `discuss-next-task`. Skill này chỉ dùng khi mở thread trên TMS.
 
@@ -14,7 +14,7 @@ description: Mở một cuộc thảo luận mới trên thread TMS — dựng k
 
 1. **Một cuộc = một thread.** Thread chỉ giữ metadata (`title` · `tasks`); mọi phát ngôn là `comment`. Không có "thân thread".
 2. **Cấu trúc là hệ quả của nội dung, không phải con số của mẫu.** Số comment cấp 1 = 2 comment không hỏi (mở cuộc · phân tích) + số nhánh quyết định cần hỏi. Không đặt đích "phải giống thread trước".
-3. **Cụm = nhánh chủ đề** (`DISCUSS_TEMPLATE.md` §1 luật 7), không phải "một quyết định". Câu trong cùng cụm độc lập nhau: trả lời câu này không làm đổi phương án câu kia.
+3. **Cụm = nhánh chủ đề**, không phải "một quyết định". Câu trong cùng cụm độc lập nhau: trả lời câu này không làm đổi phương án câu kia.
 4. **Một câu hỏi = một việc phải trả lời.** Không gộp hai việc vào một câu.
 5. **Không hỏi điều tự trả lời được.** Đọc mã · số liệu · task · quyết định cũ trước; phần trả lời được đưa vào comment Phân tích.
 6. Agent **không** tự chốt, không tự đóng câu hỏi, không tự đóng thread, không tự đổi `status` task.
@@ -24,7 +24,7 @@ description: Mở một cuộc thảo luận mới trên thread TMS — dựng k
 Theo thứ tự, dừng khi đủ:
 
 1. Task **từ store**: `task_get` cho mục tiêu · phạm vi · chủ đề còn mở · đầu ra — đọc theo mục, không kéo cả thân task; `decision_list` để biết đã chốt gì và **task này có quyết định nào của người làm đứng sau không**.
-2. `DISCUSS_TEMPLATE.md` — luật cụm, dạng câu hỏi, checklist đóng cuộc.
+2. `references/context-loading.md` § "Trước một phiên thảo luận" — dữ kiện phải có trước khi dựng cụm.
 3. Thread mẫu gần nhất: `thread_list` → `thread_get` **một** thread cùng loại. Đọc để biết **nhịp** (comment nào chứa gì), **không** lấy số comment làm đích.
 4. Chỉ tư liệu task liệt kê, và chỉ phần chạm chủ đề đang hỏi. Kiểm bằng mã/số liệu những khẳng định sẽ dùng để đặt câu hỏi — câu hỏi dựng trên tiền đề sai sẽ phải bỏ ngay lượt sau.
 
@@ -100,7 +100,7 @@ Luật đầy đủ ở skill `discuss-task` Bước 4. Tóm tắt cho thread:
 
 ## Ánh xạ khung file → thread
 
-| File (`DISCUSS_TEMPLATE.md` §3) | Thread |
+| File `discuss-<N>-t<n>.md` (dạng cũ) | Thread |
 |---|---|
 | header (Ngày · Task · Chủ đề · Mục tiêu · File trước) | `title` · `tasks` · `topic` |
 | §1 Bối cảnh đã nạp | comment `## Mở cuộc` |

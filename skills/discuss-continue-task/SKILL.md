@@ -5,7 +5,7 @@ description: Tiếp tục thảo luận ngay trong file đang mở — thêm m�
 
 # Skill: `discuss-continue-task`
 
-> Đây là **đường vào "tiếp trong file đang mở"** của bộ máy `discuss-task`. Luật thảo luận, cách hỏi, cách ghi quyết định nằm ở skill `discuss-task`; khung file ở `DISCUSS_TEMPLATE.md`. Skill này chỉ quy định phần **ghi tiếp vào file hiện tại**.
+> Đây là **đường vào "tiếp trong file đang mở"** của bộ máy `discuss-task`. Luật thảo luận, cách hỏi, cách ghi quyết định nằm ở skill `discuss-task`; khung file ở `discuss-task` Bước 2. Skill này chỉ quy định phần **ghi tiếp vào file hiện tại**.
 
 ## Khi dùng
 

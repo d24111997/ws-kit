@@ -1,11 +1,11 @@
 ---
 name: discuss-task
-description: Thảo luận có cấu trúc gắn với task của workspace — đọc task từ store TMS (MCP `task_get` · `decision_list`), viết câu hỏi/phương án vào file thảo luận theo DISCUSS_TEMPLATE.md, khoá quyết định về task bằng `decision_record`. Use when a task needs clarification, when stress-testing a decision, or when the user answers inline in a discuss file and the discussion must continue.
+description: Thảo luận có cấu trúc gắn với task của workspace — đọc task từ store TMS (MCP `task_get` · `decision_list`), viết câu hỏi/phương án vào file thảo luận hoặc thread, khoá quyết định về task bằng `decision_record`. Use when a task needs clarification, when stress-testing a decision, or when the user answers inline in a discuss file and the discussion must continue.
 ---
 
 # Skill: `discuss-task`
 
-> Quy trình gốc: `TASK_SYSTEM.md` §5 · §6 · §7 · §8 · §9 · §10. Khung file: `DISCUSS_TEMPLATE.md`. Hai file này ở `08-task-system/` của vault dự án, chờ chuyển vào guide của TMS (`T-96`); guide đã có nội dung thì đọc ở đó, không đọc bản cũ.
+> Dữ kiện phải nạp trước phiên: `references/context-loading.md` § "Trước một phiên thảo luận". Cách dùng TMS — tool, đường vào, key, mã lỗi — ở guide của TMS (`GET https://<tms-host>/guide`).
 
 ## Nguyên tắc
 
@@ -21,7 +21,7 @@ description: Thảo luận có cấu trúc gắn với task của workspace — 
 Đọc theo thứ tự, dừng khi đủ:
 
 1. Task `T-<n>` **từ store TMS**: `task_get` cho các mục cần (mục tiêu · phạm vi · chủ đề còn mở) — đọc theo mục, không kéo cả thân task; `decision_list` cho quyết định đã ban hành, đọc theo trang khi task nhiều quyết định.
-2. `DISCUSS_TEMPLATE.md` — khung file và checklist đóng cuộc.
+2. `references/context-loading.md` § "Trước một phiên thảo luận" — dữ kiện phải có trước khi mở cụm.
 3. Chỉ những tư liệu task liệt kê, và chỉ phần cần cho chủ đề đang hỏi.
 
 Task chưa có trong store → dừng và báo người làm; không tự tạo task (chỉ `task_create` khi người làm bảo).
@@ -75,7 +75,7 @@ Không suy diễn phương án khi người làm chỉ nhận xét.
 
 ## Bước 6 — Đóng cuộc
 
-Chỉ đóng khi checklist `DISCUSS_TEMPLATE.md` §4 đủ:
+Chỉ đóng khi checklist sau đủ:
 
 - đã đọc toàn bộ file; mọi dòng người làm thêm (kể cả không có `=>`) đã được phân loại;
 - mọi câu trong cụm có `=>` + Ghi nhận;
