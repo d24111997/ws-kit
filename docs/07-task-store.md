@@ -32,6 +32,8 @@ Project nào dùng TMS thì phải có **một file luật cứng** nạp sẵn,
 
 Vì sao phải nạp sẵn thay vì để agent tự đọc guide: luật như "không tự đóng task" phải có hiệu lực **trước** lời gọi tool đầu tiên; guide nằm sau một lời gọi tool.
 
+**Kit là nguồn chuẩn của file này.** Project copy nguyên bản từ `docs/examples/tms/TMS_RULES.md`; kit sửa khuôn thì project copy lại — file trong project là bản chạy, không phải bản gốc, không sửa cục bộ.
+
 Vì sao file giữ ngắn: nó được chèn vào mọi phiên, kể cả phiên không liên quan TMS. Toàn văn quy trình ở guide, không ở file này.
 
 **Không** đặt file này ở config global: global nạp vô điều kiện cho mọi phiên của mọi project, kể cả project không dùng TMS.
