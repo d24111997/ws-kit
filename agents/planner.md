@@ -1,7 +1,6 @@
 ---
 description: Create detailed implementation plans — ACs, logic, file mapping, boundaries
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash#high
 permissions:
   # Chỉ-đọc với source: chỉ được tạo plan.md (enforce ở tầng quyền, không chỉ ở lời)
   - action: edit

@@ -1,7 +1,6 @@
 ---
 description: Security audit — vulnerability detection, threat modeling, secure coding
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash#high
 permissions:
   # Chỉ-đọc với source: chỉ được tạo report (enforce ở tầng quyền, không chỉ ở lời)
   - action: edit

@@ -1,7 +1,6 @@
 ---
 description: BA chuyên GĐ2 — thảo luận yêu cầu, viết scenario (scn) từ UI đã duyệt
 mode: primary
-model: opencode-go/deepseek-v4.1-flash#warm
 ---
 
 # Bard — Business Analyst (GĐ2)

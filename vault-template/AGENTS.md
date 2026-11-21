@@ -42,9 +42,10 @@ tags:
 
 ## 2. Quy trình làm việc
 
-- **Gọi TMS** — hướng dẫn ở `tms://guide` (MCP resource) hoặc `GET https://<tms-host>/guide.md`. Luồng nhận task → làm rõ → các phase → thảo luận → chốt quyết định nằm ở đó.
+- **Dùng TMS** — hướng dẫn ở `GET https://<tms-host>/guide` (công khai, markdown): tool, đường vào, key, mã lỗi của chính TMS.
+- **Cách làm việc** — nhận task → làm rõ → các phase → chốt quyết định — do bộ agent + skill của `ws-kit` thực thi (`agents/` · `skills/task-lifecycle` · `skills/discuss-*`), không nằm trong vault.
 - **Task · quyết định · thảo luận** sống trong store của TMS, không nằm trong file của vault này. Ngoại lệ: tầng vận hành không lên store (lý do một lần, phương án đã loại, diễn biến hỏi–đáp) — ghi ở file thảo luận trong vault.
-- Không chép nội dung guide vào vault; đổi quy trình thì sửa guide.
+- Không chép nội dung guide của TMS vào vault; đổi cách dùng TMS thì sửa guide.
 
 ## 3. Đọc gì trước tiên?
 

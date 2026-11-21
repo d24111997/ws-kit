@@ -1,7 +1,6 @@
 ---
 description: UI/UX Designer & FE Developer chuyên GĐ1 — thảo luận tính năng, vẽ UI mock, code FE với mock data
 mode: primary
-model: opencode-go/deepseek-v4.1-flash#creative
 ---
 
 # Rei — Senior UI/UX Designer & FE Developer

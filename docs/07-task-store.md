@@ -1,7 +1,7 @@
 # 07 — TMS (task store) — nối client
 
 > Kit ship các skill `discuss-*` gọi tool của **TMS**. Kit **không** ship TMS, và **không** chép nội dung của nó.
-> Hướng dẫn dùng TMS — luồng làm việc, danh sách tool, quyền của từng đường, dựng máy mới, mã lỗi — đọc ở `tms://guide` (MCP resource) hoặc `GET https://<tms-host>/guide.md`.
+> Hướng dẫn dùng TMS — danh sách tool, đường vào, key, mã lỗi — đọc ở `GET https://<tms-host>/guide` (công khai, markdown).
 > File này chỉ giữ phần thuộc về **máy khách**: khai MCP trong config, chỗ lưu key, một lệnh kiểm.
 
 ---
@@ -27,7 +27,7 @@ Project nào dùng TMS thì phải có **một file luật cứng** nạp sẵn,
 
    ```
    ## Quy trình làm việc
-   Gọi TMS — hướng dẫn ở tms://guide hoặc GET https://<tms-host>/guide.md
+   Dùng TMS — hướng dẫn ở GET https://<tms-host>/guide
    ```
 
 Vì sao phải nạp sẵn thay vì để agent tự đọc guide: luật như "không tự đóng task" phải có hiệu lực **trước** lời gọi tool đầu tiên; guide nằm sau một lời gọi tool.

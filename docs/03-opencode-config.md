@@ -97,7 +97,8 @@ Muốn thử Code Mode: bật cho **một** server, rồi sửa cách agent gọ
 
 Client đọc những thứ này từ những chỗ nó quy định — không phải từ kit. Điều cần biết:
 
-- **Agent**: frontmatter khai `description`, `mode`, `model` (+`#variant`), `permissions`. Field cũ của phiên bản trước (`temperature`, `tools`, `prompt`, `maxSteps`…) không dùng nữa; tên field đổi thì theo docs upstream.
+- **Agent**: frontmatter khai `description`, `mode`, `permissions`; **không** khai `model` trong kit (provider/model/variant là của máy — xem dưới). Field cũ của phiên bản trước (`temperature`, `tools`, `prompt`, `maxSteps`…) không dùng nữa; tên field đổi thì theo docs upstream.
+- **Model của agent khai trong config, không trong file agent**: `agents.<id>.model`. Đo 2026-11-21 trên v2: config merge vào agent định nghĩa bằng file (file thiếu `model` → config điền); nếu **cả hai** khai thì frontmatter thắng — nên kit để trống.
 - **Command**: frontmatter khai `description`, `agent`, `model`, `subagent`.
 - **Plugin**: file local, tự được nạp từ thư mục plugin; API của client đổi giữa các phiên bản → đối chiếu docs, đừng sửa mò.
 - **AGENTS.md**: hướng dẫn global cho LLM. Một số client chỉ đọc `AGENTS.md`, không fallback `CLAUDE.md`; khối `instructions` trong config có thể **không** được load — kiểm bằng cách hỏi agent một rule trong đó.

@@ -87,7 +87,8 @@ which rtk || brew install rtk
 Không có bước cài sẵn. Việc của bạn (hoặc agent) là đưa những thứ ở mục 1 vào chỗ opencode đọc:
 
 - **Config**: tự viết theo `docs/03` (cần khối nào, vì sao) và mở `docs/examples/opencode.jsonc` để xem hình dạng.
-- **Agent · command · plugin · references**: `docs/examples/opencode/` là ví dụ nội dung; khai/đặt theo cách opencode của bạn đọc (xem `docs/03` §5).
+- **Agent · command · reference**: `agents/` · `commands/` · `references/` ở root kit là **nội dung sống** — nối vào máy bằng symlink từng file, giữ chỗ cho file riêng của bạn (xem `README` §Dùng agent của kit, `docs/03` §5).
+- **Plugin**: `docs/examples/opencode/plugins/` là ví dụ để đọc; cài/đặt theo client của bạn, deps cài tại máy.
 - **Plugin deps**: trong thư mục plugin, cài deps của `package.json` rồi kiểm:
 
 ```bash

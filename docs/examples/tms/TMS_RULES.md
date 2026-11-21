@@ -12,7 +12,7 @@ tags:
 # Luật cứng — TMS
 
 > File này được nạp **sẵn** vào mọi phiên của project (`opencode.jsonc` → `instructions`), nên nó chỉ giữ phần phải có hiệu lực **trước** lời gọi tool đầu tiên.
-> Quy trình đầy đủ — các phase, luật thảo luận, danh sách tool, dựng máy mới, mã lỗi — ở `tms://guide` (MCP resource) hoặc `GET https://<tms-host>/guide.md`.
+> Cách dùng TMS đầy đủ — danh sách tool, đường vào, key, mã lỗi — ở `GET https://<tms-host>/guide` (công khai, markdown). Cách làm việc do agent + skill của `ws-kit` thực thi, không nằm trong guide.
 
 ## 1. Điều agent không được làm
 

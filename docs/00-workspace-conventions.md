@@ -55,10 +55,10 @@ Mỗi repo có bộ tài liệu riêng:
 
 ## 6. Vòng đời task
 
-Nhận task → làm rõ → các phase → chốt quyết định. **Chi tiết các phase và luật của từng phase nằm trong guide của TMS** (`tms://guide` · `GET https://<tms-host>/guide.md`) — kit không chép lại; đổi quy trình thì sửa guide, không sửa file này.
+Nhận task → làm rõ → các phase → chốt quyết định. **Luồng làm việc do bộ agent + skill của kit thực thi** (`agents/` · `skills/task-lifecycle` · `skills/discuss-*`) — kit là nguồn của cách làm, không phải của dữ liệu.
 
-- Trạng thái task, quyết định, thảo luận nằm trong **TMS** (task store, MCP `tms`); hướng dẫn và danh sách tool đọc ở guide, phần nối client ở `docs/07-task-store.md`.
-- Các bước trên được hỗ trợ bởi bộ agents/commands/skills trong `ws-kit` (jack, planner, developer, … — xem `docs/03-opencode-config.md`).
+- Trạng thái task, quyết định, thảo luận nằm trong **TMS** (task store, MCP `tms`). Cách dùng TMS — tool, đường vào, key, mã lỗi — đọc ở guide của nó: `GET https://<tms-host>/guide`, hoặc `docs/07-task-store.md` cho phần nối client.
+- Ranh giới: kit nói **cách làm**; TMS nói **cách dùng TMS** và giữ dữ liệu. Không chép nội dung bên này sang bên kia.
 
 ---
 

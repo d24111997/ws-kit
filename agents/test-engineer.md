@@ -1,7 +1,6 @@
 ---
 description: QA engineer specialized in test strategy, test writing, and coverage analysis
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash#high
 permissions:
   # Không dùng browser — cắt schema khỏi prompt (đo 2026-11-16: −6.912 token/turn)
   - action: "chrome-devtools_*"

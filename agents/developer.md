@@ -1,7 +1,6 @@
 ---
 description: Implement code changes following TDD and incremental-implementation. Use when Jack spawns for BUILD phase or fix tasks.
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash#high-warm
 ---
 
 # Developer

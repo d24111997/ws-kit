@@ -11,7 +11,8 @@
 |---|---|
 | **Skills** | bộ skill (`discuss-*`, `plan-custom`, `test-driven-development`, `to-test-scenario`…) — bản generic, không gắn dự án |
 | **Hướng dẫn** | `docs/00` → `docs/07`: workspace convention, cài base tools, headroom, config, secrets, vault, troubleshooting, task store |
-| **Ví dụ tham chiếu** | `docs/examples/opencode.jsonc` (config) + `docs/examples/opencode/` (agents · commands · plugins · references · `cli.json` · `package.json`) + `docs/examples/tms/` (file luật cứng + đoạn `instructions` cho project dùng TMS) — **để đọc, không để cài** |
+| **Agent · command · reference** | `agents/` (11) · `commands/` (7) · `references/` (10) — nội dung **sống**: máy đọc thẳng từ kit (xem §Dùng agent của kit). Agent không mang `model` |
+| **Ví dụ tham chiếu** | `docs/examples/opencode.jsonc` (config) + `docs/examples/opencode/` (plugins · `cli.json` · `package.json` · `AGENTS.md`) + `docs/examples/tms/` (file luật cứng + đoạn `instructions`) — **để đọc, không để cài** |
 | **Vault skeleton** | `vault-template/`: taxonomy 00→12 + templates + `.obsidian` config |
 | **Script** | `scripts/new-vault.sh` — tạo vault mới từ `vault-template/` |
 | **Snippets** | `snippets/zsh-ws.zsh` — helper git đa repo (lazygit + tmux: `lgall`/`wsst`) |
@@ -53,6 +54,33 @@ Skill trong `skills/` là **nguồn chuẩn**. Không cần chép ra chỗ khác
 
 Kit sửa thì máy thấy ngay — không có bản sao để lệch. Skill riêng của máy/dự án để ở thư mục khác, thêm một phần tử nữa vào mảng. Kit không quản thư mục skill riêng của bạn.
 
+## Dùng agent của kit
+
+`agents/` · `commands/` · `references/` cũng là **nguồn chuẩn**, nhưng opencode **không** có trường khai đường dẫn cho chúng — nó chỉ đọc `~/.config/opencode/{agents,commands,references}/` và `.opencode/{agents,commands}/` của project. Cách nối, giữ được cả bản nháp riêng của máy:
+
+- Thư mục ở máy vẫn là thư mục **thật**; file đã lấy từ kit là **symlink** trỏ vào kit.
+- File riêng của máy (chưa đủ điều kiện vào kit) để nguyên là file thật — nhìn `ls -l` là phân biệt được.
+- Kit thêm file mới thì chạy một vòng `ln -s` (idempotent, không ghi đè file thật):
+
+```bash
+for f in <clone>/agents/*.md; do
+  ln -s "$f" ~/.config/opencode/agents/"$(basename "$f")" 2>/dev/null
+done
+```
+
+- Sửa file trong kit → opencode nạp lại sau `/reload` (hoặc lần mở phiên sau). Sửa xong không thấy đổi thì `/reload`.
+
+**Agent không khai `model`.** Provider/model/variant là của máy, khai một chỗ trong config:
+
+```jsonc
+"agents": {
+  "jack":    { "model": "opencode-go/deepseek-v4.1-flash#warm" },
+  "planner": { "model": "opencode-go/deepseek-v4.1-flash#high" }
+}
+```
+
+Đo 2026-11-21 (opencode v2): entry `agents.<id>` trong config **merge** vào agent định nghĩa bằng file — file thiếu `model` thì config điền; file **có** `model` thì frontmatter thắng, nên kit phải để trống.
+
 ## Cấu trúc repo
 
 ```text
@@ -62,8 +90,11 @@ ws-kit/
 │  ├─ 00…07                # hướng dẫn setup + quy ước
 │  └─ examples/            # VÍ DỤ THAM CHIẾU — để đọc, không để cài
 │     ├─ opencode.jsonc
-│     └─ opencode/         # agents/ commands/ plugins/ references/ cli.json package.json AGENTS.md
-├─ skills/                 # 18 skill — bản generic, không gắn dự án
+│     └─ opencode/         # plugins/ cli.json package.json AGENTS.md
+├─ agents/                 # 11 agent — description/mode/permissions/prompt; KHÔNG khai model
+├─ commands/               # 7 slash command
+├─ references/             # checklist agent đọc khi cần
+├─ skills/                 # 22 skill — bản generic, không gắn dự án
 ├─ vault-template/         # skeleton vault → new-vault.sh copy ra ngoài
 ├─ snippets/               # zsh-ws.zsh — helper git đa repo (lgall/wsst)
 └─ scripts/                # new-vault.sh
@@ -77,6 +108,7 @@ ws-kit/
 - **Skill dùng chung phải generic.** Đường dẫn repo, ví dụ riêng của dự án thuộc tài liệu của dự án đó (`AGENTS.md`), không nằm trong skill của kit.
 - **Không secret trong repo** — dùng `{env:VAR}` / `{file:path}`, giá trị để ở `~/.secrets/`.
 - **`docs/examples/` chỉ để đọc.** Không copy vào máy rồi quên: config của bạn là của bạn.
+- **Agent không mang model.** `agents/` chỉ giữ phần generic; provider · model · variant thuộc config của từng máy — kit chia sẻ được mà không lôi cấu hình của ai vào.
 
 ## Docs
 

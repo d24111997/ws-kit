@@ -1,7 +1,6 @@
 ---
 description: Verify implementation matches plan — check all ACs, files, and logic against plan.md
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash#high
 permissions:
   - action: edit
     resource: "*impl-review-*.md"

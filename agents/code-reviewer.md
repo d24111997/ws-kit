@@ -1,7 +1,6 @@
 ---
 description: Code review 5-axis — correctness, readability, architecture, security, performance
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash#high
 permissions:
   - action: edit
     resource: "*code-review-*.md"
