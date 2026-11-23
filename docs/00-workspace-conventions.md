@@ -40,7 +40,7 @@ Mỗi repo có bộ tài liệu riêng:
 | `AGENTS.md` | Entry point cho AI — conventions, commands, workflow của repo |
 | `DOCS_INDEX.md` | Index tài liệu — biết file nào tồn tại, đọc khi nào |
 | `docs/` | Tài liệu chi tiết: general/, backend/, frontend/, testing/... |
-| `docs/discuss/`, `docs/handover/`, `docs/research/` | Artifact lịch sử (discuss-N.md, HANDOVER_N_*.md...) — record tại thời điểm, không rewrite |
+| `docs/handover/`, `docs/research/` | Artifact lịch sử (HANDOVER_N_*.md...) — record tại thời điểm, không rewrite |
 
 ## 4. Vault = shared brain
 

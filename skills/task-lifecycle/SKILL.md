@@ -49,8 +49,8 @@ description: Chạy lifecycle cho một task TO — collect context, worktree, d
 
 3. **DISCUSS** (trong worktree — hoặc repo gốc nếu không worktree)
    - Đọc các tài liệu liên quan đến yêu cầu trong specs (trong vault ECG — root: `/Users/dungpham/Documents/10.Projects/03-inngo/inngo-vault/`) và các source code liên quan (trong BE và FE nếu cần thiết)
-   - Dùng skill `discuss-task` để làm rõ yêu cầu. Cách ghi theo mô hình người làm đang dùng cho task đó: **file** — mở file mới bằng `discuss-next-task`, ghi tiếp file đang mở bằng `discuss-continue-task`, log Q&A ra `discuss-<N>-t<n>.md` **tại thư mục hiện tại (worktree)**; **thread TMS** — `discuss-open-thread`, hỏi/đáp bằng comment. Không tự đổi mô hình giữa đường.
-   - Quyết định đã chốt phải ghi về task bằng `decision_record` (store cấp `D-<n>`) — file thảo luận chỉ giữ *vì sao* và *phương án đã loại*.
+   - Dùng skill `discuss-task` để làm rõ yêu cầu. Thảo luận **trên thread TMS**: mở cuộc bằng `discuss-open-thread`, ghi tiếp bằng `discuss-continue-task`, mở cuộc mới bằng `discuss-next-task`. Không có kênh file.
+   - Quyết định đã chốt phải ghi về task bằng `decision_record` (store cấp `D-<n>`) — thread chỉ giữ *vì sao* và *phương án đã loại*.
    - Walk decision tree — không nhảy vào plan/code khi chưa hết ambiguity
    - Chờ user confirm "hết câu hỏi" → mới đi tiếp
 
@@ -63,7 +63,7 @@ description: Chạy lifecycle cho một task TO — collect context, worktree, d
        prompt="Create detailed plan. Read plan-context.md + collect context. Follow plan-custom skill. Output plan.md")
    - Sử dụng persona `planner.md`
    - Jack đọc `plan.md` — verify 2 điều:
-     1. **Aligned với discuss**: quyết định đã confirm trong discuss-<N>-t<n>.md đều được phản ánh đúng
+     1. **Aligned với discuss**: quyết định đã confirm trên thread của task (câu đã `answered`) đều được phản ánh đúng
      2. **Đúng template plan-custom**: cấu trúc khớp `plan-template.md` của skill plan-custom (đủ 8 sections: Bối cảnh, Yêu cầu, Kiến trúc & Mapping, Logic chi tiết, Vertical Slices, Cách verify, Rủi ro & Open Items, ADR Candidates)
    - **Nếu không đúng template hoặc thiếu section** → resume planner (truyền lại `sessionID`; hoặc spawn mới nếu chưa có): "Plan không đúng template plan-custom. Thiếu/sai: [list sections cụ thể]. Làm lại plan.md."
    - Jack không tự sửa cấu trúc plan.md — planner phải làm lại

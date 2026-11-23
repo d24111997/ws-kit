@@ -20,10 +20,10 @@ Nạp đủ 7 dữ kiện dưới; thiếu cái nào thì nói rõ thiếu, khô
 1. **Phạm vi** — dự án và task.
 2. **Bối cảnh dự án** — ngắn.
 3. **Task** — mục tiêu, trạng thái, phụ thuộc.
-4. **Chủ đề còn mở** — mỗi dòng một điểm chưa rõ; câu hỏi cụ thể nằm trong cụm của file thảo luận hoặc trong câu hỏi của thread.
+4. **Chủ đề còn mở** — mỗi dòng một điểm chưa rõ; câu hỏi cụ thể nằm ở câu hỏi trên thread.
 5. **Quyết định của task** — các quyết định đã đưa ra, không hỏi lại.
 6. **Tư liệu cần đọc** — cần đọc để có bối cảnh, kèm lý do khi tên chưa đủ rõ.
-7. **Các cuộc thảo luận đã mở** — file khai `**Task:** T-<n>` ở header, hoặc thread lọc bằng `thread_list` theo task. Không suy từ số hiệu hay đuôi `-t<n>`.
+7. **Các cuộc thảo luận đã mở** — thread lọc bằng `thread_list` theo task. Không suy từ số hiệu thread.
 
 Nạp xong khi trả lời được 5 câu: việc này là gì và xong khi nào · được làm gì, không được làm gì · còn câu hỏi nào chưa trả lời · đã chốt những gì · cần đọc tài liệu nào và để làm gì.
 

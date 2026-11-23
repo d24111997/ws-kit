@@ -5,10 +5,9 @@ description: Mở một cuộc thảo luận mới trên thread TMS — dựng k
 
 # Skill: `discuss-open-thread`
 
-> **Đường vào "mở cuộc"** của bộ máy thảo luận trên thread.
 > Luật nội dung (cụm · phương án · đề xuất · cách chốt) ở skill `discuss-task`; dữ kiện phải nạp trước ở `references/context-loading.md` § "Trước một phiên thảo luận".
 > Skill này quy định **hình dạng thread**: bao nhiêu comment, comment nào chứa gì, câu hỏi đặt ở đâu.
-> Bản file `discuss-<N>-t<n>.md` là dạng cũ; hai đường vào của nó là `discuss-continue-task` · `discuss-next-task`. Skill này chỉ dùng khi mở thread trên TMS.
+> Đây là **đường vào mở cuộc duy nhất** — thảo luận chỉ có một chỗ ghi: thread TMS. Không có kênh file.
 
 ## Nguyên tắc
 
@@ -92,26 +91,11 @@ Luật đầy đủ ở skill `discuss-task` Bước 4. Tóm tắt cho thread:
 
 | Người làm | Agent |
 |---|---|
-| Chọn phương án / nêu giá trị | `decision_record` kèm `thread` + `thread_offset` → `comment_set_status(<id>, "answered")` → một comment con ngắn "Đã chốt `T-n/D-k`" |
+| Chọn phương án / nêu giá trị | `decision_record` kèm `thread` → `comment_set_status(<id>, "answered")` → một comment con ngắn "Đã chốt `T-n/D-k`" |
 | Hỏi ngược | Trả lời bằng comment con của chính câu đó; **không** chốt, câu vẫn `open` |
 | Nhận xét / ghi chú | Ghi nhận; không suy ra phương án |
 | Làm lộ tiền đề sai của câu hỏi | `comment_set_status(<id>, "dropped")` + comment con nói rõ vì sao bỏ; cần thì mở câu hẹp hơn |
 | Comment cấp 1 ngoài câu hỏi | Trả lời, phân loại: chủ đề mới hay chỉ là ghi chú |
-
-## Ánh xạ khung file → thread
-
-| File `discuss-<N>-t<n>.md` (dạng cũ) | Thread |
-|---|---|
-| header (Ngày · Task · Chủ đề · Mục tiêu · File trước) | `title` · `tasks` · `topic` |
-| §1 Bối cảnh đã nạp | comment `## Mở cuộc` |
-| §2 Phản hồi của người làm | — (đã nằm trong comment trả lời; không chép lại) |
-| §3 Phân tích kỹ thuật | comment `## Phân tích` |
-| §4..n Cụm | mỗi cụm một comment cấp 1 |
-| `### Ghi nhận Qx.y` | `decision_record` + `comment_set_status` — **không** phải comment |
-| §6 Bảng trỏ quyết định | — (store giữ liên kết) |
-| §7 Ghi chú kỹ thuật | — (không có) |
-| §8 Câu hỏi mở | câu `status=open` |
-| §9 Kết luận | comment cuối, khi đóng cuộc |
 
 ## Không được
 

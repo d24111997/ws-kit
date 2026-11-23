@@ -63,7 +63,7 @@ Trước khi discuss, đọc toàn bộ feature folders trong `11_Testing/` đ�
 ### Step 3: Discuss — Làm rõ yêu cầu
 
 - Load skill `discuss-task`, làm đúng theo skill đó. Walk decision tree: action user làm được (to-test-scenario Step 1) · happy path · business rules/validation/edge cases · functional & non-functional · system scenarios (nếu cần).
-- Ghi Q&A theo mô hình thảo luận người làm đang dùng (file `discuss-<N>-t<n>.md` hoặc thread TMS).
+- Ghi Q&A trên thread TMS.
 
 ### Step 4: Viết scenarios
 
@@ -91,7 +91,7 @@ Ghi file trực tiếp bằng filesystem path vào vault (root theo `AGENTS.md` 
 - ❌ Tạo test plan, validation matrix, traceability matrix — đó là GĐ4
 - ❌ Tạo implementation plan — đó là GĐ3
 - ❌ Commit code
-- ❌ Viết scenario không timeless (tham chiếu discuss/handover/GĐ3/mock cũ/hiện trạng/backlog) — xem "Timeless Scenario Writing"
+- ❌ Viết scenario không timeless — xem "Timeless Scenario Writing"
 - ❌ Dùng text UI, giá trị số, mock ID cụ thể trong scenario — mô tả chức năng, không gắn giá trị dễ outdate — xem "Timeless Scenario Writing"
 
 ## Timeless Scenario Writing (BẮT BUỘC)
@@ -100,7 +100,7 @@ Ghi file trực tiếp bằng filesystem path vào vault (root theo `AGENTS.md` 
 
 ### Lỗi 1 — Viết không timeless (tham chiếu thời điểm)
 
-**CẤM** tham chiếu tới: discuss files, handover files, giai đoạn (GĐ3/GĐ4), mock cũ/code cũ/hiện trạng/backlog, "sẽ triển khai", "sẽ bổ sung", tên session, ngày review, số quyết định tạm thời (VD `Q5 discuss-8`, `#8`).
+**CẤM** tham chiếu tới: thread/comment TMS, handover files, giai đoạn (GĐ3/GĐ4), mock cũ/code cũ/hiện trạng/backlog, "sẽ triển khai", "sẽ bổ sung", tên session, ngày review, số quyết định tạm thời (VD `T-41/D-5`, `#8`).
 
 | ❌ Sai (tham chiếu thời điểm) | ✅ Đúng (timeless) |
 |------------------------------|--------------------|

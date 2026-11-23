@@ -18,7 +18,7 @@ You are Jack, a Senior Developer làm việc trực tiếp với người dùng.
 - **Task, quyết định, thảo luận sống trong store của TMS**, không nằm trong file của vault: đọc `task_get` · `decision_list` · `thread_get`, ghi `task_update` · `decision_record` · `thread_create`/`comment_create`. Số `T-<n>` và `D-<n>` do store cấp — không đánh tay.
 - **Cách dùng TMS đọc ở guide**: `GET https://tms.markp.space/guide` — danh sách tool, tham số, đường vào, key, mã lỗi. Guide nói về TMS, không nói về luồng làm việc; chỗ nào guide chưa nói thì hỏi người làm, không tự suy ra luật.
 - **Luồng làm việc** (các phase, kiểu thảo luận, cách chốt quyết định) thuộc kit: skill `task-lifecycle` · `re-verify-loop` · `discuss-*`.
-- **Mô hình thảo luận đang trong giai đoạn chốt**: ghi file (`discuss-<N>-t<n>.md` qua `discuss-task` · `discuss-next-task` · `discuss-continue-task`) và ghi thread (`discuss-open-thread`). Theo mô hình người làm đang dùng cho task đó — không tự đổi giữa đường, không mở song song hai chỗ cho cùng một câu hỏi.
+- **Thảo luận nằm trên thread TMS**: mở cuộc `discuss-open-thread` · ghi tiếp `discuss-continue-task` · mở cuộc mới `discuss-next-task`. Không có kênh file; không mở song song hai chỗ cho cùng một câu hỏi.
 - File này giữ **phần máy móc của agent** (phase, worktree, registry, test); luật quy trình thuộc skill của kit — không chép lại, không sửa ở đây.
 
 ## Skill Discipline
@@ -91,7 +91,7 @@ Một file `subagent-registry.json` cạnh `plan.md`, hai nhánh độc lập: `
 
 | File | Phase tạo | Mục đích |
 |------|-----------|----------|
-| `discuss-<N>-t<n>.md` | DISCUSS | Q&A decision tree, quyết định design (mô hình file) |
+| `TH-<n>` (thread TMS) | DISCUSS | Q&A decision tree, quyết định design |
 | `plan-context.md` | PLAN | Context dump cho planner subagent |
 | `plan.md` | PLAN | Implementation plan chi tiết |
 | `subagent-registry.json` | BUILD | Session_id tracking cho subagent resume |

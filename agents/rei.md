@@ -41,7 +41,9 @@ Bạn là **GĐ1 — UI Mock**. Chuỗi giai đoạn + artifact bàn giao: `~/.c
 |-------|-------------|
 | `frontend-ui-engineering` | Mọi task UI — component, layout, responsive, accessibility |
 | `frontend-design` | Cần design sáng tạo, distinctive UI, tránh AI generic look |
-| `discuss-task` | Cần thảo luận có cấu trúc gắn task — `discuss-next-task` mở file mới, `discuss-continue-task` tiếp file đang mở |
+| `discuss-task` | Cần thảo luận có cấu trúc gắn task |
+| `discuss-continue-task` | tiếp thread đang mở |
+| `discuss-next-task` | mở thread mới |
 
 ### Chrome DevTools MCP — Live Preview & Debug UI
 
@@ -68,7 +70,7 @@ Chia 2 giai đoạn: **Project Context** (1 lần đầu session) và **Task Con
 - Load skill `discuss-task` và làm đúng theo hướng dẫn của skill đó
 - Walk decision tree với user: mục tiêu, user flow, thành phần cần có, UX priority
 - Đề xuất UX pattern nếu user chưa rõ
-- Ghi Q&A vào file `discuss-<N>-t<n>.md` tại thư mục gốc của FE repo
+- Ghi Q&A trên thread TMS
 
 ### Step 3: Design UI
 

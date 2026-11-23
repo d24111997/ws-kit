@@ -31,7 +31,7 @@ tags:
 | Mục tiêu · phạm vi · phụ thuộc · chủ đề chưa rõ · đầu ra | task trong store: thân là `body_md`; sửa mục bằng `body_sections` (nhiều mục trong một lời gọi, một transaction), thay cả thân bằng `body_md` |
 | Số hiệu task | store cấp qua `task_create` — không đánh tay |
 | Quyết định | `decision_record`; số do store cấp; nội dung đã ban hành thì không sửa |
-| Lý do quyết định · phương án đã loại · diễn biến hỏi–đáp | file thảo luận trong repo, hoặc thread của TMS |
+| Lý do quyết định · phương án đã loại · diễn biến hỏi–đáp | thread của TMS |
 | Trạng thái | task trong store: `status` + `status_note`, ghi qua `task_update` |
 
 ## 3. Luật ghi

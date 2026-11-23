@@ -1,13 +1,13 @@
 ---
-description: Tiếp tục thảo luận của task ngay trong file đang mở. Gõ /discuss-continue-task [T-n] — không kèm thì suy task từ file thảo luận mới nhất.
+description: Tiếp tục thảo luận của task trên thread đang mở. Gõ /discuss-continue-task [T-n] — không kèm thì suy task từ thread cập nhật gần nhất (`thread_list`).
 ---
 
 Dùng skill `discuss-continue-task`.
 
-Người làm đã trả lời trong file thảo luận và chọn tiếp trong chính file đó.
+Người làm đã trả lời trên thread và tiếp tục thảo luận trong thread đó.
 
-1. Xác định task: `$1` là `T-<n>` nếu có; không thì tìm file `discuss-*.md` có số lớn nhất (chữ số ngay sau `discuss-`) trong workstream và suy task từ header `**Task:**`.
-2. Đọc **toàn bộ** file thảo luận đang mở; đọc task **từ store** bằng `task_get` + `decision_list`.
-3. Phân loại từng `=>` (đã chốt · hỏi ngược · chưa rõ · không trả lời); mỗi câu đã chốt gọi `decision_record` — store cấp `D-<k>`.
-4. Thêm `### Ghi nhận Qx.y` ngay dưới phản hồi tương ứng; cập nhật danh sách trỏ `T-<n>/D-<k>`; còn ambiguity thì thêm cụm tiếp vào cuối file.
-5. Không tạo file mới; không sửa phần đã viết; không đổi status; chat 1–2 dòng.
+1. Xác định task: `$1` là `T-<n>` nếu có; không thì lấy `thread_list` (mới cập nhật trước) và suy task từ `tasks` của thread.
+2. Đọc **toàn bộ thread** đang mở (`thread_get`); đọc task **từ store** bằng `task_get` + `decision_list`.
+3. Phân loại từng comment của người làm (đã chốt · hỏi ngược · chưa rõ · ghi chú); mỗi câu đã chốt gọi `decision_record` (kèm `thread`) — store cấp `D-<k>`, rồi `comment_set_status(id,"answered")`.
+4. Thêm comment con `Đã chốt T-<n>/D-<k>` dưới câu vừa chốt; còn ambiguity thì thêm comment cấp 1 `## Cụm <N+1>` + câu hỏi con (`topic` như cũ).
+5. Không mở thread mới; không sửa comment đã gửi; chat 1–2 dòng.
