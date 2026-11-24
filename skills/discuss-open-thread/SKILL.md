@@ -37,7 +37,7 @@ Task chưa có trong store → dừng và báo người làm; không tự tạo 
 | `tasks` | đúng task đang bàn (`["T-91"]`); thread bàn chủ đề không thuộc task nào → bỏ trống, đừng gán bừa |
 | `topic` | một cụm danh từ ngắn cho cả cuộc (`chặn phình tải`), khai trên câu hỏi — thread không có trường topic |
 | comment cấp 1 | `## Mở cuộc` · `## Phân tích` · `## Cụm 1 — <nhánh>` · `## Cụm 2 — <nhánh>` … |
-| câu hỏi | comment con `kind=question` của comment cụm; thân bắt đầu bằng chính câu hỏi, **không** viết nhãn số (panel tự đánh `Câu <cụm>.<số>`) |
+| câu hỏi | comment con `kind=question` của comment cụm; thân bắt đầu bằng chính câu hỏi, **không** viết nhãn số (server cấp nhãn `Câu <cụm>.<số>`; ghi cụm **tuần tự** để số khớp `## Cụm N`) |
 
 Ra nháp danh sách cụm trước khi ghi, ba dòng: cụm nào · câu nào · đề xuất gì. Chưa nháp được thì chưa mở thread.
 
@@ -75,8 +75,10 @@ Comment này **không** có câu hỏi. Phân tích dài hơn ~10 dòng mà thu�
 ```
 
 - Comment cụm là `kind=comment`; câu hỏi là `comment_create(kind="question", parent=<id cụm>, …)`.
-- **Câu hỏi chỉ có một nhãn: `Câu <cụm>.<số>`, do panel suy từ cây.** Cụm = comment cấp 1 có ít nhất một câu hỏi con, đánh số 1..N theo `id`; câu hỏi là con trực tiếp của cụm, đánh số 1..k trong cụm.
-- **Không có số thứ tự câu hỏi nào khác.** Không đánh số tuần tự toàn thread, không viết nhãn vào thân câu hỏi. Mọi chỗ nhắc tới một câu hỏi — chat · `decision_record.source` · `Đầu ra` của task — viết theo cụm: `Câu 4.2`.
+- **Nhãn câu hỏi do server cấp; ghi cụm tuần tự.** Cụm sinh ra **ở câu hỏi đầu tiên** của cụm: server cấp `cluster_no` = số cụm theo thứ tự cụm sinh ra trong thread (1, 2, 3…), và `question_no` = 1..k trong cụm. Comment cấp 1 chưa có câu hỏi **không** chiếm số.
+- **Ghi `## Cụm 1` xong (comment + câu hỏi) rồi mới sang `## Cụm 2`.** Ghi nhiều cụm song song thì số server cấp không khớp số trong tiêu đề — đó là lý do phải tuần tự.
+- Thân câu hỏi **không** mang nhãn; mọi chỗ nhắc tới một câu hỏi — chat · `decision_record.source` · `Đầu ra` của task — chép nhãn đúng như `thread_get` trả về.
+- Câu hỏi **không** đặt dưới comment cụm (câu hỏi cấp 1, hoặc con của nó) nhận nhãn `Câu <n>` — `n` nối tiếp số câu của thread. Muốn nhãn `Câu <cụm>.<số>` thì đặt câu hỏi dưới comment cụm.
 - `options` là mảng ngắn, mỗi phần tử một dòng ở panel; phương án cuối luôn có "ý khác".
 - **Đề xuất phải có**, kèm lý do một câu. Câu không kèm đề xuất là câu chưa viết xong.
 - Câu hỏi phạm vi ("task này có đáng tồn tại", "cắt gì") là **Cụm 1** — không có "cụm 0", không nhét vào Mở cuộc.
@@ -101,8 +103,8 @@ Luật đầy đủ ở skill `discuss-task` Bước 4. Tóm tắt cho thread:
 
 - Bịa quy ước rồi gọi đó là luật. Không có luật nào về **số comment**; không có "cụm 0"; không có "một comment = một quyết định".
 - Noi số comment của thread mẫu ("cho khớp TH-4") — con số đó là kết quả của một nội dung khác.
-- Viết nhãn `N.k` vào thân câu hỏi — panel đánh số từ cây; nhãn trong thân là nguồn số thứ hai.
-- Đánh số câu hỏi bằng số tuần tự toàn thread — nhãn duy nhất là `Câu <cụm>.<số>`.
+- Viết nhãn `N.k` vào thân câu hỏi — nhãn do server cấp; nhãn trong thân là nguồn số thứ hai.
+- Tự đánh số câu hỏi (tuần tự hay theo cụm) — nhãn do server cấp; câu đặt ngoài comment cụm sẽ nhận `Câu <n>`, không phải `Câu <cụm>.<số>`.
 - Đặt câu hỏi trong comment `## Mở cuộc` hoặc `## Phân tích`.
 - Thêm mục "ghi chú kỹ thuật", comment tổng hợp mỗi lượt, hay comment "Ghi nhận".
 - Gộp hai việc vào một câu; tách một nhánh thành hai câu phụ thuộc nhau.
@@ -123,4 +125,4 @@ TH-5  "T-91 — chặn phình tải trên thread: trần đường đọc, mốc
 └─ ## Cụm 4 — đường ghi MCP (G2 · R1)     └ Q 4.1   A/B/C
 ```
 
-6 comment cấp 1 · 5 câu hỏi · 4 cụm. Các con số rơi ra từ nội dung: hai comment không hỏi + bốn nhánh cần quyết. Panel hiện nhãn `Câu 1.1` … `Câu 4.1` suy từ cây này — thân câu không mang nhãn.
+6 comment cấp 1 · 5 câu hỏi · 4 cụm. Các con số rơi ra từ nội dung: hai comment không hỏi + bốn nhánh cần quyết. Panel hiện nhãn `Câu 1.1` … `Câu 4.1` do server cấp theo thứ tự cụm sinh ra — thân câu không mang nhãn.

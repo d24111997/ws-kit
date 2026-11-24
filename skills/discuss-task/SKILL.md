@@ -44,7 +44,7 @@ Mỗi cụm:
 
 1. Nêu dữ kiện đã biết — không hỏi lại điều trả lời được bằng code/tài liệu.
 2. Phân tích kỹ thuật nếu tự trả lời được.
-3. Câu hỏi: phạm vi chạm tới · phương án `A/B/C/D` kèm hệ quả · **đề xuất** kèm lý do. Nhãn `Câu <cụm>.<số>` do panel suy từ cây — không tự đánh số, không đánh số tuần tự toàn thread.
+3. Câu hỏi: phạm vi chạm tới · phương án `A/B/C/D` kèm hệ quả · **đề xuất** kèm lý do. Nhãn do **server** cấp (`cluster_no`.`question_no`, hoặc `Câu <n>` khi câu không thuộc cụm) — không tự đánh số, không viết nhãn vào thân.
 
 Câu trong cùng cụm phải độc lập nhau; câu phụ thuộc → cụm sau.
 
@@ -69,7 +69,7 @@ Không suy diễn phương án khi người làm chỉ nhận xét.
 - **Chủ đề đã rõ** thì rút khỏi mục `Chủ đề còn mở` — cũng bằng `task_update`, xoá đúng nguyên văn dòng cũ (dòng không khớp hoặc khớp nhiều dòng là lỗi); dấu vết nằm ở `D-<k>` và ở comment chốt trên thread.
 - **Câu hỏi** ở lại trong cụm của thread (comment `kind="question"`, `status` = `open`/`answered`/`dropped`) — không chép câu hỏi vào task.
 
-- Khoá cụm → gọi **ngay** `decision_record` với một câu thi hành được, nguồn là `TH-<n>` + `Câu <cụm>.<số>`. Store cấp `D-<n>`, không đánh tay, không dùng lại số. Ghi xong: `comment_set_status(<id>,"answered")` + một comment con ngắn `Đã chốt T-<n>/D-<k>`.
+- Khoá cụm → gọi **ngay** `decision_record` với một câu thi hành được, nguồn là `TH-<n>` + nhãn câu hỏi **đọc từ `thread_get` sau khi ghi** (số cụm do server cấp — không tự đánh số). Store cấp `D-<n>`, không đánh tay, không dùng lại số. Ghi xong: `comment_set_status(<id>,"answered")` + một comment con ngắn `Đã chốt T-<n>/D-<k>`.
 - Thread **chỉ trỏ** `T-<n>/D-<k>`, không chép nội dung quyết định.
 - Không tự đổi `status` của task; chỉ gọi `task_update` khi người làm bảo.
 
