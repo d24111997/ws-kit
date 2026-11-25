@@ -19,7 +19,7 @@
 | Providers | khai provider/model bạn dùng, kèm biến môi trường | model không resolve |
 | Skills | chỉ đường dẫn tới skill | skill không hiện |
 | Permissions | chặn/hỏi những lệnh nguy hiểm (`git push`, `rm -rf`…) | chạy được mọi thứ — kể cả thứ bạn không muốn |
-| MCP servers | tool ngoài (obsidian, serena, headroom, chrome, task store) | không có tool tương ứng |
+| MCP servers | tool ngoài (serena, headroom, chrome, task store) | không có tool tương ứng |
 | `instructions` | nạp **sẵn** nội dung file vào prompt của mọi phiên mở trong repo — khác `AGENTS.md` ở chỗ không phụ thuộc client có đọc `AGENTS.md` hay không | luật chỉ nằm trong file, agent phải tự đi đọc mới biết |
 
 Mỗi khối dưới đây là *cần gì*, không phải *viết thế nào*.
@@ -87,7 +87,7 @@ Agent cần cấu hình reasoning/nhiệt độ thì khai thành **biến thể 
 
 Kit tắt cho các server vì:
 
-1. Agent hiện tại gọi tool trực tiếp theo tên (`serena_*`, `obsidian_*`) — dưới Code Mode phải viết JS, sai cách gọi.
+1. Agent hiện tại gọi tool trực tiếp theo tên (`serena_*`) — dưới Code Mode phải viết JS, sai cách gọi.
 2. Plugin `serena-reminder` đếm tool call theo tên — dưới Code Mode chỉ thấy `execute` → plugin vô hiệu.
 3. Giữ hành vi giống bản trước để agent/plugin hoạt động đúng thiết kế.
 
@@ -120,5 +120,4 @@ Nếu client của bạn hỗ trợ kiểm schema config: chạy nó, đừng d�
 ## 7. Đánh đổi có ý thức
 
 - **Supply chain không pin:** MCP server cài bằng `npx`/`uvx` thường chạy bản mới nhất của bên thứ ba. Muốn chặt hơn: pin version/tag cụ thể.
-- **TLS verify tắt cho MCP local** (Obsidian Local REST API trên localhost): đổi host thì bật lại.
 - **Permissions nền là allow-all** + vài rule hạn chế. Muốn chặt hơn: thêm `deny` cho lệnh phá huỷ phổ biến và `ask` cho thao tác publish/merge.

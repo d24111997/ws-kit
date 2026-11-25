@@ -8,14 +8,14 @@
 
 | Tên | Path | Dùng cho |
 |---|---|---|
-| `vault` | `<ĐIỀN: đường dẫn vault>` | docs dự án, specs, test plan, scenario, handover |
+| `vault` | `<ĐIỀN: đường dẫn vault>` | docs dự án, specs, test plan, scenario |
 | `BE` | `<ĐIỀN: path repo backend>` | source backend |
 | `FE` | `<ĐIỀN: path repo frontend>` | source frontend |
 
 Quy ước:
 
 - "vault" trong agent/skill = vault chính của bạn, trừ khi nói rõ là vault khác.
-- Truy cập vault bằng **filesystem path**, không dùng Obsidian MCP (`write_note`/`read_note`).
+- Truy cập vault bằng **filesystem path**.
 - Đường dẫn con trong vault giữ **tương đối** với root (`11_Testing/{feature}/...`), không ghép thành path tuyệt đối trong prompt.
 - Repo source: dùng tên trong bảng (`BE`, `FE`), không viết path tuyệt đối.
 

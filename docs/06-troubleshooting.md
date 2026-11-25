@@ -29,7 +29,6 @@ Backup config cũ (nếu bạn tự tạo lúc dựng máy): `~/.config/opencode
 ### MCP không connect
 
 - `opencode mcp list` → server nào `disconnected`?
-- **obsidian**: Obsidian app phải đang mở + plugin Local REST API bật + đúng port **27123** + `OBSIDIAN_API_KEY` có trong env shell đang chạy opencode.
 - **chrome-devtools**: cần Google Chrome đã cài (`brew install --cask google-chrome`).
 - **serena/headroom**: chạy `uvx --version` / `headroom doctor` để kiểm tra binary.
 - Thử restart service: `opencode service restart`

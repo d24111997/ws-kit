@@ -10,7 +10,6 @@
 |---|---|---|
 | `OPENROUTER_API_KEY` | provider `openrouter` | openrouter.ai → Keys |
 | `COMMANDCODE_API_KEY` | provider `commandcode` | commandcode.ai dashboard |
-| `OBSIDIAN_API_KEY` | MCP `obsidian` | Obsidian → Local REST API plugin (tạo mới, xem `docs/05-vault-setup.md`) |
 | `TMS_API_KEY` | MCP `tms` (task store) | Instance TMS → `tmsd key create --label <tên-máy>` (xem `docs/07-task-store.md`) |
 
 ## 2. Tạo file secrets
@@ -26,24 +25,16 @@ Nội dung `~/.secrets/opencode.env`:
 ```bash
 export OPENROUTER_API_KEY="<điền>"
 export COMMANDCODE_API_KEY="<điền>"
-export OBSIDIAN_API_KEY="<điền sau khi cài plugin Local REST API>"
 ```
 
-Sau khi lấy key từ plugin Local REST API (docs/05 §5), tạo thêm file key riêng cho MCP:
-
-```bash
-printf '%s' "<key>" > ~/.secrets/obsidian-api-key
-chmod 600 ~/.secrets/obsidian-api-key
-```
-
-Key của task store MCP (`tms`) đi theo cùng đường — file riêng, không qua env:
+Tạo file key riêng cho MCP — không qua env:
 
 ```bash
 printf '%s' "<key>" > ~/.secrets/tms-api-key
 chmod 600 ~/.secrets/tms-api-key
 ```
 
-**Vì sao cần file riêng:** `{env:...}` chỉ resolve từ env của **process opencode service** — service có thể được macOS spawn với env mặc định (không source `~/.zshenv`), khiến MCP server nhận key rỗng và fail `Connection closed` dù shell của bạn có biến. Config kit vì vậy dùng `{file:~/.secrets/obsidian-api-key}` cho MCP obsidian.
+**Vì sao cần file riêng:** `{env:...}` chỉ resolve từ env của **process opencode service** — service có thể được macOS spawn với env mặc định (không source `~/.zshenv`), khiến MCP server nhận key rỗng và fail `Connection closed` dù shell của bạn có biến. Config kit vì vậy dùng `{file:~/.secrets/tms-api-key}` cho MCP `tms`.
 
 Nạp tự động — thêm vào `~/.zshenv`:
 
@@ -65,6 +56,6 @@ Một số provider đến từ **subscription account** chứ không phải API
 
 - **KHÔNG** để secret trong `opencode.jsonc`, không commit `~/.secrets/*`, không commit `*.env`.
 - `{env:...}` resolve từ env của process chạy opencode (service) — **không phải** env của shell bạn; nếu biến không có trong service, giá trị thành chuỗi rỗng.
-- `{file:path}` **được hỗ trợ** trong config v2 (nội dung file được thay vào chỗ `{file:...}`) — dùng cho key mà MCP server phải đọc (vd `~/.secrets/obsidian-api-key`).
+- `{file:path}` **được hỗ trợ** trong config v2 (nội dung file được thay vào chỗ `{file:...}`) — dùng cho key mà MCP server phải đọc (vd `~/.secrets/tms-api-key`).
 - GitHub: không dùng PAT trong config — dùng `gh auth login` / OAuth của MCP remote nếu cần.
 - Trước khi push repo có config: quét `gitleaks detect` + grep `grep -rn "sk-\|ghp_\|github_pat" .`

@@ -16,7 +16,7 @@
 | `references/` | checklist agent đọc khi cần | agent đọc được file |
 | `AGENTS.md` | hướng dẫn global cho LLM | agent nhắc lại được rule trong đó |
 | Skills | bộ skill dùng chung | skill hiện trong danh sách |
-| Vault | tài liệu dự án | Obsidian mở được |
+| Vault | tài liệu dự án | `git log` có commit đầu |
 | Tool ngoài | `brew` · `uv` · `pnpm` · `gh` | `--version` từng tool |
 
 Hình dạng cụ thể của config và các thư mục thành phần: `docs/examples/` — **đọc để tham khảo, không copy**. Bản của bạn do bạn viết, khớp provider/model bạn dùng.
@@ -44,7 +44,6 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshenv
 ```bash
 # Core (bắt buộc)
 brew install node uv git pnpm gh gitleaks
-brew install --cask obsidian
 brew install --cask google-chrome        # cần cho MCP chrome-devtools
 # python3: dùng bản hệ thống hoặc brew install python@3.13 (dự án Python dùng venv riêng)
 # Ghi chú: formula opencode-v2 tự kéo ripgrep — không cài riêng
@@ -107,7 +106,7 @@ Xem chi tiết: `docs/04-secrets.md`
 
 ```bash
 mkdir -p ~/.secrets && touch ~/.secrets/opencode.env && chmod 600 ~/.secrets/opencode.env
-# điền các biến (OPENROUTER_API_KEY, COMMANDCODE_API_KEY, OBSIDIAN_API_KEY...)
+# điền các biến (OPENROUTER_API_KEY, COMMANDCODE_API_KEY...)
 # thêm vào ~/.zshenv:  [ -f ~/.secrets/opencode.env ] && source ~/.secrets/opencode.env
 exec zsh                                # nạp lại shell
 # mở opencode → /connect để kết nối account (vd OpenCode Go)
@@ -119,8 +118,7 @@ Xem chi tiết: `docs/05-vault-setup.md`
 
 ```bash
 cd <clone-kit> && ./scripts/new-vault.sh "<Tên vault>"
-# Obsidian → Open folder as vault → chọn thư mục vault vừa tạo
-# cài + bật 5 community plugins, bật Local REST API (port 27123), thêm key vào chỗ cấu hình dùng
+# mở thư mục bằng editor bất kỳ — vault là markdown thuần
 ```
 
 ## P7 — Đối chiếu

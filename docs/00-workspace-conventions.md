@@ -9,11 +9,11 @@
 - Repo nằm trong một workspace chung, chia theo dự án: `~/Documents/<workspace>/<NN>-<dự án>/<repo>` (NN = số thứ tự 2 chữ số của dự án).
 - Tên repo đặt theo vai trò (`hris-docs`, `inngo-be`, `inngo-fe-ops`…); bên trong dự án không đánh số, để thêm/bớt repo không phải sửa path.
 - Mỗi repo là một git repo độc lập, có `AGENTS.md` riêng ở root; folder dự án chỉ là chỗ nhóm.
-- Vault (Obsidian) là một repo nằm trong dự án của nó.
+- Mỗi dự án có vault — repo tài liệu.
 - **Git repo local-only** (không remote — sinh tự động khi setup):
   - `~/.config/opencode` — config (`git init` + commit đầu)
   - `<skills-path>` — skills (`git init`, nếu bạn giữ bản riêng)
-  - `~/Documents/<workspace>/<NN>-<dự án>/<repo>` — vault (`new-vault.sh` tự `git init`)
+  - `<dự án>/<vault>` — repo tài liệu của dự án (`new-vault.sh` tự `git init`)
   - Muốn backup → tự thêm remote private (không bắt buộc).
 
 ## 2. Worktree
@@ -40,11 +40,11 @@ Mỗi repo có bộ tài liệu riêng:
 | `AGENTS.md` | Entry point cho AI — conventions, commands, workflow của repo |
 | `DOCS_INDEX.md` | Index tài liệu — biết file nào tồn tại, đọc khi nào |
 | `docs/` | Tài liệu chi tiết: general/, backend/, frontend/, testing/... |
-| `docs/handover/`, `docs/research/` | Artifact lịch sử (HANDOVER_N_*.md...) — record tại thời điểm, không rewrite |
+| `docs/research/` | Nghiên cứu đã làm cho repo — record tại thời điểm, không rewrite |
 
-## 4. Vault = shared brain
+## 4. Vault = repo tài liệu
 
-- Vault (Obsidian) chứa **cross-project knowledge**: kiến trúc, ADRs, flows, backlog, known issues, test docs.
+- Vault chứa **cross-project knowledge**: kiến trúc, ADRs, flows, backlog, known issues, test docs,...
 - Mỗi project repo có `AGENTS.md` riêng — **không ghi conventions của project vào vault**.
 - Vault giữ "khuôn" tổ chức (taxonomy + templates); dùng `scripts/new-vault.sh` để tạo vault mới từ skeleton.
 
@@ -52,7 +52,8 @@ Mỗi repo có bộ tài liệu riêng:
 
 - **Repo code**: code + tài liệu về chính repo đó.
 - **Vault**: tài liệu cross-project + quyết định chung + ký ức dài hạn.
-- **Artifact** (discuss/plan/handover/review reports): ghi tại thời điểm, không sửa lại — để truy vết quyết định.
+- **Artifact** (plan · review report · registry · handover giữa giai đoạn): ghi tại thời điểm, không sửa lại — để truy vết quyết định. Gom **một folder `plans/<task>/`**: ưu tiên trong **docs repo** của dự án; dự án chưa có docs repo thì đặt trong **prj folder** (`<NN>-<dự án>/plans/<task>/`).
+- **Thảo luận** tại thread của TMS.
 
 ## 6. Vòng đời task
 
