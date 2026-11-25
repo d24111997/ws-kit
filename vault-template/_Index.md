@@ -13,7 +13,7 @@ tags:
 > Vault này là **shared brain** giữa các project.
 > Mỗi project vẫn độc lập, vault chỉ chứa phần chung + trao đổi cross-project.
 >
-> Bắt đầu từ [[AGENTS.md]] để hiểu cách vault hoạt động.
+> Bắt đầu từ [AGENTS.md](AGENTS.md) để hiểu cách vault hoạt động.
 
 ---
 
@@ -34,6 +34,7 @@ tags:
 | `10_unclassified/` | Chưa phân loại |
 | `11_Testing/` | Test docs (templates + test plans + scenarios + matrices) |
 | `12_bug/` | Bug reports |
+| `plans/<task>/` | Artifact của task (plan · report · registry · handover giữa giai đoạn) |
 | `_templates/` | Template files |
 | `_diagrams/` | Sơ đồ |
 
@@ -41,7 +42,7 @@ tags:
 
 ## 🗂️ Templates
 
-- `_templates/_Index.md` — toàn bộ template (note, ADR, backlog, handover...)
+- `_templates/_Index.md` — toàn bộ template (note, ADR, backlog, KI, overview-doc)
 - `11_Testing/templates/_Index.md` — template test docs (scenario, validation matrix, test plan...)
 
 ---

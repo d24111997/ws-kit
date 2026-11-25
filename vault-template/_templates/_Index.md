@@ -8,8 +8,6 @@
 | `adr-template.md` | Template Architecture Decision Record (Context → Decision → Why → Consequences) |
 | `backlog-template.md` | Template backlog item |
 | `ki-template.md` | Template known issue |
-| `handover-template.md` | Template handover cuối session |
-| `context-seed-template.md` | Context seed — 1 file AI đọc đầu tiên cho feature lớn |
 | `overview-doc-template.md` | **Template tài liệu tổng quan (overview/context/architecture)** — frontmatter + nội dung timeless + changelog theo thứ tự thời gian. **MỌI tài liệu tổng quan trong hệ thống phải follow.** |
 
 ---
@@ -18,4 +16,6 @@
 
 | Date | Change |
 |------|--------|
+| 2026-11-25 | Bỏ `context-seed-template.md` — context đọc từ task · thread · `plan-context.md`, không giữ bản sao chép tay (còn 5 template) |
+| 2026-11-25 | Bỏ `handover-template.md` — bàn giao cuối phiên ghi vào thread TMS, không tạo file (còn 6 template) |
 | <YYYY-MM-DD> | Cập nhật danh sách đầy đủ 7 template (ws-kit scaffold) |

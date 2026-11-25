@@ -9,8 +9,8 @@ tags:
   - traceability
   - coverage
 linked:
-  - "[[11_Testing/{feature}/testplan/test-plan]]"
-  - "[[11_Testing/{feature}/testplan/validation-matrix]]"
+  - "11_Testing/{feature}/testplan/test-plan.md"
+  - "11_Testing/{feature}/testplan/validation-matrix.md"
 ---
 
 # {Feature} Feature — Test Traceability Matrix

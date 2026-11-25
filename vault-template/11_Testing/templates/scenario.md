@@ -33,7 +33,7 @@ tags:
 - {lý do scenario quan trọng}
 
 ## Linked
-- Matrix: [[11_Testing/{feature}/testplan/validation-matrix]]
+- Matrix: `11_Testing/{feature}/testplan/validation-matrix.md`
 - Test Cases: *(điền sau khi viết test case)*
 
 ---

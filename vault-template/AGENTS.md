@@ -32,7 +32,8 @@ tags:
 | `10_unclassified/` | Tài liệu chưa phân loại |
 | `11_Testing/` | Test docs: templates, test plans, scenarios, validation matrices, traceability |
 | `12_bug/` | Bug reports |
-| `_templates/` | Template file (note, ADR, backlog, handover...) |
+| `plans/<task>/` | Artifact của task: `plan.md` · `plan-context.md` · report · `subagent-registry.json` · handover giữa giai đoạn |
+| `_templates/` | Template file (note, ADR, backlog, KI, overview-doc) |
 | `_diagrams/` | Sơ đồ (export) |
 | `_Index.md` | MOC — danh sách toàn bộ file trong vault |
 
@@ -44,7 +45,7 @@ tags:
 
 - **Dùng TMS** — hướng dẫn ở `GET https://<tms-host>/guide` (công khai, markdown): tool, đường vào, key, mã lỗi của chính TMS.
 - **Cách làm việc** — nhận task → làm rõ → các phase → chốt quyết định — do bộ agent + skill của `ws-kit` thực thi (`agents/` · `skills/task-lifecycle` · `skills/discuss-*`), không nằm trong vault.
-- **Task · quyết định · thảo luận** sống trong store của TMS, không nằm trong file của vault này. Ngoại lệ: tầng vận hành không lên store (lý do một lần, phương án đã loại, diễn biến hỏi–đáp) — ghi ở file thảo luận trong vault.
+- **Task · quyết định · thảo luận** sống trong store của TMS — không nằm trong file của vault này, không có ngoại lệ. Diễn biến hỏi–đáp, lý do và phương án đã loại ghi ở thread của task.
 - Không chép nội dung guide của TMS vào vault; đổi cách dùng TMS thì sửa guide.
 
 ## 3. Đọc gì trước tiên?
@@ -94,7 +95,7 @@ Mỗi project repo có `AGENTS.md` riêng — **phải đọc file đó** trư�
 
 - **ADRs** follow template tại `_templates/adr-template.md`
 - **Flow docs** follow pattern: sequence diagram → steps → error codes → reference
-- **Notes** dùng Obsidian wiki links (`[[...]]`) để liên kết nội bộ
+- **Notes** liên kết nội bộ bằng markdown link tương đối: `[tên](đường/dẫn.md)`
 - Mỗi project có AGENTS.md riêng — không ghi conventions chung của project vào vault này
 
 ### 📄 Timeless Writing (bắt buộc cho mọi tài liệu tổng quan)
@@ -107,7 +108,7 @@ Mỗi project repo có `AGENTS.md` riêng — **phải đọc file đó** trư�
 - **Sự kiện có thời gian → bắt buộc gắn mốc ngày cụ thể** (YYYY-MM-DD). VD đúng: `2026-09-02: đã xoá mock + BFF route` — đọc ngày 3/9 hay 10/9 vẫn hiểu đúng sự thật lịch sử. VD sai: `hiện tại đã xoá mock` — sang ngày 3/9 đọc là sai.
   - Cách viết: sự kiện có ngày tháng **ưu tiên ghi trong Changelog** của tài liệu. Nếu cần nhắc trong thân tài liệu → phải kèm mốc ngày.
 - Lý do: câu không gắn mốc thời gian ("chưa tạo", "đã xoá", "mới deploy") hết hạn ngay khi code thay đổi; câu gắn mốc ngày hoặc mô tả vai trò thì đọc ở thời điểm nào cũng đúng.
-- Ngoại lệ duy nhất: file **artifact** (`docs/discuss/*`, `docs/handover/*`, `docs/research/*`) là record lịch sử — ghi đúng trạng thái tại thời điểm đó.
+- Ngoại lệ duy nhất: file **artifact** (record sinh tại thời điểm: report của task trong `plans/<task>/`, biên bản họp, nghiên cứu) là record lịch sử — ghi đúng trạng thái tại thời điểm đó.
 
 ### 📐 Template tài liệu tổng quan (Overview Doc Template)
 
