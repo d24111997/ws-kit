@@ -1,6 +1,7 @@
 # Khung handover GĐ1 → GĐ2 (UI Mock)
 
 > Rei ghi handover theo khung này ở Step 6 của skill/prompt. Bard đọc đúng khung để viết scenario GĐ2; LiuLiu/Anna đọc mục 3–5 khi cần user flow và contract.
+> File đặt trong folder artifact của task (`plans/<task>/`; GĐ1 chưa có plan) — luật: `references/report-output.md`.
 >
 Copy nội dung dưới đây thành file `ui-handover-{feature}.md`, điền các field trong `[]`.
 

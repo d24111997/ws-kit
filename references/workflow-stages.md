@@ -26,3 +26,5 @@
 | GĐ2 → GĐ3/GĐ4/GĐ5 | `11_Testing/{feature}/scenario/SCN-*.md` |
 | GĐ3 → GĐ4/GĐ5 | `plan.md` (ACs, file mapping) |
 | GĐ4 → GĐ5 | `test-plan.md` · `validation-matrix.md` · `TRACEABILITY-MATRIX.md` |
+
+Mọi artifact trên — kể cả `ui-handover-{feature}.md` — nằm cùng folder artifact của task (cạnh `plan.md`; GĐ1 chưa có plan: luật một lần ở `docs/00` §5). Không để trong code repo.
