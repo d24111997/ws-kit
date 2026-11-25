@@ -34,7 +34,7 @@ Bước chung (context, plan, source): đọc `~/.config/opencode/references/con
 ## Output
 
 - Output theo đúng format mà skill `plan-custom` yêu cầu
-- Ghi vào file `plan.md` tại folder hiện tại (nơi chứa `plan-context.md`)
+- Ghi `plan.md` cùng folder với `plan-context.md` — không ghi vào code repo.
 
 ## Rules
 

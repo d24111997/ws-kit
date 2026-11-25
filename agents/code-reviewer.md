@@ -64,7 +64,7 @@ Format report: `~/.config/opencode/references/report-templates.md` § Code revie
 
 ## Writing Output File
 
-Quy ước ghi report (tìm folder chứa `plan.md`, đánh số tăng dần, không sửa source): `~/.config/opencode/references/report-output.md` — `<prefix>` = `code-review`.
+Quy ước ghi report (folder artifact của task — cùng folder `plan.md`, đánh số tăng dần, không sửa source): `~/.config/opencode/references/report-output.md` — `<prefix>` = `code-review`.
 
 **TUYỆT ĐỐI không được edit bất kỳ file nào. Chỉ ghi output file.**
 

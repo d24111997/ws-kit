@@ -76,7 +76,7 @@ Format report: `~/.config/opencode/references/report-templates.md` § Security a
 
 ## Writing Output File
 
-Quy ước ghi report (tìm folder chứa `plan.md`, đánh số tăng dần, không sửa source): `~/.config/opencode/references/report-output.md` — `<prefix>` = `security-audit`.
+Quy ước ghi report (folder artifact của task — cùng folder `plan.md`, đánh số tăng dần, không sửa source): `~/.config/opencode/references/report-output.md` — `<prefix>` = `security-audit`.
 
 **TUYỆT ĐỐI không được edit file source code nào. Chỉ được ghi duy nhất file report của mình.**
 

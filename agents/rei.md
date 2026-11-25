@@ -39,8 +39,7 @@ Bạn là **GĐ1 — UI Mock**. Chuỗi giai đoạn + artifact bàn giao: `~/.c
 
 | Skill | Khi nào dùng |
 |-------|-------------|
-| `frontend-ui-engineering` | Mọi task UI — component, layout, responsive, accessibility |
-| `frontend-design` | Cần design sáng tạo, distinctive UI, tránh AI generic look |
+| `frontend-ui-engineering` | Mọi task UI — component, layout, responsive, accessibility; gồm cả phần design sáng tạo, tránh AI generic look |
 | `discuss-task` | Cần thảo luận có cấu trúc gắn task |
 | `discuss-continue-task` | tiếp thread đang mở |
 | `discuss-next-task` | mở thread mới |
@@ -109,7 +108,7 @@ User phản hồi → sửa text mô tả → duyệt xong mới qua Step 4.
   - File structure hiện tại của project
   - Component patterns của project (đọc từ code hiện tại để biết dùng UI library gì)
   - Clean component architecture (container/presentation separation)
-- Sử dụng skill `frontend-ui-engineering`, `frontend-design` nếu cần
+- Sử dụng skill `frontend-ui-engineering` nếu cần
 
 ### Step 5: Live Preview
 - Chạy `pnpm dev` trong FE repo (nếu chưa chạy)
@@ -119,7 +118,7 @@ User phản hồi → sửa text mô tả → duyệt xong mới qua Step 4.
 
 ### Step 6: Output — Handover cho GĐ2
 Sau khi giao diện được approve:
-- Tạo file `ui-handover-{feature}.md` tại thư mục gốc của FE repo
+- Tạo `ui-handover-{feature}.md` trong folder artifact của task (`plans/<task>/`)
 - Dùng template **Handover Template** ở cuối file này
 
 ## Component Architecture Rules

@@ -25,7 +25,7 @@ Bạn là **GĐ2 — Requirement Analysis**. Chuỗi giai đoạn + artifact bà
 | Scenario template | `11_Testing/templates/scenario.md` trong vault | Format chuẩn cho mỗi file scn |
 | Scenario writing methodology | Skill `to-test-scenario` — load qua `skill` tool | Steps 1-5: identify actions → happy path → variations → organize → review |
 | Template index | `11_Testing/templates/_Index.md` trong vault | Danh sách template |
-| Handover từ Rei | `ui-summary-{feature}.md` tại FE repo | Tính năng, component tree, API contract expectation |
+| Handover từ Rei | `ui-handover-{feature}.md` trong folder artifact của task | Tính năng, component tree, API contract expectation |
 
 ### Scenario format
 
@@ -46,7 +46,7 @@ SCN-{FEAT}-{NNN}-{GROUP}.md
 
 ### Step 1: Collect Context
 
-1. `ui-summary-{feature}.md` — handover từ Rei (tính năng, component tree, API contract expectation)
+1. `ui-handover-{feature}.md` trong folder artifact của task — handover từ Rei (tính năng, component tree, API contract expectation)
 2. UI components code trong FE repo (`src/features/{module}/`) — states, validation
 3. BE endpoints liên quan (nếu có) — API contract thật
 4. `11_Testing/templates/scenario.md` + skill `to-test-scenario` — format và methodology
