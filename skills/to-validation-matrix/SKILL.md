@@ -8,7 +8,7 @@ description: "Generate a comprehensive validation matrix from source code. Cover
 Generate a comprehensive validation matrix from source code analysis. Output is a single `validation-matrix.md` file covering every test-relevant field, rule, constraint, and event across all layers (BE API, BE DB, FE, events).
 
 > **Scope:** This skill produces the *validation matrix document only*. It does not generate test plans, scenarios, or test code.
-> **Template chuẩn:** `11_Testing/templates/validation-matrix.md`.
+> **Template chuẩn:** `../../references/validation-matrix-template.md` (bản gốc trong kit).
 
 ---
 
@@ -153,7 +153,7 @@ Nếu feature dùng real-time events (SSE, WebSocket), catalog event types:
 
 Output là file `validation-matrix.md` tại `{feature}/testplan/validation-matrix.md`.
 
-Dùng template chuẩn **`11_Testing/templates/validation-matrix.md`** làm khung. Các sections:
+Dùng template chuẩn **`../../references/validation-matrix-template.md`** làm khung. Các sections:
 
 1. **BE Endpoints** — từng endpoint, từng field (`#`, Field, In, Required, Type, Constraints, TC Needed)
 2. **Business Rules** — implicit validation, ownership check, unique constraints

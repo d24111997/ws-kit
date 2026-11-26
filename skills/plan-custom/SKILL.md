@@ -24,8 +24,8 @@ Quy trình này **bắt buộc phải chạy tuần tự**. Không nhảy bướ
 Trước khi viết bất kỳ chữ nào trong plan, phải đọc đủ các nguồn sau. Nếu thiếu nguồn nào, dừng lại và hỏi user.
 
 ### 1A. Đọc task input
-- `new_task.md` (nếu có) — yêu cầu gốc
-- `discuss*.md` (nếu có) — các quyết định đã thảo luận
+- Task trên TMS (`task_get`) — mục tiêu, phạm vi, đầu ra
+- Thread của task trên TMS (`thread_get`) — diễn biến thảo luận, câu hỏi đã trả lời
 - Tin nhắn hiện tại của user
 
 ### 1B. Đọc project context
@@ -36,7 +36,7 @@ Nếu không tìm thấy AGENTS.md, hỏi user "Project này có AGENTS.md khôn
 
 ### 1C. Load các skill hỗ trợ phù hợp
 Dựa vào tính chất task, load skill tương ứng:
-- `frontend-design` — nếu task có UI mới hoặc sửa UI
+- `frontend-ui-engineering` — nếu task có UI mới hoặc sửa UI
 - `discuss-task` — nếu yêu cầu chưa rõ ràng, cần thảo luận gắn task để ra quyết định
 - Các skill khác nếu thấy phù hợp
 
@@ -78,9 +78,9 @@ Một task có thể ảnh hưởng 1, 2 hoặc cả 3 project. Xác định nga
 
 | Khi task liên quan tới | Đọc |
 |---|---|
-| API thay đổi | `docs/flows/` (các flow docs), API Contract nếu có trong vault |
+| API thay đổi | `docs/flows/` (các flow docs), API Contract nếu có trong docs repo |
 | DB thay đổi | DB Schema docs, migration files |
-| Kiến trúc | `02_Architecture/ADRs/`, `02_Architecture/*` (trong vault) |
+| Kiến trúc | `02_Architecture/ADRs/`, `02_Architecture/*` (trong docs repo) |
 | UI component | Design System của project tương ứng |
 | Auth | `docs/flows/AUTH_FLOW.md` (BE), `docs/FE_AUTH_FLOW.md` (FE Ops) |
 
@@ -88,7 +88,7 @@ Một task có thể ảnh hưởng 1, 2 hoặc cả 3 project. Xác định nga
 
 - Nếu chưa rõ task ảnh hưởng project nào → hỏi user.
 - Không đọc tràn lan. Chỉ đọc docs của project(s) bị ảnh hưởng.
-- Nếu task yêu cầu sửa docs vault, thì đọc thêm các docs vault tương ứng (xem `AGENTS.md` vault).
+- Nếu task yêu cầu sửa tài liệu, đọc thêm phần tương ứng trong docs repo (xem `AGENTS.md` của docs repo).
 
 ### 1E. Đọc source code có liên quan
 Đọc các file source code liên quan trực tiếp để hiểu code hiện tại:
@@ -153,13 +153,21 @@ Nếu convention định nghĩa pattern cụ thể (tên FK, index, button varia
 
 ## Bước 3 — Viết Plan
 
-Tạo file `plan.md` tại thư mục gốc của project, theo cấu trúc sau:
+### 3.1 Chọn folder artifact
 
-### 3.1 Cấu trúc file (template)
+Luật đầy đủ: `~/.config/opencode/references/report-output.md`. Chọn một lần cho cả task:
+
+- Dự án có **docs repo** ⇒ `plans/<task>/` trong docs repo.
+- Chưa có docs repo ⇒ `plans/<task>/` trong **prj folder** (`<NN>-<dự án>/plans/`).
+- Không đặt trong code repo.
+
+Ghi đường dẫn đã chốt vào task TMS (mục `## Artifact folder` trong `body_md`) — các phase sau đọc từ task, không suy lại luật.
+
+### 3.2 Cấu trúc file (template)
 
 Xem [plan-template.md](plan-template.md). Tạo `plan.md` theo cấu trúc đó.
 
-### 3.2 Nguyên tắc viết plan
+### 3.3 Nguyên tắc viết plan
 
 1. **Cụ thể đến từng chữ**: Không dùng "tương tự như", "xem code", "làm như cũ". Nếu cần tham khảo, ghi rõ file:line.
 2. **Đường dẫn tuyệt đối**: Luôn dùng từ gốc project (VD: `src/features/{module}/components/{Component}.tsx`, không phải `./components/...`).
@@ -173,7 +181,7 @@ Xem [plan-template.md](plan-template.md). Tạo `plan.md` theo cấu trúc đó.
 
 Sau khi tạo xong file `plan.md`, nói chính xác một câu:
 
-> Plan đã tạo tại `plan.md`. Anh/chị review và approve trước khi bắt đầu code nhé.
+> Plan đã tạo tại `<folder artifact>/plan.md`. Anh/chị review và approve trước khi bắt đầu code nhé.
 
 **Tuyệt đối không code cho đến khi user nói "ok", "approve", "bắt đầu đi".**
 
@@ -198,7 +206,7 @@ Khi user approve, kiểm tra **Section 8 (ADR Candidates)**:
   [Context → Decision → Rationale — 1-3 câu]
   ```
 - Đánh số ADR: scan thư mục `02_Architecture/ADRs/` lấy số cao nhất + 1.
-- Cập nhật `_Index.md` của ADRs nếu cần (bỏ qua nếu dùng Dataview query).
+- Cập nhật `_Index.md` của ADRs (repo docs dùng file index, không có plugin query).
 
 ---
 

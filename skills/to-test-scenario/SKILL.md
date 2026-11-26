@@ -7,7 +7,7 @@ description: "Generate test scenarios (Gherkin .md files) from spec, source code
 
 Generate test scenarios from spec, source code, plan, and (if available) validation matrix. Each scenario = 1 business story (Gherkin format), 1 file `.md`.
 
-> **Relationship with other docs:** Input: spec + source code + plan + validation matrix. Output: individual scenario `.md` files. Template chuẩn tại `11_Testing/templates/scenario.md`.
+> **Relationship with other docs:** Input: spec + source code + plan + validation matrix. Output: individual scenario `.md` files. Template chuẩn tại `../../references/scenario-template.md` (bản gốc trong kit).
 
 ---
 
@@ -80,7 +80,7 @@ Với mỗi action, tạo ít nhất 1 happy path scenario mô tả luồng thà
 
 ### Happy path template
 
-Dùng file chuẩn tại **`11_Testing/templates/scenario.md`**. Copy vào mỗi file scenario mới, điền các field.
+Dùng file chuẩn tại **`../../references/scenario-template.md`** (bản gốc trong kit). Ghi file scenario mới vào docs repo, điền các field.
 
 ### Quy tắc happy path
 
@@ -195,7 +195,7 @@ scenario/
 
 ### Frontmatter rules
 
-Dùng file chuẩn **`11_Testing/templates/scenario.md`**. Các field cụ thể:
+Dùng file chuẩn **`../../references/scenario-template.md`**. Các field cụ thể:
 
 | Field | Giá trị | Ghi chú |
 |-------|---------|---------|
@@ -237,7 +237,7 @@ Người dùng review và bổ sung trước khi approve.
 | Source code (BE + FE) | **Yes** | Để xác định action thật, validation thật |
 | Plan | If available | Implementation plan |
 | Validation matrix | Recommended | Field catalog + business rules |
-| Existing discuss/handoff | If available | Previous decisions |
+| Thread TMS của task | If available | Quyết định đã chốt + câu hỏi đã trả lời |
 
 | Output | Content |
 |--------|---------|
@@ -252,6 +252,6 @@ Người dùng review và bổ sung trước khi approve.
 3. **Validate chain order matters** — Khi tạo invalid input scenarios, ghi nhớ thứ tự validation trong code. VD: anti-bot check trước URL parse, nếu anti-bot fail thì URL invalid không bao giờ xảy ra.
 4. **Happy path có thể có biến thể** — Cùng 1 action nhưng different precondition (VD: submit with option X, without option X) = scenarios riêng.
 5. **FE-only action vẫn worth scenario** — Nếu action là prerequisite để thực hiện main action, nó quan trọng. VD: không có item OK thì không submit được.
-6. **Không tạo scenario cho bug FE** — Nếu FE có bug (VD: missing error code handler), ghi backlog, không tạo scenario cho behavior sai.
+6. **Không tạo scenario cho bug FE** — Nếu FE có bug (VD: missing error code handler), báo người làm, không tạo scenario cho behavior sai.
 7. **1 scenario = 1 file** — Không gộp. Dễ review, dễ maintain, dễ link từ matrix.
 8. **Không phụ thuộc số lượng hiện tại** — Scenario mô tả chức năng bằng ngôn ngữ không phụ thuộc số lượng hiện tại: khi thêm hoặc bớt trường, mục hay nhóm, scenario vẫn đúng và không phải sửa lại. Hệ quả: không liệt kê số đếm hay danh sách cố định; chỉ giữ số khi con số chính là luật (VD: mã 1–32 ký tự).

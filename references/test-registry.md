@@ -52,7 +52,7 @@ Ví dụ cho một task Python — **chỉ là ví dụ**, thay bằng `test.con
 
 `registry fingerprint <registry.json>` in mã nội dung — chỉ để soi khi chẩn đoán, không bắt buộc trong luồng chạy.
 
-🔴 Ba lệnh chạy từ **gốc repo nơi test chạy** (`git rev-parse --show-toplevel`); `scope` và mã nội dung tính theo repo đó. Task nhiều repo: chạy lệnh trong repo tương ứng với `<prefix>` của `scope`.
+🔴 Ba lệnh chạy từ **gốc code repo nơi test chạy** (`git rev-parse --show-toplevel`); `scope` và mã nội dung tính theo repo đó. File registry có thể nằm ngoài repo đó (docs repo/prj folder) — truyền đường dẫn tới file; không chạy lệnh từ docs repo. Chạy `check`/`write` trong docs repo ⇒ các `fingerprint_paths` (`src/`, `tests/`…) không tồn tại ⇒ mã nội dung = SHA1 của chuỗi rỗng (`da39a3ee5e6b`) cho mọi lần ⇒ mọi scope bị `bỏ qua`. Dấu hiệu: stderr in `[registry] không thấy <path>`. Task nhiều repo: chạy lệnh trong repo tương ứng với `<prefix>` của `scope`.
 
 ### 3. `scope`
 

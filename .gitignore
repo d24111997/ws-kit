@@ -18,9 +18,8 @@ node_modules/
 id_rsa*
 credentials.json
 
-# Obsidian (nếu repo chứa vault)
-**/.obsidian/plugins/*/data.json
-**/.obsidian/workspace*.json
+# Obsidian (nếu máy còn dùng) — không commit cấu hình docs repo
+**/.obsidian/
 
 # Python
 .venv/

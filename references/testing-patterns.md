@@ -1,6 +1,6 @@
 # Testing Patterns Reference
 
-Quick reference for common testing patterns across the stack. Use alongside the `test-driven-development` skill.
+Quick reference for common testing patterns across the stack. Use alongside the `test-driven-development` skill. Test strategy (layer, tooling, environment) ở `references/testing-strategy.md`.
 
 ## Table of Contents
 
@@ -398,3 +398,4 @@ def test_user_can_create_and_complete_task(page: Page):
 | Using `@pytest.mark.skip` permanently | Dead code | Remove or fix it |
 | Overly broad assertions | Doesn't catch regressions | Be specific |
 | No async error handling | Swallowed errors, false passes | Always `await` async tests |
+

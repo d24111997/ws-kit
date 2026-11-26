@@ -121,11 +121,7 @@ cp -R <clone-kit>/docs-template "<dự án>/<tên-folder>"   # hoặc chỉ đ�
 # mở bằng editor bất kỳ — docs repo là markdown thuần; git init là tuỳ chọn
 ```
 
-## P7 — Đối chiếu
-
-Mở [CHECKLIST.md](../CHECKLIST.md) và tick từng dòng — mỗi dòng có cách tự kiểm riêng. Không có script kiểm tổng: kit chỉ nêu thành phần, máy bạn tự xác nhận.
-
-## P8 — First run
+## P7 — First run
 
 ```bash
 cd <repo-bất-kỳ> && opencode

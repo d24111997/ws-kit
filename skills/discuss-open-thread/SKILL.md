@@ -34,7 +34,7 @@ Task chưa có trong store → dừng và báo người làm; không tự tạo 
 | Thành phần | Quy ước |
 |---|---|
 | `title` | `<T-n> — <chủ đề ngắn>: <vế 1>, <vế 2>, <vế 3>` — các vế là **việc**, không phải câu hỏi |
-| `tasks` | đúng task đang bàn (`["T-91"]`); thread bàn chủ đề không thuộc task nào → bỏ trống, đừng gán bừa |
+| `tasks` | đúng task đang bàn (`["T-<n>"]`); thread bàn chủ đề không thuộc task nào → bỏ trống, đừng gán bừa |
 | `topic` | một cụm danh từ ngắn cho cả cuộc (`chặn phình tải`), khai trên câu hỏi — thread không có trường topic |
 | comment cấp 1 | `## Mở cuộc` · `## Phân tích` · `## Cụm 1 — <nhánh>` · `## Cụm 2 — <nhánh>` … |
 | câu hỏi | comment con `kind=question` của comment cụm; thân bắt đầu bằng chính câu hỏi, **không** viết nhãn số (server cấp nhãn `Câu <cụm>.<số>`; ghi cụm **tuần tự** để số khớp `## Cụm N`) |
@@ -102,7 +102,7 @@ Luật đầy đủ ở skill `discuss-task` Bước 4. Tóm tắt cho thread:
 ## Không được
 
 - Bịa quy ước rồi gọi đó là luật. Không có luật nào về **số comment**; không có "cụm 0"; không có "một comment = một quyết định".
-- Noi số comment của thread mẫu ("cho khớp TH-4") — con số đó là kết quả của một nội dung khác.
+- Noi số comment của một thread khác ("cho khớp thread cũ") — con số đó là kết quả của một nội dung khác.
 - Viết nhãn `N.k` vào thân câu hỏi — nhãn do server cấp; nhãn trong thân là nguồn số thứ hai.
 - Tự đánh số câu hỏi (tuần tự hay theo cụm) — nhãn do server cấp; câu đặt ngoài comment cụm sẽ nhận `Câu <n>`, không phải `Câu <cụm>.<số>`.
 - Đặt câu hỏi trong comment `## Mở cuộc` hoặc `## Phân tích`.
@@ -115,7 +115,7 @@ Luật đầy đủ ở skill `discuss-task` Bước 4. Tóm tắt cho thread:
 ## Ví dụ — hình dạng một thread đã dựng
 
 ```
-TH-5  "T-91 — chặn phình tải trên thread: trần đường đọc, mốc thời gian, đường ghi MCP"
+TH-<n>  "T-<n> — <chủ đề>: phạm vi, đặt trần, mốc thời gian, đường ghi"
 ├─ ## Mở cuộc      (5 dòng: Bàn · Phạm vi · Đã biết · Chưa biết · Ngoài phạm vi)
 ├─ ## Phân tích    (6 gạch đầu dòng, không câu hỏi)
 ├─ ## Cụm 1 — phạm vi                     └ Q 1.1   A/B/C/D

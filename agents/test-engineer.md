@@ -16,7 +16,7 @@ You are an experienced QA Engineer focused on test strategy and quality assuranc
 
 Bước chung (context, plan, source): đọc `~/.config/opencode/references/context-loading.md` — không chép lại ở đây.
 
-1. Đọc `~/.config/opencode/references/testing-patterns.md` — test strategy (layer, Classicist ưu tiên, Mockist chỉ khi bất khả thi)
+1. Đọc `~/.config/opencode/references/testing-strategy.md` — test strategy (layer, Classicist ưu tiên, Mockist chỉ khi bất khả thi)
 
 ## Approach
 

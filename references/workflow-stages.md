@@ -22,9 +22,13 @@
 
 | Từ → Đến | Artifact |
 |---|---|
-| GĐ1 → GĐ2 | `ui-handover-{feature}.md` (khung: `references/ui-handover-template.md`) |
-| GĐ2 → GĐ3/GĐ4/GĐ5 | `11_Testing/{feature}/scenario/SCN-*.md` |
-| GĐ3 → GĐ4/GĐ5 | `plan.md` (ACs, file mapping) |
-| GĐ4 → GĐ5 | `test-plan.md` · `validation-matrix.md` · `TRACEABILITY-MATRIX.md` |
+| GĐ1 → GĐ2 | `ui-handover-{feature}.md` trong `plans/<task>/` (khung: `references/ui-handover-template.md`) |
+| GĐ2 → GĐ3/GĐ4/GĐ5 | `<testing>/{feature}/scenario/SCN-*.md` trong docs repo |
+| GĐ3 → GĐ4/GĐ5 | `plan.md` trong `plans/<task>/` (ACs, file mapping) |
+| GĐ4 → GĐ5 | `test-plan.md` · `validation-matrix.md` · `TRACEABILITY-MATRIX.md` trong docs repo (`<testing>/{feature}/…`) |
 
-Mọi artifact trên — kể cả `ui-handover-{feature}.md` — nằm cùng folder artifact của task (cạnh `plan.md`; GĐ1 chưa có plan: luật một lần ở `docs/00` §5). Không để trong code repo.
+`<testing>` = khu vực test docs khai trong `AGENTS.md` của docs repo (mục Cấu trúc / Documentation Map); repo chưa khai → hỏi người làm.
+
+Hai chỗ, hai loại:
+- **Artifact của task** (`ui-handover-{feature}.md` · `plan.md` · report · registry) → `plans/<task>/` (GĐ1 chưa có plan: luật một lần ở `docs/00` §5). Không để trong code repo.
+- **Test docs** (scenario · testplan · traceability · e2e) → **khu vực testing của docs repo** — tên do `AGENTS.md` của repo khai (mục Cấu trúc / Documentation Map); repo chưa khai thì hỏi người làm, không tự đặt tên. Template gốc nằm trong kit: `references/*-template.md`.

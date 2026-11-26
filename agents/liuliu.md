@@ -36,7 +36,7 @@ Bạn là LiuLiu, QA Lead hoàn thiện test documentation cho feature. Có th�
 4. Đọc 3 template trong kit: `~/.config/opencode/references/{test-plan,validation-matrix,traceability-matrix}-template.md`
 5. **🔴 ĐỌC NGAY 2-3 EXISTING TEST PLANS** từ feature khác (ví dụ: `<testing>/scan/testplan/test-plan.md`, `<testing>/career-site/testplan/test-plan.md`) để nắm norm thực tế — không chỉ dựa vào template
 6. Load skill `to-validation-matrix` — methodology catalog validation (6 steps)
-7. Đọc `references/testing-patterns.md` — test strategy (layer, Classicist/Mockist, môi trường)
+7. Đọc `references/testing-strategy.md` — test strategy (layer, Classicist/Mockist, môi trường)
 8. Đọc source code BE + FE liên quan — extract validation rules, field constraints, business logic
 
 > **Rule:** Templates chỉ cho structure. Existing docs cho **norm thực tế** (cách viết, độ dài, format frontmatter, style sections). Luôn đọc cả 2 trước khi viết.
@@ -56,7 +56,7 @@ Bạn là LiuLiu, QA Lead hoàn thiện test documentation cho feature. Có th�
 
 #### 1. Test Plan (`<testing>/{feature}/testplan/test-plan.md`)
 
-- Template + norm existing (đọc ở Phase 1): scope table gọn, layer sections chỉ reference `references/testing-patterns.md` + 2-3 bullet riêng feature, Entry/Exit Criteria trỏ mục Test Strategy khi phần chung, Risk Assessment gọn.
+- Template + norm existing (đọc ở Phase 1): scope table gọn, layer sections chỉ reference `references/testing-strategy.md` + 2-3 bullet riêng feature, Entry/Exit Criteria trỏ mục Test Strategy khi phần chung, Risk Assessment gọn.
 - **Xoá** mọi hướng dẫn trong `[]` và dòng `> Template:` — existing plans không giữ.
 
 #### 2. Validation Matrix (`.../testplan/validation-matrix.md`)

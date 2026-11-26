@@ -1,6 +1,6 @@
 # ws-kit
 
-> **Nguồn chuẩn của skill + cách dựng một workspace chuẩn** (opencode, Obsidian, task store).
+> **Nguồn chuẩn của skill + cách dựng một workspace chuẩn** (opencode, repo docs, task store).
 > Kit **không cài gì lên máy bạn**: nó chứa skill, hướng dẫn và ví dụ. Máy mới đọc rồi tự dựng — hoặc để agent đọc và dựng.
 
 ---
@@ -10,11 +10,10 @@
 | Thành phần | Kit cho gì |
 |---|---|
 | **Skills** | bộ skill (`discuss-*`, `plan-custom`, `test-driven-development`, `to-test-scenario`…) — bản generic, không gắn dự án |
-| **Hướng dẫn** | `docs/00` → `docs/07`: workspace convention, cài base tools, headroom, config, secrets, vault, troubleshooting, task store |
-| **Agent · command · reference** | `agents/` (11) · `commands/` (3) · `references/` (10) — nội dung **sống**: máy đọc thẳng từ kit (xem §Dùng agent của kit). Agent không mang `model` |
+| **Hướng dẫn** | `docs/00` → `docs/07`: workspace convention, cài base tools, headroom, config, secrets, docs repo, troubleshooting, task store |
+| **Agent · command · reference** | `agents/` (11) · `commands/` (3) · `references/` (17) — nội dung **sống**: máy đọc thẳng từ kit (xem §Dùng agent của kit). Agent không mang `model` |
 | **Ví dụ tham chiếu** | `docs/examples/opencode.jsonc` (config) + `docs/examples/opencode/` (plugins · `cli.json` · `package.json` · `AGENTS.md`) + `docs/examples/tms/` (file luật cứng + đoạn `instructions`) — **để đọc, không để cài** |
-| **Vault skeleton** | `vault-template/`: taxonomy 00→12 + templates + `.obsidian` config |
-| **Script** | `scripts/new-vault.sh` — tạo vault mới từ `vault-template/` |
+| **Docs repo skeleton** | `docs-template/`: taxonomy + templates + `plans/` (artifact theo task) — repo markdown, không cần app |
 | **Snippets** | `snippets/zsh-ws.zsh` — helper git đa repo (lazygit + tmux: `lgall`/`wsst`) |
 
 ## Workspace chuẩn cần gì
@@ -30,17 +29,17 @@ Kit **nêu** danh sách; cách đưa từng thứ lên máy là việc của b�
 | `references/` | checklist mà agent đọc khi cần |
 | `AGENTS.md` | hướng dẫn global cho LLM |
 | Skills | bộ skill dùng chung |
-| Vault | nơi làm việc, tài liệu dự án |
+| Docs repo | nơi làm việc, tài liệu dự án |
 | Tool ngoài | `brew` · `uv` · `pnpm` · `gh` (và tuỳ chọn: `tmux`, `lazygit`, `jq`, `gitleaks`) |
 
-Chi tiết từng mục + cách tự kiểm: [docs/01-base-install.md](docs/01-base-install.md). Tick theo [CHECKLIST.md](CHECKLIST.md).
+Chi tiết từng mục + cách tự kiểm: [docs/01-base-install.md](docs/01-base-install.md).
 
 ## Bắt đầu
 
 1. Đọc [docs/00-workspace-conventions.md](docs/00-workspace-conventions.md) — quy ước workspace.
 2. Cài base tools + opencode: [docs/01](docs/01-base-install.md) · headroom + rtk: [docs/02](docs/02-headroom.md).
 3. Viết config của bạn — mở [docs/examples/opencode.jsonc](docs/examples/opencode.jsonc) để xem hình dạng, đọc [docs/03](docs/03-opencode-config.md) để biết cần khối nào và vì sao. **Không copy nguyên file** — nó gắn với provider/model của người viết.
-4. Secrets: [docs/04](docs/04-secrets.md). Vault: [docs/05](docs/05-vault-setup.md) (+ `./scripts/new-vault.sh "<Tên vault>"`).
+4. Secrets: [docs/04](docs/04-secrets.md). Docs repo: [docs/05](docs/05-docs-repo-setup.md) (copy `docs-template/` nếu muốn).
 5. Task store qua MCP (tuỳ chọn): [docs/07](docs/07-task-store.md).
 6. Chạy `opencode` trong một repo → kiểm agent/skill nạp đúng.
 
@@ -68,6 +67,12 @@ for f in <clone>/agents/*.md; do
 done
 ```
 
+- Template của kit (`docs-template/`) trỏ bằng symlink để agent đọc được bằng đường dẫn ổn định:
+
+```bash
+ln -sfn <clone>/docs-template ~/.config/opencode/docs-template
+```
+
 - Sửa file trong kit → opencode nạp lại sau `/reload` (hoặc lần mở phiên sau). Sửa xong không thấy đổi thì `/reload`.
 
 **Agent không khai `model`.** Provider/model/variant là của máy, khai một chỗ trong config:
@@ -85,19 +90,18 @@ done
 
 ```text
 ws-kit/
-├─ README.md / CHECKLIST.md / LICENSE
+├─ README.md / LICENSE
 ├─ docs/
 │  ├─ 00…07                # hướng dẫn setup + quy ước
 │  └─ examples/            # VÍ DỤ THAM CHIẾU — để đọc, không để cài
 │     ├─ opencode.jsonc
 │     └─ opencode/         # plugins/ cli.json package.json AGENTS.md
-├─ agents/                 # 11 agent — description/mode/permissions/prompt; KHÔNG khai model
-├─ commands/               # 7 slash command
-├─ references/             # checklist agent đọc khi cần
-├─ skills/                 # 22 skill — bản generic, không gắn dự án
-├─ vault-template/         # skeleton vault → new-vault.sh copy ra ngoài
-├─ snippets/               # zsh-ws.zsh — helper git đa repo (lgall/wsst)
-└─ scripts/                # new-vault.sh
+├─ agents/                 # các agent — description/mode/permissions/prompt; KHÔNG khai model
+├─ commands/               # các slash command
+├─ references/             # checklist + template agent đọc khi cần
+├─ skills/                 # các skill — bản generic, không gắn dự án
+├─ docs-template/          # skeleton docs repo tham khảo — copy nếu muốn
+└─ snippets/               # zsh-ws.zsh — helper git đa repo (lgall/wsst)
 ```
 
 ## Nguyên tắc thiết kế
@@ -114,12 +118,12 @@ ws-kit/
 
 | File | Nội dung |
 |---|---|
-| [docs/00-workspace-conventions.md](docs/00-workspace-conventions.md) | Quy ước workspace: repo layout, worktree, tài liệu, vault |
+| [docs/00-workspace-conventions.md](docs/00-workspace-conventions.md) | Quy ước workspace: repo layout, worktree, tài liệu, docs repo |
 | [docs/01-base-install.md](docs/01-base-install.md) | Workspace cần gì · base tools · opencode |
 | [docs/02-headroom.md](docs/02-headroom.md) | Headroom daemon + rtk + snippet rtk-instructions |
 | [docs/03-opencode-config.md](docs/03-opencode-config.md) | Config cần khối nào, vì sao, kiểm ra sao |
 | [docs/04-secrets.md](docs/04-secrets.md) | Secrets + account connect |
-| [docs/05-vault-setup.md](docs/05-vault-setup.md) | Obsidian + 5 plugins + MCP |
+| [docs/05-docs-repo-setup.md](docs/05-docs-repo-setup.md) | Docs repo: skeleton · editor · agent đọc bằng filesystem |
 | [docs/06-troubleshooting.md](docs/06-troubleshooting.md) | Log paths, rollback, lỗi thường gặp |
 | [docs/07-task-store.md](docs/07-task-store.md) | Task store qua MCP `tms` (tuỳ chọn): 6 tool · đọc/ghi theo mục · key · đường ghi/đọc · lỗi |
 

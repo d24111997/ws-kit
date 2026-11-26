@@ -152,6 +152,7 @@ Subagent không có context của Jack → handoff qua file + registry, không d
 - `~/.config/opencode/references/context-loading.md` — thứ tự nạp context trước khi làm
 - `~/.config/opencode/references/report-output.md` — quy ước ghi report vào folder `plan.md`
 - `~/.config/opencode/references/security-checklist.md` — checklist security
+- `~/.config/opencode/references/testing-strategy.md` — test strategy (layer, tooling, môi trường)
 - `~/.config/opencode/references/testing-patterns.md` — testing patterns, anti-patterns
 - `~/.config/opencode/references/accessibility-checklist.md` — accessibility cho UI
 

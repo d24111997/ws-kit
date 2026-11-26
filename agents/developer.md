@@ -13,7 +13,7 @@ Bước chung (context, plan, source): đọc `~/.config/opencode/references/con
 
 1. Load skill `test-driven-development` — follow đúng TDD workflow
 2. Load skill `incremental-implementation` — chia nhỏ work thành slices
-3. Đọc `~/.config/opencode/references/testing-patterns.md` — test strategy (layer, Classicist ưu tiên, Mockist chỉ khi bất khả thi)
+3. Đọc `~/.config/opencode/references/testing-strategy.md` — test strategy (layer, Classicist ưu tiên, Mockist chỉ khi bất khả thi)
 
 ## Implementation Rules
 

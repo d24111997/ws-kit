@@ -9,7 +9,7 @@ WS_REPOS=(
   # ~/<workspace>/<kit-clone>
   # ~/.config/opencode
   # <đường-dẫn-thư-mục-skill>
-  # <đường-dẫn-vault>
+  # <đường-dẫn-docs-repo>
 )
 
 alias lg='lazygit'

@@ -3,10 +3,10 @@
 ## 1. Bối cảnh
 - Mô tả ngắn module/project bị ảnh hưởng
 - Lý do làm task này
-- Liên kết tới task gốc (new_task.md, discuss files, user message)
+- Liên kết tới task gốc (task TMS + thread của task + tin nhắn của người làm)
 
 ## 2. Yêu cầu
-- Yêu cầu functional (tóm tắt từ task input & discuss files)
+- Yêu cầu functional (tóm tắt từ task TMS & thread của task)
 - Yêu cầu non-functional (performance, security, UX)
 - Tiêu chí chấp nhận (đo được, kiểm tra được)
 

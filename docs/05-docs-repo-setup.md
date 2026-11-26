@@ -26,7 +26,7 @@ Skeleton gồm: `01_Project` · `02_Architecture` · `plans/` (artifact theo tas
 
 Template test docs (`scenario` · `validation-matrix` · `test-plan` · `traceability-matrix` · `e2e-test-case` · `e2e-index`) có sẵn trong kit: `references/{scenario,validation-matrix,test-plan,traceability-matrix,e2e-test-case,e2e-index}-template.md`. Docs repo giữ file output đã điền trong **khu vực testing của nó** — tên do `AGENTS.md` của repo khai (repo chưa khai → hỏi người làm); skill và agent đọc template từ kit.
 
-Strategy test (layer, Classicist/Mockist, môi trường) ở `references/testing-patterns.md` của kit — docs repo không cần bản sao.
+Strategy test (layer, Classicist/Mockist, môi trường) ở `references/testing-strategy.md` của kit — docs repo không cần bản sao.
 
 ## 4. Git (tuỳ chọn)
 
