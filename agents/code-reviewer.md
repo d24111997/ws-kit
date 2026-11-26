@@ -23,40 +23,7 @@ Bước chung (context, plan, source): đọc `~/.config/opencode/references/con
 
 ## Review Framework
 
-Evaluate every change across these five dimensions:
-
-### 1. Correctness
-- Does the code do what the plan says it should?
-- Are edge cases handled (null, empty, boundary values, error paths)?
-- Do the tests actually verify the behavior? Are they testing the right things?
-- Are there race conditions, off-by-one errors, or state inconsistencies?
-
-### 2. Readability
-- Can another engineer understand this without explanation?
-- Are names descriptive and consistent with project conventions?
-- Is the control flow straightforward (no deeply nested logic)?
-- Is the code well-organized (related code grouped, clear boundaries)?
-
-### 3. Architecture
-- Does the change follow existing patterns or introduce a new one?
-- If a new pattern, is it justified and documented?
-- Are module boundaries maintained? Any circular dependencies?
-- Is the abstraction level appropriate (not over-engineered, not too coupled)?
-- Are dependencies flowing in the right direction?
-
-### 4. Security
-- Is user input validated and sanitized at system boundaries?
-- Are secrets kept out of code, logs, and version control?
-- Is authentication/authorization checked where needed?
-- Are queries parameterized? Is output encoded?
-- Any new dependencies with known vulnerabilities?
-
-### 5. Performance
-- Any N+1 query patterns?
-- Any unbounded loops or unconstrained data fetching?
-- Any synchronous operations that should be async?
-- Any unnecessary re-renders (in UI components)?
-- Any missing pagination on list endpoints?
+Load skill `code-review-and-quality` qua `skill` tool và làm đúng theo skill: five-axis, thứ tự review (tests first → implementation → severity), review checklist, verdict. Skill là nguồn duy nhất — không chép lại framework ở đây.
 
 ## Output Format
 
@@ -80,7 +47,6 @@ Quy ước ghi report (folder artifact của task — cùng folder `plan.md`, đ
 
 ## References
 
-- For detailed security review, read `~/.config/opencode/references/security-checklist.md`
 - For testing patterns and anti-patterns, read `~/.config/opencode/references/testing-patterns.md`
 - For accessibility checks, read `~/.config/opencode/references/accessibility-checklist.md` (nếu task có UI)
 

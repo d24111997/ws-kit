@@ -58,26 +58,47 @@ Does the change fit the system's design?
 
 ### 4. Security
 
-For detailed security guidance, see `security-and-hardening`. Does the change introduce vulnerabilities?
+Does the change introduce vulnerabilities?
 
-- Is user input validated and sanitized?
-- Are secrets kept out of code, logs, and version control?
-- Is authentication/authorization checked where needed?
-- Are SQL queries parameterized (no string concatenation)?
-- Are outputs encoded to prevent XSS?
-- Are dependencies from trusted sources with no known vulnerabilities?
-- Is data from external sources (APIs, logs, user content, config files) treated as untrusted?
-- Are external data flows validated at system boundaries before use in logic or rendering?
+**Security review checklist:**
+
+- **Secrets:** không có secret trong code/log/version control; `.gitignore` phủ `.env` · `*.pem` · `*.key`; `.env.example` chỉ placeholder
+- **AuthN:** password hash bcrypt ≥12 / scrypt / argon2; session cookie `httpOnly` + `secure` + `sameSite`; session có expiry; login rate limit (≤10 lần/15 phút); reset token dùng một lần, ≤1 giờ
+- **AuthZ:** mọi endpoint bảo vệ đều kiểm authn; kiểm ownership/role trên từng resource (chống IDOR); endpoint admin kiểm role; API key cấp quyền tối thiểu; JWT kiểm signature + exp + issuer
+- **Input:** validate ở boundary bằng allowlist; giới hạn độ dài/range/format; upload giới hạn type + size + nội dung; SQL parameterized; output encode (XSS); redirect qua allowlist (open redirect)
+- **Headers:** CSP · HSTS · `X-Content-Type-Options: nosniff` · `X-Frame-Options: DENY` · Referrer-Policy · Permissions-Policy
+- **CORS:** origin cụ thể; không `origin: '*'` khi có credentials
+- **Dữ liệu:** loại field nhạy cảm khỏi response (`passwordHash`, `resetToken`…); không log secret/PII; HTTPS; backup mã hoá
+- **Dependency:** `npm audit` (mức critical), dependency tối thiểu, nguồn tin cậy
+- **Error:** production trả lỗi generic, không stack/SQL/internal message
+
+**OWASP Top 10 — điểm kiểm nhanh:**
+
+| # | Lỗi | Cách chặn |
+|---|---|---|
+| 1 | Broken Access Control | Auth check mọi endpoint + ownership |
+| 2 | Cryptographic Failures | HTTPS, hash mạnh, không secret trong code |
+| 3 | Injection | Query parameterized, validate input |
+| 4 | Insecure Design | Threat modeling trước khi code |
+| 5 | Security Misconfiguration | Header, quyền tối thiểu, audit deps |
+| 6 | Vulnerable Components | `npm audit`, cập nhật, ít dependency |
+| 7 | Auth Failures | Rate limit, session đúng, password mạnh |
+| 8 | Data Integrity Failures | Verify artifact/dependency |
+| 9 | Logging Failures | Log sự kiện bảo mật, không log secret |
+| 10 | SSRF | Allowlist URL, giới hạn outbound |
 
 ### 5. Performance
 
-For detailed profiling and optimization, see `performance-optimization`. Does the change introduce performance problems?
+Does the change introduce performance problems? Đo trước khi kết luận — Lighthouse / DevTools Performance panel, RUM (Web Vitals), DB query timing; không đoán.
 
-- Any N+1 query patterns?
-- Any unbounded loops or unconstrained data fetching?
+**Ngân sách tham chiếu:** LCP ≤ 2.5s · INP ≤ 200ms · CLS ≤ 0.1 · JS bundle initial < 200KB gzip · API p95 < 200ms
+
+- Any N+1 query patterns? (join/include thay vì query trong loop)
+- Any unbounded loops or unconstrained data fetching? (mọi list endpoint có pagination)
 - Any synchronous operations that should be async?
 - Any unnecessary re-renders in UI components?
-- Any missing pagination on list endpoints?
+- Ảnh/bundle: format + kích thước hợp lý, không ship dependency lớn không dùng?
+- Thiếu caching ở chỗ đọc lặp lại (HTTP cache, Redis, memo)?
 - Any large objects created in hot paths?
 
 ## Change Sizing
@@ -310,11 +331,6 @@ Part of code review is dependency review:
 - [ ] **Approve** — Ready to merge
 - [ ] **Request changes** — Issues must be addressed
 ```
-## See Also
-
-- For detailed security review guidance, see `references/security-checklist.md`
-- For performance review checks, see `references/performance-checklist.md`
-
 ## Common Rationalizations
 
 | Rationalization | Reality |

@@ -126,7 +126,6 @@ Jack **không tự viết code** trong lifecycle.
 | API / interface design | api-and-interface-design |
 | UI work | frontend-ui-engineering |
 | Security | security-and-hardening |
-| Performance | performance-optimization |
 
 ## Subagent System
 
