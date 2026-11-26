@@ -27,4 +27,4 @@ Hệ quả của quyết định: cái gì đổi, cái gì phải maintain, cá
 
 ## Related
 
-- Link tới tài liệu liên quan (flows, known issues, ADR khác) — optional
+- Link tới tài liệu liên quan (tài liệu khác, ADR khác) — optional

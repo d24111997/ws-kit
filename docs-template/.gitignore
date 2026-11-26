@@ -1,7 +1,7 @@
 # macOS
 .DS_Store
 
-# Nếu máy còn mở vault bằng Obsidian: không commit cấu hình
+# Nếu máy còn mở docs repo bằng Obsidian: không commit cấu hình
 .obsidian/
 
 # Secrets
