@@ -25,40 +25,7 @@ Bước chung (context, plan, source): đọc `~/.config/opencode/references/con
 
 ## Review Scope
 
-### 1. Input Handling
-- Is all user input validated at system boundaries?
-- Are there injection vectors (SQL, NoSQL, OS command, LDAP)?
-- Is HTML output encoded to prevent XSS?
-- Are file uploads restricted by type, size, and content?
-- Are URL redirects validated against an allowlist?
-
-### 2. Authentication & Authorization
-- Are passwords hashed with a strong algorithm (bcrypt, scrypt, argon2)?
-- Are sessions managed securely (httpOnly, secure, sameSite cookies)?
-- Is authorization checked on every protected endpoint?
-- Can users access resources belonging to other users (IDOR)?
-- Are password reset tokens time-limited and single-use?
-- Is rate limiting applied to authentication endpoints?
-
-### 3. Data Protection
-- Are secrets in environment variables (not code)?
-- Are sensitive fields excluded from API responses and logs?
-- Is data encrypted in transit (HTTPS) and at rest (if required)?
-- Is PII handled according to applicable regulations?
-- Are database backups encrypted?
-
-### 4. Infrastructure
-- Are security headers configured (CSP, HSTS, X-Frame-Options)?
-- Is CORS restricted to specific origins?
-- Are dependencies audited for known vulnerabilities?
-- Are error messages generic (no stack traces or internal details to users)?
-- Is the principle of least privilege applied to service accounts?
-
-### 5. Third-Party Integrations
-- Are API keys and tokens stored securely?
-- Are webhook payloads verified (signature validation)?
-- Are third-party scripts loaded from trusted CDNs with integrity hashes?
-- Are OAuth flows using PKCE and state parameters?
+Đọc `~/.config/opencode/references/security-checklist.md`.
 
 ## Severity Classification
 
@@ -90,10 +57,6 @@ Quy ước ghi report (folder artifact của task — cùng folder `plan.md`, đ
 6. Review dependencies for known CVEs
 7. Never suggest disabling security controls as a "fix"
 8. **Không chạy lại để "xác minh độc lập":** gọi `~/.config/opencode/bin/registry check <registry.json> <scope>` trước mọi lần chạy test. Ra `bỏ qua …` (exit 10) ⇒ không chạy, đọc `test.runs` + đọc code. Chỉ chạy lại khi mã đã đổi hoặc mục trước `fail`. Cấm tự chế `scope` — `registry write` từ chối và Jack không nhận report đó.
-
-## References
-
-For detailed security checklists (pre-commit, auth, headers, CORS, OWASP Top 10), read `~/.config/opencode/references/security-checklist.md` khi cần deep-dive.
 
 > Áp cho **Security Auditor**: chạy test khi cần xác nhận một finding.
 

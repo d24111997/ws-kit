@@ -86,6 +86,13 @@ cors({ origin: '*' })  // Allows any origin
 - [ ] HTTPS for all external communication
 - [ ] Database backups encrypted
 
+## Third-Party Integrations
+
+- [ ] API keys và token lưu an toàn (env/secret store, không hardcode)
+- [ ] Webhook payload verify chữ ký trước khi xử lý
+- [ ] Third-party script tải từ CDN tin cậy, có integrity hash
+- [ ] OAuth dùng PKCE + `state`
+
 ## Dependency Security
 
 ```bash
