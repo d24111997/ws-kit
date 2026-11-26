@@ -29,7 +29,7 @@ Bước chung (context, plan, source): đọc `~/.config/opencode/references/con
    - Các trade-off đã loại bỏ (và tại sao)
    - Các ambiguous points đã resolve thế nào
    - Boundaries / constraints implicit
-3. Đọc docs nghiệp vụ liên quan trong vault của dự án (path: bảng `Vault & repos` trong `AGENTS.md` global)
+3. Đọc docs nghiệp vụ liên quan trong docs repo của dự án (path: bảng repo trong `AGENTS.md` global)
 
 ## Output
 
