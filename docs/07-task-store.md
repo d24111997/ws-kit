@@ -1,6 +1,5 @@
 # 07 — TMS (task store) — nối client
 
-> Kit ship các skill `discuss-*` gọi tool của **TMS**. Kit **không** ship TMS, và **không** chép nội dung của nó.
 > Hướng dẫn dùng TMS — danh sách tool, đường vào, key, mã lỗi — đọc ở `GET https://<tms-host>/guide` (công khai, markdown).
 > File này chỉ giữ phần thuộc về **máy khách**: khai MCP trong config, chỗ lưu key, một lệnh kiểm.
 
@@ -11,6 +10,8 @@
 TMS giữ dữ kiện làm việc ngoài file: task (số `T-<n>`) · quyết định (`D-<n>`) · thread và cây comment. Số hiệu do store cấp; không đánh tay.
 
 Hệ quả với agent: đọc tiến độ và quyết định bằng tool, ghi bằng tool — **không** sửa file để mô phỏng trạng thái task.
+
+**Backlog · known issue · bug**: kit không đóng gói sẵn mô hình cho ba loại này (tag · khối nội dung); `references/task-templates.md` là bản nháp khung nội dung để dự án tự áp dụng nếu muốn.
 
 ## 2. Bắt buộc với project dùng TMS
 
@@ -87,4 +88,4 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST https://<tms-host>/write/mcp \
 
 TMS là hạ tầng làm việc của workspace, không phải thành phần tuỳ chọn. Chưa có instance thì dựng theo mục "dựng máy mới" trong guide; đừng khai `url` giả để "cho đủ bộ" — agent sẽ thử, fail, rồi coi như task không đọc được.
 
-Nếu chỉ dùng kit để dựng thử mà chưa muốn dựng TMS: bỏ các skill `discuss-*` khỏi thư mục skill, phần còn lại (agent · vault · plan · test) không phụ thuộc TMS.
+Nếu chỉ dùng kit để dựng thử mà chưa muốn dựng TMS: bỏ các skill `discuss-*` khỏi thư mục skill, phần còn lại (agent · docs repo · plan · test) không phụ thuộc TMS.

@@ -100,7 +100,7 @@ Ghi file trực tiếp bằng filesystem path vào docs repo (root theo bảng r
 
 ### Lỗi 1 — Viết không timeless (tham chiếu thời điểm)
 
-**CẤM** tham chiếu tới: thread/comment TMS, handover files, giai đoạn (GĐ3/GĐ4), mock cũ/code cũ/hiện trạng/backlog, "sẽ triển khai", "sẽ bổ sung", tên session, ngày review, số quyết định tạm thời (VD `T-41/D-5`, `#8`).
+**CẤM** tham chiếu tới: thread/comment TMS, handover files, giai đoạn (GĐ3/GĐ4), mock cũ/code cũ/hiện trạng/backlog, "sẽ triển khai", "sẽ bổ sung", tên session, ngày review, số quyết định tạm thời (VD `T-<n>/D-<n>`, `#8`).
 
 | ❌ Sai (tham chiếu thời điểm) | ✅ Đúng (timeless) |
 |------------------------------|--------------------|

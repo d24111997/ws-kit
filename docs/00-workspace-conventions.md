@@ -1,6 +1,6 @@
 # 00 — Workspace Conventions
 
-> Quy ước chung cho workspace: layout repo, worktree, tài liệu, vault.
+> Quy ước chung cho workspace: layout repo, worktree, tài liệu, docs repo.
 
 ---
 
@@ -9,11 +9,10 @@
 - Repo nằm trong một workspace chung, chia theo dự án: `~/Documents/<workspace>/<NN>-<dự án>/<repo>` (NN = số thứ tự 2 chữ số của dự án).
 - Tên repo đặt theo vai trò (`hris-docs`, `inngo-be`, `inngo-fe-ops`…); bên trong dự án không đánh số, để thêm/bớt repo không phải sửa path.
 - Mỗi repo là một git repo độc lập, có `AGENTS.md` riêng ở root; folder dự án chỉ là chỗ nhóm.
-- Mỗi dự án có vault — repo tài liệu.
+- Mỗi dự án có thể có docs repo — repo/folder tài liệu của dự án; không bắt buộc, không có script setup, git tuỳ chọn. Tên folder do dự án đặt (`inngo-vault`, `hris-docs`, `tms-docs`…).
 - **Git repo local-only** (không remote — sinh tự động khi setup):
   - `~/.config/opencode` — config (`git init` + commit đầu)
   - `<skills-path>` — skills (`git init`, nếu bạn giữ bản riêng)
-  - `<dự án>/<vault>` — repo tài liệu của dự án (`new-vault.sh` tự `git init`)
   - Muốn backup → tự thêm remote private (không bắt buộc).
 
 ## 2. Worktree
@@ -42,16 +41,17 @@ Mỗi repo có bộ tài liệu riêng:
 | `docs/` | Tài liệu chi tiết: general/, backend/, frontend/, testing/... |
 | `docs/research/` | Nghiên cứu đã làm cho repo — record tại thời điểm, không rewrite |
 
-## 4. Vault = repo tài liệu
+## 4. Docs repo (trước gọi là vault)
 
-- Vault chứa **cross-project knowledge**: kiến trúc, ADRs, flows, backlog, known issues, test docs,...
-- Mỗi project repo có `AGENTS.md` riêng — **không ghi conventions của project vào vault**.
-- Vault giữ "khuôn" tổ chức (taxonomy + templates); dùng `scripts/new-vault.sh` để tạo vault mới từ skeleton.
+- **Docs repo** = repo/folder tài liệu của **một dự án**: kiến trúc, ADRs, quyết định, tài liệu kỹ thuật, test docs… Tên folder do dự án tự đặt.
+- Docs repo giữ "khuôn" tổ chức (taxonomy + templates); `docs-template/` trong kit là skeleton tham khảo.
+- Template test docs (`scenario`, `validation-matrix`, `test-plan`, `traceability`, `e2e`) có trong kit (`references/{scenario,validation-matrix,test-plan,traceability-matrix,e2e-test-case,e2e-index}-template.md`).
+- **Khu vực test docs** do `AGENTS.md` của docs repo khai.
 
 ## 5. Ranh giới
 
 - **Repo code**: code + tài liệu về chính repo đó.
-- **Vault**: tài liệu cross-project + quyết định chung + ký ức dài hạn.
+- **Docs repo**: tài liệu của dự án + quyết định kiến trúc + ký ức dài hạn.
 - **Artifact** (plan · review report · registry · handover giữa giai đoạn): ghi tại thời điểm, không sửa lại — để truy vết quyết định. Gom **một folder `plans/<task>/`**: ưu tiên trong **docs repo** của dự án; dự án chưa có docs repo thì đặt trong **prj folder** (`<NN>-<dự án>/plans/<task>/`).
 - **Thảo luận** tại thread của TMS.
 

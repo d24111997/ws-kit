@@ -13,10 +13,10 @@
 | Config (`opencode.jsonc`) | providers · MCP · permissions · skills path | `opencode` khởi động không lỗi parse |
 | `agents/` · `commands/` | agent + slash command | trong opencode, gọi agent thử |
 | `plugins/` + deps | tiết kiệm token · nhắc serena | `opencode plugin list` |
-| `references/` | checklist agent đọc khi cần | agent đọc được file |
+| `references/` | checklist + template test docs agent đọc khi cần | agent đọc được file |
 | `AGENTS.md` | hướng dẫn global cho LLM | agent nhắc lại được rule trong đó |
 | Skills | bộ skill dùng chung | skill hiện trong danh sách |
-| Vault | tài liệu dự án | `git log` có commit đầu |
+| Docs repo | tài liệu dự án | `git log` có commit đầu (nếu dùng git) |
 | Tool ngoài | `brew` · `uv` · `pnpm` · `gh` | `--version` từng tool |
 
 Hình dạng cụ thể của config và các thư mục thành phần: `docs/examples/` — **đọc để tham khảo, không copy**. Bản của bạn do bạn viết, khớp provider/model bạn dùng.
@@ -112,13 +112,13 @@ exec zsh                                # nạp lại shell
 # mở opencode → /connect để kết nối account (vd OpenCode Go)
 ```
 
-## P6 — Vault
+## P6 — Docs repo
 
-Xem chi tiết: `docs/05-vault-setup.md`
+Xem chi tiết: `docs/05-docs-repo-setup.md`
 
 ```bash
-cd <clone-kit> && ./scripts/new-vault.sh "<Tên vault>"
-# mở thư mục bằng editor bất kỳ — vault là markdown thuần
+cp -R <clone-kit>/docs-template "<dự án>/<tên-folder>"   # hoặc chỉ đọc skeleton rồi tự dựng
+# mở bằng editor bất kỳ — docs repo là markdown thuần; git init là tuỳ chọn
 ```
 
 ## P7 — Đối chiếu

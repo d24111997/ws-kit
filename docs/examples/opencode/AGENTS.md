@@ -2,21 +2,22 @@
 
 > Hướng dẫn chung áp dụng cho mọi project trên máy này. Thêm quy ước của bạn tại đây.
 
-## Vault & repos — nguồn sự thật duy nhất
+## Docs repo & repos — nguồn sự thật duy nhất
 
 > Agent · command · skill **KHÔNG hardcode đường dẫn**. Cần path thì trỏ về bảng này; chưa chắc thì đọc lại, không đoán.
 
 | Tên | Path | Dùng cho |
 |---|---|---|
-| `vault` | `<ĐIỀN: đường dẫn vault>` | docs dự án, specs, test plan, scenario |
+| `docs repo` | `<ĐIỀN: đường dẫn docs repo>` | docs dự án, specs, test plan, scenario |
 | `BE` | `<ĐIỀN: path repo backend>` | source backend |
 | `FE` | `<ĐIỀN: path repo frontend>` | source frontend |
 
 Quy ước:
 
-- "vault" trong agent/skill = vault chính của bạn, trừ khi nói rõ là vault khác.
-- Truy cập vault bằng **filesystem path**.
-- Đường dẫn con trong vault giữ **tương đối** với root (`11_Testing/{feature}/...`), không ghép thành path tuyệt đối trong prompt.
+- "docs repo" trong agent/skill = docs repo của dự án đang làm; tên folder do dự án đặt (`inngo-vault`, `hris-docs`…).
+- Truy cập docs repo bằng **filesystem path**.
+- Đường dẫn con trong docs repo giữ **tương đối** với root (`plans/<task>/...`, `<khu-vực-testing>/{feature}/...`), không ghép thành path tuyệt đối trong prompt.
+- Khu vực test docs lấy theo `AGENTS.md` của docs repo (mục Cấu trúc / Documentation Map); repo chưa khai → hỏi người làm.
 - Repo source: dùng tên trong bảng (`BE`, `FE`), không viết path tuyệt đối.
 
 <!--
