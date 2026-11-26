@@ -58,34 +58,18 @@ Does the change fit the system's design?
 
 ### 4. Security
 
+For detailed security checks (secrets · authN · authZ · input · headers · CORS · data · dependency · error · OWASP Top 10), read `references/security-checklist.md` trong kit.
+
 Does the change introduce vulnerabilities?
 
-**Security review checklist:**
-
-- **Secrets:** không có secret trong code/log/version control; `.gitignore` phủ `.env` · `*.pem` · `*.key`; `.env.example` chỉ placeholder
-- **AuthN:** password hash bcrypt ≥12 / scrypt / argon2; session cookie `httpOnly` + `secure` + `sameSite`; session có expiry; login rate limit (≤10 lần/15 phút); reset token dùng một lần, ≤1 giờ
-- **AuthZ:** mọi endpoint bảo vệ đều kiểm authn; kiểm ownership/role trên từng resource (chống IDOR); endpoint admin kiểm role; API key cấp quyền tối thiểu; JWT kiểm signature + exp + issuer
-- **Input:** validate ở boundary bằng allowlist; giới hạn độ dài/range/format; upload giới hạn type + size + nội dung; SQL parameterized; output encode (XSS); redirect qua allowlist (open redirect)
-- **Headers:** CSP · HSTS · `X-Content-Type-Options: nosniff` · `X-Frame-Options: DENY` · Referrer-Policy · Permissions-Policy
-- **CORS:** origin cụ thể; không `origin: '*'` khi có credentials
-- **Dữ liệu:** loại field nhạy cảm khỏi response (`passwordHash`, `resetToken`…); không log secret/PII; HTTPS; backup mã hoá
-- **Dependency:** `npm audit` (mức critical), dependency tối thiểu, nguồn tin cậy
-- **Error:** production trả lỗi generic, không stack/SQL/internal message
-
-**OWASP Top 10 — điểm kiểm nhanh:**
-
-| # | Lỗi | Cách chặn |
-|---|---|---|
-| 1 | Broken Access Control | Auth check mọi endpoint + ownership |
-| 2 | Cryptographic Failures | HTTPS, hash mạnh, không secret trong code |
-| 3 | Injection | Query parameterized, validate input |
-| 4 | Insecure Design | Threat modeling trước khi code |
-| 5 | Security Misconfiguration | Header, quyền tối thiểu, audit deps |
-| 6 | Vulnerable Components | `npm audit`, cập nhật, ít dependency |
-| 7 | Auth Failures | Rate limit, session đúng, password mạnh |
-| 8 | Data Integrity Failures | Verify artifact/dependency |
-| 9 | Logging Failures | Log sự kiện bảo mật, không log secret |
-| 10 | SSRF | Allowlist URL, giới hạn outbound |
+- Is user input validated and sanitized?
+- Are secrets kept out of code, logs, and version control?
+- Is authentication/authorization checked where needed?
+- Are SQL queries parameterized (no string concatenation)?
+- Are outputs encoded to prevent XSS?
+- Are dependencies from trusted sources with no known vulnerabilities?
+- Is data from external sources (APIs, logs, user content, config files) treated as untrusted?
+- Are external data flows validated at system boundaries before use in logic or rendering?
 
 ### 5. Performance
 
