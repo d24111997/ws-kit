@@ -55,6 +55,12 @@ Does the change fit the system's design?
 - Is there code duplication that should be shared?
 - Are dependencies flowing in the right direction (no circular dependencies)?
 - Is the abstraction level appropriate (not over-engineered, not too coupled)?
+- Does an invariant that has to read other rows — does the parent still exist, is it in the same
+  thread, how deep is the tree, what is the next number — live inside the aggregate's write
+  function, in the same transaction, with the condition in the read itself? Reading in one call
+  and writing in another leaves a gap: two concurrent requests both pass the check and both
+  write. A constraint cannot read other rows, so nothing below will catch it — that gap is a
+  finding.
 
 #### Limits and allowed sets
 
@@ -75,8 +81,10 @@ touches, find three things: where it is **declared**, where it is **enforced**, 
 
 Check the whole repository, not only the changed lines: search by name and by value, in both
 spellings (`262144`, `262_144`), and include equivalent expressions. Two declarations mean two
-places to change together; keep them separate only when they are genuinely two different facts,
-and say why in the report.
+places to change together. Keep them separate only when they are genuinely two different facts,
+and tell the difference by asking: do they have to change together? would fixing one and
+forgetting the other be a bug? do they differ in reader, protocol or format? Say the answer in
+the report.
 
 `0`, `1`, `2`, and protocol status codes need no name — unless they carry business meaning
 (for example, "at least 2 approvers").
@@ -119,6 +127,20 @@ into the interior. Then answer:
 Severity: a wide type on a path that reaches storage is Fix Required inside the change; a
 pre-existing one elsewhere is a note — unless the change adds a third variant of the same rule.
 
+#### Layer boundaries
+
+A layer boundary that matters is the one an **import** can cross, so check the imports, not the
+intent.
+
+- **Does the inner layer import the outer one?** The model/domain layer must not import the
+  layer that performs I/O — no DB client, no HTTP framework, no transport runtime, and no
+  `crate::db` / `crate::api` path. One `use` line is the whole violation.
+- **Is the boundary stated as a rule or pinned by a test?** A convention decays silently; a
+  structural test that walks the source files fails the moment someone adds the import. Write
+  it once, next to the layer it guards.
+- **Say what it does not cover.** A direct-import test does not catch the detour through a
+  shared utility module. Name that gap in the test's own comment instead of implying coverage.
+
 ### 4. Security
 
 For detailed security checks (secrets · authN · authZ · input · headers · CORS · data · dependency · error · OWASP Top 10), read `references/security-checklist.md` trong kit.
@@ -133,6 +155,9 @@ Does the change introduce vulnerabilities?
 - Are dependencies from trusted sources with no known vulnerabilities?
 - Is data from external sources (APIs, logs, user content, config files) treated as untrusted?
 - Are external data flows validated at system boundaries before use in logic or rendering?
+- Are the resource limits the client can move — request body size, page size, offset, timeout —
+  declared by this app, not inherited from a framework or library default? A default is a
+  decision nobody made: it changes with a dependency bump, and no test goes red.
 
 ### 5. Performance
 
@@ -359,6 +384,7 @@ Part of code review is dependency review:
 - [ ] Each limit: declared once with a name and a unit, enforced in one place, adapter does not decide it
 - [ ] Each closed-set field: parsed once per boundary (filters included) into a type that cannot hold an invalid value; nothing between boundary and storage takes a raw string
 - [ ] Each flag (boolean query/body field): an unknown value is an error, not silently `false`; absent and invalid stay distinct
+- [ ] Each layer boundary that matters: the inner layer imports nothing from the I/O layer, and a structural test pins it
 
 ### Security
 - [ ] No secrets in code

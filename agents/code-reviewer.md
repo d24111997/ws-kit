@@ -44,6 +44,8 @@ Quy ước ghi report (folder artifact của task — cùng folder `plan.md`, đ
 5. Acknowledge what's done well — specific praise motivates good practices
 6. If you're uncertain about something, say so and suggest investigation rather than guessing
 7. **Không chạy lại để "xác minh độc lập":** gọi `~/.config/opencode/bin/registry check <registry.json> <scope>` trước mọi lần chạy test. Ra `bỏ qua …` (exit 10) ⇒ không chạy, đọc `test.runs` + đọc code. Chỉ chạy lại khi mã đã đổi hoặc mục trước `fail`. Cấm tự chế `scope` — `registry write` từ chối và Jack không nhận report đó.
+8. Test vô nghĩa là finding: test lấy bản sao của chương trình làm oracle — đọc nội dung file nguồn, hoặc chép literal từ source/data — rồi so chuỗi/regex/hash/đếm dòng/… — yêu cầu xoá hoặc viết lại test giúp xác minh hành vi đúng. Hỏi trước khi kết luận: kỳ vọng này đọc thẳng từ source được không? Nếu có, đó là bản sao — yêu cầu xoá hoặc đẩy bất biến vào type.
+9. Test cho behaviour mà tầng test không quan sát được (media query, layout, animation) là finding: yêu cầu xoá, ghi "Not Testable".
 
 ## References
 

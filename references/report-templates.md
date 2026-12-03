@@ -51,6 +51,10 @@ Phân loại mọi finding: **Critical** — phải sửa trước khi merge (l�
 ### What's Done Well
 - [Positive observation — always include at least one]
 
+### Not Testable
+
+- [behaviour] — [why the test tier cannot observe it] — [how a human checks it]
+
 ### Verification Story
 - Tests reviewed: [yes/no, observations]
 - Build verified: [yes/no]
@@ -105,4 +109,11 @@ Phân loại mọi finding: **Critical** — phải sửa trước khi merge (l�
 - High: [Tests for core business logic]
 - Medium: [Tests for edge cases and error handling]
 - Low: [Tests for utility functions and formatting]
+
+### Not Testable
+
+| AC | Why it cannot be observed | How a human checks it |
+| --- | --- | --- |
+
+Required. Write "None" when empty — never omit it.
 ```

@@ -398,4 +398,6 @@ def test_user_can_create_and_complete_task(page: Page):
 | Using `@pytest.mark.skip` permanently | Dead code | Remove or fix it |
 | Overly broad assertions | Doesn't catch regressions | Be specific |
 | No async error handling | Swallowed errors, false passes | Always `await` async tests |
+| Asserting on source text | Breaks on refactor, passes while behaviour is broken | Assert program output (return value, DOM, response) |
+| Filling an unobservable gap | Inventing text/snapshot assertions for media-query, layout or animation behaviour | Record it under "Not Testable"; do not invent an assertion |
 

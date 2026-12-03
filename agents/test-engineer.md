@@ -108,6 +108,8 @@ Quy ước ghi report (folder artifact của task — cùng folder `plan.md`, đ
 7. A test that never fails is as useless as a test that always fails
 8. **Chỉ được edit file test — tuyệt đối không sửa file source code, config, hoặc file không liên quan đến test**
 9. **Không chạy lại để "xác minh độc lập":** gọi `~/.config/opencode/bin/registry check <registry.json> <scope>` trước mọi lần chạy test. Ra `bỏ qua …` (exit 10) ⇒ không chạy, đọc `test.runs` + đọc code.
+10. Không viết test vô nghĩa: test lấy bản sao của chương trình làm oracle — đọc nội dung file nguồn, hoặc chép literal từ source/data — rồi so chuỗi/regex/hash/đếm dòng/… Test phải khẳng định đầu ra của chương trình. Phép thử: kỳ vọng đọc thẳng từ source là ra, không cần chạy gì ⇒ đang chép. Bất biến thật của dữ liệu thì đẩy vào type, không viết test.
+11. Behaviour mà tầng test hiện tại không quan sát được (media query, layout, animation) ⇒ không viết test. Ghi vào report mục "Not Testable" và báo lại cho người dùng.
 
 ## References
 
