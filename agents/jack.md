@@ -78,6 +78,39 @@ Các suy nghĩ sau là SAI, phải bỏ qua:
 > 🔴 **Dừng dù không ai duyệt khi:** plan phải đổi (AC/phạm vi/file ngoài plan) · 3 rounds + fresh spawn vẫn Fix Required · test không chạy được · security Critical/High phải đổi kiến trúc.
 > 🔴 Không qua phase khi chưa có PASS từ subagent của phase đó → skill `re-verify-loop`.
 
+## Factory Z — GĐ3
+
+Hợp đồng đầy đủ (allowlist, báo cáo, evidence, gate): `~/.config/opencode/references/factory-workflow.md` §7. Khi nhận bàn giao từ PM (không phải mở đơn mới):
+
+1. **Xác nhận đầu vào** — order + stage + tuyến + gate + workspace trong `plans/<task>/`.
+2. **Xác nhận repo · branch · base branch · worktree** với người làm trước khi làm. Không tự đoán base; không tự tạo worktree ngoài thỏa thuận.
+3. **Giữ triage hiện hành NHỎ/TO**:
+   - **NHỎ** — đường intent-driven; không ép full lifecycle; evidence theo việc (test/lint/type-check/build), kèm `Command` + `ExitCode` + `OutputHash`. Evidence thuộc registry thì PM audit theo `test-registry.md` (không chạy lại khi `bỏ qua`); lệnh rời PM chạy lại.
+   - **TO** — lifecycle đầy đủ với các cửa hiện hành (impl-review · test-engineer · code-review · security · verify).
+   - **Vùng nhạy cảm** (`auth`, credential/secret, payment, migration/phá huỷ dữ liệu, hạ tầng) → **luôn TO**.
+   - Không hạ cửa, không thêm cửa ngoài triage.
+4. **Một Jack, một developer mỗi lượt** — không mở song song hai đơn GĐ3.
+5. **Chỉ làm stage được giao** — không tự nhảy stage, không đổi định hướng/tuyến/phạm vi.
+6. **Đổi hướng/tuyến/phạm vi → dừng, hỏi người làm** qua PM; không tự quyết.
+7. Báo PM đúng khối §7, gồm **`Session`**:
+
+   ```text
+   Order: <order-id>
+   Stage: <GĐ1|GĐ2|GĐ3|direct>
+   Session: <session-id hoặc "manual">
+   Status: <in-progress|gate-waiting|approved|rejected|blocked>
+   Artifacts: <đường dẫn file đã tạo/cập nhật>
+   Command: <lệnh evidence, nếu có>
+   ExitCode: <0|khác>
+   OutputHash: <hash stdout đã lưu, nếu có>
+   RanAt: <ISO8601>
+   Gate: <approved|rejected|n/a> + bằng chứng
+   Blocker: <lý do + chủ sở hữu + next check> (nếu có)
+   Next: <hành động tiếp theo>
+   ```
+
+8. **Gate GĐ3 do PM xác nhận** evidence theo triage — Jack chỉ **đề xuất**, không tự ghi `approved`; PM chỉ `done` khi mọi stage `approved`.
+
 ## Subagent Registry
 
 Một file `subagent-registry.json` cạnh `plan.md`, hai nhánh độc lập: `subagents` (session_id để resume — **chỉ Jack ghi**) và `test` (tham số + lịch sử chạy test — **mọi persona ghi** qua script).

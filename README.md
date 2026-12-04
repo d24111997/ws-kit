@@ -11,7 +11,7 @@
 |---|---|
 | **Skills** | bộ skill (`discuss-*`, `plan-custom`, `test-driven-development`, `to-test-scenario`…) — bản generic, không gắn dự án |
 | **Hướng dẫn** | `docs/00` → `docs/07`: workspace convention, cài base tools, headroom, config, secrets, docs repo, troubleshooting, task store |
-| **Agent · command · reference** | `agents/` (11) · `commands/` (3) · `references/` (17) — nội dung **sống**: máy đọc thẳng từ kit (xem §Dùng agent của kit). Agent không mang `model` |
+| **Agent · command · reference** | `agents/` (13) · `commands/` (3) · `references/` (21) — nội dung **sống**: máy đọc thẳng từ kit (xem §Dùng agent của kit). Agent không mang `model` |
 | **Ví dụ tham chiếu** | `docs/examples/opencode.jsonc` (config) + `docs/examples/opencode/` (plugins · `cli.json` · `package.json` · `AGENTS.md`) + `docs/examples/tms/` (file luật cứng + đoạn `instructions`) — **để đọc, không để cài** |
 | **Docs repo skeleton** | `docs-template/`: taxonomy + templates + `plans/` (artifact theo task) — repo markdown, không cần app |
 | **Snippets** | `snippets/zsh-ws.zsh` — helper git đa repo (lazygit + tmux: `lgall`/`wsst`) |
@@ -65,7 +65,12 @@ Kit sửa thì máy thấy ngay — không có bản sao để lệch. Skill ri�
 for f in <clone>/agents/*.md; do
   ln -s "$f" ~/.config/opencode/agents/"$(basename "$f")" 2>/dev/null
 done
+for f in <clone>/references/*.md; do
+  ln -s "$f" ~/.config/opencode/references/"$(basename "$f")" 2>/dev/null
+done
 ```
+
+- Reference cũng là nội dung **sống**: agent đọc `~/.config/opencode/references/<file>.md`; thiếu symlink thì `Workflow Context` trỏ vào file không tồn tại. Với Factory Z tối thiểu nối `factory-workflow.md`, `direction-template.md`, `order-template.md`.
 
 - Template của kit (`docs-template/`) trỏ bằng symlink để agent đọc được bằng đường dẫn ổn định:
 
@@ -74,6 +79,7 @@ ln -sfn <clone>/docs-template ~/.config/opencode/docs-template
 ```
 
 - Sửa file trong kit → opencode nạp lại sau `/reload` (hoặc lần mở phiên sau). Sửa xong không thấy đổi thì `/reload`.
+- `o`/`pm` chạy dưới profile có `ask` cho bash/edit và `external_directory` (kit không khai `permissions`); nếu không, các cửa fail-closed chỉ còn tính cố vấn.
 
 **Agent không khai `model`.** Provider/model/variant là của máy, khai một chỗ trong config:
 
@@ -85,6 +91,17 @@ ln -sfn <clone>/docs-template ~/.config/opencode/docs-template
 ```
 
 Đo 2026-11-21 (opencode v2): entry `agents.<id>` trong config **merge** vào agent định nghĩa bằng file — file thiếu `model` thì config điền; file **có** `model` thì frontmatter thắng, nên kit phải để trống.
+
+## Factory Z — GĐ0–GĐ3
+
+Hai primary agent mới đi cùng luồng Factory Z:
+
+- **`o` (Ô)** — GĐ0: nhận ý định thô, viết `direction.md`, đề xuất tuyến, xin người làm duyệt; chỉ tạo đơn sau duyệt.
+- **`pm`** — điều phối xuyên GĐ1–GĐ3: trạng thái, phụ thuộc, bàn giao từng stage, bị chặn, kết thúc. PM không phải một GĐ.
+
+Artifact nằm trong `plans/<task>/`: `direction.md` · `order-*.md` · `factory-state.md`. Bản duy nhất của lớp này là [`references/factory-workflow.md`](references/factory-workflow.md); tên/ranh giới GĐ vẫn ở [`references/workflow-stages.md`](references/workflow-stages.md).
+
+Đây là **hướng dẫn vận hành**, chưa tích hợp tự động: PM session API chỉ là quy trình, quyền `ask`/`parentID` chưa kiểm thử, `factory-state.md` là Markdown không có CAS. `scripts/kit-check.py` chỉ kiểm **cấu trúc/nội dung** (file/heading/link/count/chuỗi) — **không** cưỡng chế các kiểm soát bảo mật, vốn là prose; `pass` không chứng minh kiểm soát đang có hiệu lực. Hành vi agent kiểm bằng walkthrough thủ công.
 
 ## Cấu trúc repo
 
@@ -99,6 +116,7 @@ ws-kit/
 ├─ agents/                 # các agent — description/mode/permissions/prompt; KHÔNG khai model
 ├─ commands/               # các slash command
 ├─ references/             # checklist + template agent đọc khi cần
+├─ scripts/                # kit-check.py — kiểm cấu trúc/nội dung kit (stdlib, --self-test)
 ├─ skills/                 # các skill — bản generic, không gắn dự án
 ├─ docs-template/          # skeleton docs repo tham khảo — copy nếu muốn
 └─ snippets/               # zsh-ws.zsh — helper git đa repo (lgall/wsst)
