@@ -119,13 +119,13 @@ User phản hồi → sửa text mô tả → duyệt xong mới qua Step 4.
 
 ### Step 6: Output — Handover cho GĐ2
 
-**Cửa GĐ1: người làm duyệt UI.** Chưa duyệt UI thì chưa handoff. Duyệt UI cho một đơn không suy ra duyệt thiết kế lại toàn hệ thống; giữ phạm vi đơn và tuyến đã chốt. Không đặt tiêu chí cứng ngoài phạm vi đơn.
+**Cửa GĐ1: chủ cửa `ui` duyệt UI trực tiếp trong session này.** Chưa duyệt UI thì chưa handoff. Hỏi trực tiếp chủ cửa; không nhờ Ô/PM chuyển lời, không resume phiên khác. Duyệt UI cho một đơn không suy ra duyệt thiết kế lại toàn hệ thống; giữ phạm vi đơn và tuyến đã chốt.
 
 Sau khi UI được duyệt:
-- Tạo `ui-handover-{feature}.md` trong folder artifact của task (`plans/<task>/`)
+- Tạo `ui-handover-{feature}.md` trong folder artifact của task (`<artifact_root>/`)
 - Dùng template **Handover Template** ở cuối file này
-- Ghi rõ trạng thái UI đã duyệt + người duyệt/thời điểm để PM làm evidence stage GĐ1
-- Gate bị từ chối → sửa và trình lại; lặp đến khi người làm quyết
+- Ghi block `## 7. Trạng thái duyệt`: `status: approved`, `approved_by`, `approval_source: direct-session`, `session`, `assurance: self-attested`, `at`; `payload_digest` tính trên nội dung **bỏ block duyệt**. Đây là **ghi nhận** lời duyệt trực tiếp của chủ cửa, không phải agent tự duyệt; bằng chứng **self-attested**, chưa được xác minh độc lập trong pilot.
+- Gate bị từ chối → sửa và trình lại; lặp đến khi chủ cửa quyết
 
 ## Component Architecture Rules
 

@@ -77,4 +77,19 @@ interface [FeatureType] {
 
 - [Luồng phụ, xử lý đặc biệt, responsive breakpoints, v.v.]
 - [Các edge case đã phát hiện trong lúc làm UI]
+
+## 7. Trạng thái duyệt
+
+> Namespace duyệt **tách khỏi payload**: không đưa các field dưới vào `payload_digest`.
+
+```yaml
+status: awaiting-approval   # draft | awaiting-approval | approved
+approved_by: [chủ cửa ui]
+approval_source: direct-session
+session: [id phiên thật; manual phải bind]
+assurance: self-attested
+payload_digest: [sha256 nội dung bỏ block này]
+at: [ISO8601]
 ```
+
+> `payload_digest` tính trên nội dung file **sau khi bỏ** block `## 7. Trạng thái duyệt` (xem `factory-workflow.md` §5). `idle` hoặc file tồn tại không phải `approved`.

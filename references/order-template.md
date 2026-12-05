@@ -1,25 +1,31 @@
 # Đơn — `<order-id>`
 
-> **Mẫu dùng thử** cho Factory Z. Ô tạo đơn sau khi người làm duyệt định hướng; PM bàn giao từng stage.
+> **Mẫu dùng thử** cho Factory Z. Ô tạo đơn sau khi người làm duyệt định hướng; Ô mở từng phiên trạm khi người làm nhắc, và là người ghi `factory-state.md`.
 > `<order-id>` khớp `^order-[0-9]{2}-[a-z0-9-]+$` (ví dụ `order-01-khoi-tao`).
 >
-> Mẫu này **không** bắt buộc test đỏ trước, **không** bắt buộc id đơn trùng id task TMS. Đơn là artifact trong `plans/<task>/`.
+> Mẫu này **không** bắt buộc test đỏ trước, **không** bắt buộc id đơn trùng id task TMS. Đơn là artifact trong `artifact_root` (tuyệt đối, state khai).
 >
 > Frontmatter `status` là **ảnh chụp lúc tạo**; `factory-state.md` là bản chuẩn. PM **không sửa** file đơn sau khi tạo.
 
 ```yaml
 ---
 order: <order-id>
-direction: plans/<task>/direction.md
+direction: <artifact_root>/direction.md
 route: <GĐ1→GĐ2→GĐ3 | GĐ2→GĐ3 | GĐ1 | GĐ2 | GĐ3 | đi thẳng>
 status: draft            # ảnh chụp lúc tạo; state là nguồn, file không cập nhật
 depends_on: []           # ví dụ: [order-01-khoi-tao]
+supersedes: []           # order bị đơn này thay thế (nếu có)
+gates:                   # chủ cửa theo stage; đổi chủ = đổi dữ liệu state
+  ui: <người làm>
+  scenario: <người làm>
+  tech: pm
+  direct: <người làm>
 ---
 ```
 
 ## 1. Liên kết định hướng đã duyệt
 
-- Định hướng: `plans/<task>/direction.md`
+- Định hướng: `<artifact_root>/direction.md`
 - Quyết định duyệt: `<approved-do + tuyến>`
 - Thời điểm duyệt: `<ISO8601>`
 
@@ -48,7 +54,7 @@ depends_on: []           # ví dụ: [order-01-khoi-tao]
 
 > Chỉ điền phần có thật theo tuyến; không tạo trước cửa tương ứng.
 
-- UI handover: `plans/<task>/ui-handover-<feature>.md` (tuyến có GĐ1)
+- UI handover: `<artifact_root>/ui-handover-<feature>.md` (tuyến có GĐ1)
 - Scenario: `<testing>/<feature>/scenario/SCN-*.md` (tuyến có GĐ2)
 - Khác: `<...>`
 
@@ -60,7 +66,7 @@ depends_on: []           # ví dụ: [order-01-khoi-tao]
 |---|---|---|---|
 | `<GĐ1/GĐ2/GĐ3/direct>` | `<tên repo trong AGENTS.md>` | `<đường dẫn tuyệt đối>` | `<repo/worktree của stage>` |
 
-PM `realpath` cả workspace lẫn repo root **của stage hiện tại**; workspace phải nằm trong root đó. Không dùng một root chung cho mọi stage.
+**Ô** `realpath` cả workspace lẫn repo root **của stage hiện tại**; workspace phải nằm trong root đó. Không dùng một root chung cho mọi stage. PM chỉ đọc, không kiểm workspace.
 
 ## 8. Phụ thuộc / thứ tự
 
@@ -84,28 +90,30 @@ PM `realpath` cả workspace lẫn repo root **của stage hiện tại**; works
 
 ## 11. Bàn giao
 
-> Mỗi lần một stage. PM ghi handover vào `factory-state.md`.
+> Mỗi lần một stage. **Ô** ghi handover vào `factory-state.md`; schema handoff nằm trong `skills/factory-handoff`.
 
-| Stage | Vai trò | Agent id (từ `agent_map`) | Gate | Workspace | Session | Trạng thái |
-|---|---|---|---|---|---|---|
-| `<GĐ1/GĐ2/GĐ3/direct>` | `<rei/bard/jack>` | `<id người làm chốt>` | `<UI/all-scenarios/lifecycle/direct>` | `<theo §7>` | `<id hoặc manual + thread TMS>` | `<pending...>` |
+| Stage | Vai trò | Agent id (từ `agent_map`) | Gate | `gate_owner` | Workspace | `dispatch_ref` | `session_verified` | Session | Trạng thái |
+|---|---|---|---|---|---|---|---|---|---|
+| `<GĐ1/GĐ2/GĐ3/direct>` | `<rei/bard/jack>` | `<id người làm chốt>` | `<ui/scenario/tech/direct>` | `<theo gates>` | `<theo §7>` | `<d-NN-stage_token-random8>` | `<true/false>` | `<id thật; manual phải bind>` | `<pending...>` |
 
 **Allowlist:** GĐ1 → `rei`; GĐ2 → `bard`; GĐ3/`direct` → Jack. Id Jack (`jack`/`jack-gpt`) do người làm chốt **một lần** trong `factory-state.md` `agent_map`; order chỉ ghi vai, không tự đưa id lạ. Cấm `o`/`pm`; sai → `blocked` `agent-not-allowed`.
 
+**Payload digest:** `payload_digest` do Ô tính lại từ artifact sans approval fields (xem `factory-workflow.md` §5). Lệch → `stale-evidence`, không chuyển trạm.
+
 ## 12. Chặn
 
-- Lý do: `<missing-info | dependency | dependency-cancelled | permission | technical | gate-rejected | session-failed | session-timeout | stage-order | agent-not-allowed | unverified-report | missing-evidence | directory-not-allowed>`
-- Chủ sở hữu: `<PM | GĐ agent | người làm>`
+- Lý do: `<missing-info | dependency | dependency-cancelled | permission | agent-not-allowed | directory-not-allowed | unverified-report | missing-evidence | wrong-owner | gate-not-ready | stale-evidence | state-evidence-mismatch | duplicate-trigger | duplicate-dispatch | dispatch-ambiguous | session-unverified | dispatch-failed | session-not-ready | scope-change-rejected | manual-required>`
+- Chủ sở hữu: `<Ô | trạm | người làm>`
 - Next check: `<điều kiện mở chặn>`
-- PM **không tự mở chặn**; phải có evidence hoặc người làm quyết.
-- Gate `approved`: CỬA 1/2/3 + `direct` cần phê duyệt người làm **xác minh trực tiếp**; GĐ3 do PM xác nhận evidence theo triage, **không thêm cửa người làm**. TMS không xác thực mạnh tác giả.
+- Ô **không tự mở chặn**; phải có evidence hoặc người làm quyết.
+- Gate `approved`: CỬA 1/2/3 pilot ghi `assurance: self-attested` (agent **ghi nhận** lời duyệt trực tiếp; người làm đã chấp nhận rủi ro, **không** phải independent verification); GĐ3 TO = `lifecycle-gates`; GĐ3 NHỎ = `evidence-audit`; `direct` = `human-direct`. Không thêm cửa người làm cho GĐ3. TMS không xác thực mạnh tác giả.
 
 ## 13. Kết thúc
 
 - Đơn `done` **chỉ khi tất cả stage bắt buộc** `approved` + evidence từng stage.
 - Stage `approved` không làm đơn `done` nếu còn stage khác.
 - Đơn `cancelled` do người làm/Ô quyết; ghi lý do.
-- Định hướng chỉ `closed` khi mọi đơn `done`/`cancelled`; PM ghi, Ô chỉ đề nghị.
+- Định hướng chỉ `closed` khi mọi đơn `done`/`cancelled`; **chỉ Ô ghi** `state.direction.status`, sau khi xác nhận.
 
 ## 14. Stage theo tuyến
 
@@ -118,4 +126,6 @@ PM `realpath` cả workspace lẫn repo root **của stage hiện tại**; works
 | `GĐ2` | GĐ2 (1 stage) | all-scenarios | người làm approve tất cả scenario · `SCN-*.md` |
 | `đi thẳng` | `direct` (1 stage) | AC của đơn | người làm xác nhận AC |
 
-**Luật stage:** mỗi stage có trạng thái `pending` · `in-progress` · `gate-waiting` · `approved` · `rejected` · `blocked`. Stage `approved` chuyển sang stage kế tiếp; đơn vẫn chưa `done`. Gate bị từ chối → quay lại đúng stage, lặp đến khi người làm quyết.
+**Luật stage:** mỗi stage có trạng thái `pending` · `in-progress` · `gate-waiting` · `approved` · `rejected` · `blocked`. Stage `approved` chuyển sang stage kế tiếp; đơn vẫn chưa `done`. Gate bị từ chối → quay lại đúng stage, lặp đến khi chủ cửa quyết.
+
+**GĐ3 và `đi thẳng` không đổi:** `GĐ3` giữ triage NHỎ/TO + lifecycle hiện hữu, **không thêm cửa người làm**; `đi thẳng` dùng stage `direct` với AC + người làm xác nhận trực tiếp, không thành lifecycle. Tuyến không UI vẫn hợp lệ.
