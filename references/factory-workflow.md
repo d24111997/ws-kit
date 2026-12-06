@@ -14,13 +14,7 @@ Factory Z mô tả cách một ý định thô đi qua **GĐ0 — Định hướ
 | **PM** | Chức năng **theo dõi tiến độ** + review evidence GĐ3 theo cửa/lifecycle hiện hữu. Trả lời “đang ở đâu, chờ ai” | Không dispatch, không mở session, không ghi state, không chat gate mới, không chạy lệnh từ báo cáo |
 | **Trạm** (Rei/Bard/Jack) | Làm một stage trong session riêng; trao đổi trực tiếp với chủ cửa trong session đó; ghi artifact của mình | Không nhảy stage, không đổi route/scope, không ghi state, không ký thay chủ cửa |
 
-Ranh giới nguồn:
-
-- `references/workflow-stages.md` — tên, ranh giới GĐ1–GĐ5 và artifact bàn giao giữa các GĐ.
-- File này — GĐ0, Ô/PM, trạng thái, phụ thuộc, bàn giao, bị chặn, kết thúc, mở phiên trạm.
-- `skills/factory-handoff` — **schema stage brief duy nhất** ≤2 KB và cách mở phiên trạm. File này không chép lại schema.
-- TMS — task, project, thread, quyết định. Không thêm loại artifact lên TMS.
-- `artifact_root` (state khai, tuyệt đối) — `direction.md`, `order-*.md`, `factory-state.md`, report, registry, handover.
+TMS lưu task, project, thread và quyết định. Không lưu artifact của Factory Z trên TMS.
 
 Trong lượt này **không mở GĐ4, GĐ5, gardener**; không có plugin/tool tự động mở session hay xử lý quyền.
 
@@ -35,6 +29,31 @@ Trong lượt này **không mở GĐ4, GĐ5, gardener**; không có plugin/tool 
 | PM/agent tự mở/điều phối session | **Chưa tích hợp** — chỉ có quy trình tay; không plugin/tool |
 
 Nhãn `pilot` chỉ dùng sau VERIFY có bằng chứng thật (xem `docs/03`); trước đó tài liệu giữ `draft-for-approval`.
+
+### Factory Z Components
+
+| Component | Định nghĩa |
+|---|---|
+| **Direction** | Đề xuất của Ô về mục tiêu, phạm vi, Route và Gate. Người làm duyệt Direction trước khi Ô tạo Order. |
+| **Order** | Một phần việc đã duyệt, có phạm vi, đầu ra và điều kiện hoàn thành. Một Direction có thể sinh nhiều Order. |
+| **Route** | Đường đi đã duyệt của một Order. Route xác định Stage nào cần chạy và theo thứ tự nào. |
+| **Stage** | Một giai đoạn có nhiệm vụ và đầu ra riêng. Xem tên, ranh giới và đầu ra trong [`workflow-stages.md`](workflow-stages.md). |
+| **Role** | Trách nhiệm và quyền của từng bên: Ô, PM, trạm và người làm. |
+| **Gate** | Điểm xét kết quả theo tiêu chí và người có quyền duyệt. Mở phiên không đồng nghĩa với duyệt Gate. |
+| **State** | Bản ghi cho biết Order và Stage đang ở đâu, chờ ai hoặc bị chặn vì sao. `factory-state.md` lưu State và khai `artifact_root`. |
+| **Artifact** | Tài liệu, mã nguồn hoặc bằng chứng mà một Stage dùng hoặc tạo ra. |
+| **Stage Brief** | Đầu vào của một phiên trạm. [Stage Brief](#stage-brief) nêu việc cần làm, điều kiện hoàn thành và nơi đọc tài liệu. |
+| **Handoff** | Thao tác dùng Stage Brief để mở và xác minh đúng phiên trạm. Xem [skill `factory-handoff`](../skills/factory-handoff/SKILL.md). |
+
+Ý định → Ô triage → Direction kèm Route đề xuất → người làm duyệt → Ô tạo Order → Handoff từng Stage khi người làm nhắc.
+
+### Stage Brief
+
+- Lấy dữ liệu từ Order và State đã duyệt. Chỉ giao một Stage của một Order. Không đổi phạm vi đã duyệt.
+- Giới hạn Stage Brief ở 2 KB. Dùng đường dẫn tuyệt đối để trỏ tới tài liệu. Không chép hoặc tóm tắt tài liệu, báo cáo hay hội thoại vào Stage Brief.
+- `artifacts` có thể trỏ ra ngoài `artifact_root` nếu trỏ tới tài liệu hoặc mã nguồn thuộc repo của Stage. Các đường dẫn đó vẫn phải tuyệt đối.
+- Dùng một mẫu duy nhất: [`stage-brief-template.txt`](../skills/factory-handoff/assets/stage-brief-template.txt). Mẫu quy định các trường và thứ tự. Không thêm khối song song.
+- Dùng bước 4–6 của [skill `factory-handoff`](../skills/factory-handoff/SKILL.md) để tạo Stage Brief.
 
 ## 2. Đường đi và cửa duyệt
 
