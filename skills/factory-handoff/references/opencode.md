@@ -1,6 +1,6 @@
 # OpenCode implementation details
 
-Adapter mẫu: [`../scripts/opencode-dispatch.py`](../scripts/opencode-dispatch.py) — mở phiên, `identify`, `inspect` trong một lượt. Chỉ dùng khi harness là OpenCode.
+Adapter mẫu: [`../scripts/opencode-dispatch.py`](../scripts/opencode-dispatch.py) — mở phiên, `identify`, `inspect` trong một lượt. Chỉ dùng khi Harness là OpenCode. Adapter này không có chế độ chỉ `inspect` cho phiên đã mở.
 
 - Dấu hiệu neo: `--title` chứa `dispatch_ref`; khi mở phiên độc lập, không dùng `parentID`.
 - Cờ cấm: `--auto`, `--server`, `--standalone`, `--fork`, `--archived`, `-c`, `--continue`, `-w`, `--worktree`, `--file`.
@@ -18,5 +18,5 @@ opencode run --agent "<agent>" \
    `cd "$WORKSPACE" && opencode api get /api/session/<validated-session-id>`
 
   Không extra flags/headers/body/params, không `messages`/tools. Khớp exact: `data.id` = session, `data.agent` = agent đã đưa vào `open`, `data.location.directory` = `realpath` workspace, `data.title` = `--title` đã đưa vào `open` (chứa `dispatch_ref`).
-- Đạt → ghi `Handover` + `session` + `in-progress`; `revision++`; dừng. Không retry, không đọc lần hai, không tự fallback nếu chưa biết phiên đã mở.
+- Khi xác minh thành công, Adapter trả `session-verified` kèm Session ID. Adapter không ghi state. Ô ghi trạng thái theo bước 8 của [`factory-handoff`](../SKILL.md). Không retry, không đọc lần hai, không tự chuyển sang mở thủ công nếu chưa biết phiên đã mở hay chưa.
 - **Exit code:** 0 = `session-verified`; 1 = `session-unverified`/`dispatch-ambiguous`; 4 = `dispatch-failed`/`blocked`. Exit khác 0 **không** chứng minh phiên chưa mở — adapter có thể đã tạo phiên trước khi lỗi; không relaunch khi chưa đối soát.

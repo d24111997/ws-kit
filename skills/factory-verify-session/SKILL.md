@@ -1,36 +1,29 @@
 ---
 name: factory-verify-session
-description: Verify a Factory Z Session — xác minh phiên đã mở đúng dispatch_ref, agent/workspace và stage brief; trả verified/unverified/ambiguous; không mở/retry/resume phiên, không ghi state/gates.
+description: Đối soát độc lập một phiên Factory Z đã mở ngoài luồng tự động. Không mở phiên, không kiểm bằng chứng mở thủ công, không ghi trạng thái.
 ---
 
 # Skill: `factory-verify-session`
 
 ## Khi dùng
 
-Dùng khi cần xác minh một phiên **đã mở** cho một dispatch. Không dùng để mở phiên; việc mở/ghi state thuộc `factory-handoff`.
+Dùng khi cần đối soát độc lập một phiên đã mở cho đúng một lượt bàn giao.
 
-Nếu adapter đã trả `session-verified` cho đúng dispatch, dùng nguyên kết quả đó — không cần gọi skill này. Trong automatic handoff, verification là phần **bên trong** adapter trước khi trả về Ô, không phải bước gọi skill sau khi đã nhận ID.
+Chỉ dùng khi Adapter chưa trả `session-verified` cho `dispatch_ref` đó. Nếu Adapter đã trả `session-verified`, dùng kết quả đó và không đối soát lại.
 
-## Tiêu chí xác minh
+Skill này chỉ đọc và trả kết quả. Không mở, resume hoặc thử lại phiên. Không đọc transcript, messages hay output của tool. Không ghi `factory-state.md`, `Handover` hoặc `Gates`. Không đổi Route hoặc phạm vi.
 
-- **ID exact, đúng một.** Chỉ chấp nhận ID harness trả exact, singular và nonempty; cấm đoán từ dòng đầu/dòng mới nhất, title, log hay lịch sử. Pattern do adapter khai; ngoài pattern → `session-unverified`.
-- **Bằng chứng gắn dispatch này.** So metadata với stage brief và `dispatch_ref` đang dispatch: session id exact, agent/workspace đã duyệt, dấu hiệu neo `dispatch_ref` do adapter khai. Không suy agent/workspace/title từ lệnh/log.
-- **Inspect tối đa một lần, read-only.** Không đọc transcript, messages hay tool output; không gọi inspect lần hai.
-- **Kết quả canonical:** `session-verified`, `session-unverified` hoặc `dispatch-ambiguous`. Thiếu, lệch hoặc không phân biệt được → unverified/ambiguous; không claim.
-- **Không mở, không retry, không resume phiên; không ghi state/gates.**
+## Quy trình
 
-## Hai đường xác minh
+1. Xác định Stage Brief và `dispatch_ref` của lượt bàn giao cần đối soát. Không suy `dispatch_ref` từ tiêu đề phiên hoặc log.
+2. Kiểm tra Adapter đã cấu hình có công bố đường `inspect` riêng cho phiên đã mở, chỉ đọc và được phép. Nếu không, dừng và giải thích lý do. Không gọi `open` và không tự tạo đường đọc khác.
+3. Đọc metadata một lần theo đúng đường `inspect` đã khai. Áp dụng quy tắc `identify` và `inspect` trong [Factory harness](../../references/factory-harness.md#năng-lực-bắt-buộc). Không mở, resume hoặc thử lại phiên. Không đoán Session ID từ tiêu đề, log hoặc dòng đầu.
+4. Đối chiếu Session ID, agent, workspace và dấu hiệu neo `dispatch_ref` với lượt bàn giao đã duyệt. Không suy agent, workspace hoặc title từ lệnh hay log.
 
-1. **Bên trong adapter, trước khi trả về** — adapter có thể dùng nhiều subcall nội bộ; verification phải xong trước khi trả `session-verified`. Đây là đường automatic handoff.
-2. **Độc lập, khi cần kiểm một phiên đã mở ngoài automatic handoff** — chỉ adapter hiện có được inspect **đúng một lần** nếu được phép và khả dụng; nếu không, fail closed (`session-unverified`/`manual-required`), không tự tạo đường inspect khác. Đây **không** phải bước verify thứ hai sau khi Ô đã nhận ID trong automatic handoff.
+## Kết quả trả về
 
-## Bằng chứng manual
-
-- Bằng chứng do người làm cung cấp: **session ID thật**, **workspace đúng**, và **người làm xác nhận prompt đã dán khớp stage brief** (hiển thị `dispatch_ref`).
-- Đây **không** phải automatic verified; không áp một API danh sách chung. Thiếu bằng chứng → `manual-required`, không ghi `Gates`.
-
-## Không làm
-
-- ❌ Mở phiên, retry, resume hay mở phiên thứ hai.
-- ❌ Ghi `factory-state.md`, `Handover`, `Gates` hoặc đổi route/scope.
-- ❌ Đọc transcript/messages/tool output của phiên.
+| Trường hợp | Kết quả |
+|---|---|
+| Đúng một phiên khớp Session ID, agent, workspace và dấu hiệu neo | `session-verified` kèm Session ID |
+| Thiếu Session ID chính xác, metadata không khớp hoặc không có đường đọc độc lập | `session-unverified` kèm lý do: thiếu, không khớp hoặc không đối soát độc lập được |
+| Không phân biệt được phiên nào đúng | `dispatch-ambiguous` |

@@ -129,4 +129,4 @@ Xem [Factory Z Components](../../references/factory-workflow.md#factory-z-compon
 
 - **Chắc chắn chưa có phiên:** Ô báo `manual-required` và đề nghị người làm mở phiên. Nếu đã có Stage Brief, gửi đường dẫn tuyệt đối của file đó.
 - **Chưa rõ đã có phiên hay chưa:** Ô dừng để đối soát. Không đề nghị mở thêm. Mã lỗi hoặc exit code không đủ để kết luận chưa có phiên.
-- **Sau khi người làm mở phiên:** Ô ghi nhận Session ID thật, workspace, `prompt_file` và `dispatch_mode=manual`. Kiểm tra bằng chứng theo tiêu chí mở thủ công trong [`factory-verify-session`](../factory-verify-session/SKILL.md). Nếu thiếu bằng chứng, không ghi `Gates`. Không sinh ref mới.
+- **Sau khi người làm mở phiên:** Ô nhận thông tin phiên. Dùng [`factory-check-manual-evidence`](../factory-check-manual-evidence/SKILL.md#quy-trình) để kiểm bằng chứng mở thủ công. Ghi nhận Session ID thật, workspace, `prompt_file` và `dispatch_mode=manual`. Nếu thiếu bằng chứng, không ghi `Gates`. Không sinh ref mới.
