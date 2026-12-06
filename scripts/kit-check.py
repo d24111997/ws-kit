@@ -20,7 +20,6 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 
 OPENCODE_REF = "skills/factory-handoff/references/opencode.md"
-TMS_REF = "skills/factory-handoff/references/tms.md"
 VERIFY_SKILL = "skills/factory-verify-session/SKILL.md"
 
 REQUIRED_FILES = {
@@ -53,7 +52,6 @@ REQUIRED_FILES = {
     "handoff": [
         "skills/factory-handoff/SKILL.md",
         OPENCODE_REF,
-        TMS_REF,
         VERIFY_SKILL,
     ],
     "docs": [
@@ -114,7 +112,6 @@ REF_RULES = {
     "handoff": [
         "skills/factory-handoff/SKILL.md",
         OPENCODE_REF,
-        TMS_REF,
         VERIFY_SKILL,
     ],
     "docs": [
@@ -422,7 +419,6 @@ def _write_fixture(root):
         "references/ui-handover-template.md",
         "references/scenario-template.md",
         "skills/factory-handoff/SKILL.md",
-        "skills/factory-handoff/references/tms.md",
         "skills/factory-verify-session/SKILL.md",
         "docs/00-workspace-conventions.md",
         "docs/03-opencode-config.md",
