@@ -11,7 +11,7 @@
 |---|---|
 | **Skills** | bộ skill (`discuss-*`, `plan-custom`, `test-driven-development`, `to-test-scenario`…) — bản generic, không gắn dự án |
 | **Hướng dẫn** | `docs/00` → `docs/07`: workspace convention, cài base tools, headroom, config, secrets, docs repo, troubleshooting, task store |
-| **Agent · command · reference** | `agents/` (13) · `commands/` (3) · `references/` (21) — nội dung **sống**: máy đọc thẳng từ kit (xem §Dùng agent của kit). Agent không mang `model` |
+| **Agent · command · reference** | `agents/` (13) · `commands/` (3) · `references/` (22) — nội dung **sống**: máy đọc thẳng từ kit (xem §Dùng agent của kit). Agent không mang `model` |
 | **Ví dụ tham chiếu** | `docs/examples/opencode.jsonc` (config) + `docs/examples/opencode/` (plugins · `cli.json` · `package.json` · `AGENTS.md`) + `docs/examples/tms/` (file luật cứng + đoạn `instructions`) — **để đọc, không để cài** |
 | **Docs repo skeleton** | `docs-template/`: taxonomy + templates + `plans/` (artifact theo task) — repo markdown, không cần app |
 | **Snippets** | `snippets/zsh-ws.zsh` — helper git đa repo (lazygit + tmux: `lgall`/`wsst`) |
@@ -70,7 +70,7 @@ for f in <clone>/references/*.md; do
 done
 ```
 
-- Reference cũng là nội dung **sống**: agent đọc `~/.config/opencode/references/<file>.md`; thiếu symlink thì `Workflow Context` trỏ vào file không tồn tại. Với Factory Z tối thiểu nối `factory-workflow.md`, `direction-template.md`, `order-template.md`.
+- Reference cũng là nội dung **sống**: agent đọc `~/.config/opencode/references/<file>.md`; thiếu symlink thì `Workflow Context` trỏ vào file không tồn tại. Xem [danh sách reference của Factory Z](factory-readme.md#nạp-tài-liệu-cho-agent).
 
 - Template của kit (`docs-template/`) trỏ bằng symlink để agent đọc được bằng đường dẫn ổn định:
 
