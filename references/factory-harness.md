@@ -1,6 +1,6 @@
 # Factory Z — Harness và Adapter
 
-**Harness** là công cụ mở và chạy phiên. **Adapter** là lớp tích hợp mà Factory Z dùng để gọi Harness. Ô chỉ dùng Adapter đã cấu hình cho Harness đang chạy. Không tự tìm cách mở phiên ngoài Adapter.
+**Harness** là công cụ mở và chạy phiên. **Adapter** là lớp tích hợp mà Factory Z dùng để gọi Harness. ORI chỉ dùng Adapter đã cấu hình cho Harness đang chạy. Không tự tìm cách mở phiên ngoài Adapter.
 
 ## Năng lực bắt buộc
 
@@ -10,7 +10,7 @@
 | `identify` | Lấy đúng một Session ID chính xác do Harness sinh. Không nhận ID do bên gọi cung cấp. | Đoán từ tiêu đề hoặc log. Chọn dòng đầu, phiên mới nhất hoặc cắt output để đoán ID. |
 | `inspect` | Đọc metadata một lần, chỉ đọc. Đối chiếu ID, agent, workspace và dấu hiệu neo `dispatch_ref`. | Đọc transcript, messages hay output của tool. Gọi lần hai hoặc dùng đường đọc khác với đường đã khai báo. |
 
-Chỉ dùng bàn giao tự động nếu Adapter có đủ ba năng lực trước khi mở phiên. Adapter có thể gọi Harness nhiều lần, nhưng phải trả kết quả mở và xác minh trong cùng một lần gọi từ Ô. `open`, `identify` và `inspect` là tên năng lực, không phải tên lệnh bắt buộc.
+Chỉ dùng bàn giao tự động nếu Adapter có đủ ba năng lực trước khi mở phiên. Adapter có thể gọi Harness nhiều lần, nhưng phải trả kết quả mở và xác minh trong cùng một lần gọi từ ORI. `open`, `identify` và `inspect` là tên năng lực, không phải tên lệnh bắt buộc.
 
 ## Giới hạn khi vận hành
 
@@ -22,6 +22,6 @@ Chỉ dùng bàn giao tự động nếu Adapter có đủ ba năng lực trư�
 
 ## Danh sách Adapter
 
-Danh sách này chỉ trỏ đến tài liệu trong kit. Ô vẫn phải kiểm tra năng lực của Adapter trên Harness đang chạy.
+Danh sách này chỉ trỏ đến tài liệu trong kit. ORI vẫn phải kiểm tra năng lực của Adapter trên Harness đang chạy.
 
 - [OpenCode](../skills/factory-handoff/references/opencode.md) — hướng dẫn gọi và đọc kết quả Adapter.

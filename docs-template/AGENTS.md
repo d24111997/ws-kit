@@ -22,7 +22,7 @@ tags:
 | `01_Project/` | Tổng quan dự án, tech stack |
 | `02_Architecture/` | System architecture, DB schema, API contract, ADRs |
 | `<khu vực testing>/` | Test docs của repo — **đặt tên theo dự án** (`testing/`, `00_Testing/`… tên tuỳ repo) và khai đúng tên ở đây |
-| `plans/<task>/` (docs nội bộ; Factory Z dùng `artifact_root` **tuyệt đối**) | Artifact của task: `plan.md` · `plan-context.md` · report · `subagent-registry.json` · handover giữa giai đoạn · `direction.md` · `order-*.md` · `factory-state.md` (**chỉ Ô ghi**) · `handoff-<stage>-<dispatch_ref>.txt` (**absolute**; chủ cửa là dữ liệu trong state) |
+| `plans/<task>/` (docs nội bộ; Factory Z dùng `artifact_root` **tuyệt đối**) | Artifact của task: `plan.md` · `plan-context.md` · report · `subagent-registry.json` · handover giữa giai đoạn · `direction.md` · `order-*.md` · `factory-state.md` (**chỉ ORI ghi**) · `handoff-<stage>-<dispatch_ref>.txt` (**absolute**; chủ cửa là dữ liệu trong state) |
 | `_templates/` | Template tài liệu (note, ADR, overview-doc) |
 | `_diagrams/` | Sơ đồ (export) |
 | `_Index.md` | MOC — danh sách toàn bộ file trong docs repo |

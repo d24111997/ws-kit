@@ -27,8 +27,8 @@ REQUIRED_FILES = {
         "references/factory-workflow.md",
         "references/workflow-stages.md",
     ],
-    "o": [
-        "agents/o.md",
+    "ori": [
+        "agents/ori.md",
         "references/direction-template.md",
     ],
     "pm": [
@@ -43,7 +43,7 @@ REQUIRED_FILES = {
         "references/scenario-template.md",
     ],
     "agents": [
-        "agents/o.md",
+        "agents/ori.md",
         "agents/pm.md",
         "agents/bard.md",
         "agents/rei.md",
@@ -98,7 +98,7 @@ REF_RULES = {
         "references/factory-workflow.md",
         "references/workflow-stages.md",
     ],
-    "o": ["references/direction-template.md", "agents/o.md"],
+    "ori": ["references/direction-template.md", "agents/ori.md"],
     "pm": [
         "references/factory-workflow.md",
         "references/order-template.md",
@@ -124,13 +124,13 @@ REF_RULES = {
 
 AGENT_RULES = {
     "all": {
-        "agents/o.md": {"mode": "primary"},
+        "agents/ori.md": {"mode": "primary"},
         "agents/pm.md": {"mode": "primary"},
     },
-    "o": {"agents/o.md": {"mode": "primary"}},
+    "ori": {"agents/ori.md": {"mode": "primary"}},
     "pm": {"agents/pm.md": {"mode": "primary"}},
     "agents": {
-        "agents/o.md": {"mode": "primary"},
+        "agents/ori.md": {"mode": "primary"},
         "agents/pm.md": {"mode": "primary"},
         "agents/bard.md": {"mode": None},
         "agents/rei.md": {"mode": None},
@@ -168,7 +168,7 @@ REF_PATTERN = re.compile(
     r"(?:~/.config/opencode/)?(references|agents)/([A-Za-z0-9._-]+\.md)"
 )
 
-ALL_GROUPS = ("core", "o", "pm", "templates", "agents", "handoff", "docs")
+ALL_GROUPS = ("core", "ori", "pm", "templates", "agents", "handoff", "docs")
 
 
 # ---------------------------------------------------------------------------
@@ -405,7 +405,7 @@ def _write_fixture(root):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
-    put("agents/o.md", _fixture_agent("primary"))
+    put("agents/ori.md", _fixture_agent("primary"))
     put("agents/pm.md", _fixture_agent("primary"))
     put("agents/bard.md", _fixture_agent("subagent"))
     put("agents/rei.md", _fixture_agent("subagent"))
@@ -486,7 +486,7 @@ def self_test():
         )
         mutate(
             "thiếu description",
-            "agents/o.md",
+            "agents/ori.md",
             lambda text: text.replace("description: fixture\n", ""),
             "thiếu 'description'",
         )

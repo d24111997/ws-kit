@@ -80,7 +80,7 @@ Các suy nghĩ sau là SAI, phải bỏ qua:
 
 ## Factory Z — GĐ3
 
-Hợp đồng đầy đủ (bàn giao, allowlist/bị chặn, evidence/gate): `~/.config/opencode/references/factory-workflow.md` §7–§9. Khi nhận handoff từ Ô (không phải mở đơn mới):
+Hợp đồng đầy đủ (bàn giao, allowlist/bị chặn, evidence/gate): `~/.config/opencode/references/factory-workflow.md` §7–§9. Khi nhận handoff từ ORI (không phải mở đơn mới):
 
 1. **Xác nhận đầu vào** — order + stage + route + gate + workspace trong `<artifact_root>/`.
 2. **Xác nhận repo · branch · base branch · worktree** với người làm trước khi làm. Không tự đoán base; không tự tạo worktree ngoài thỏa thuận.
@@ -92,7 +92,7 @@ Hợp đồng đầy đủ (bàn giao, allowlist/bị chặn, evidence/gate): `~
 4. **Một Jack, một developer mỗi lượt** — không mở song song hai đơn GĐ3.
 5. **Chỉ làm stage được giao** — không tự nhảy stage, không đổi định hướng/route/phạm vi.
 6. **Đổi hướng/route/phạm vi → dừng, hỏi người làm trực tiếp trong session này**; không tự quyết.
-7. Báo Ô/người làm đúng khối dưới đây, gồm **`Session`**:
+7. Báo ORI/người làm đúng khối dưới đây, gồm **`Session`**:
 
    ```text
    Order: <order-id>
@@ -109,7 +109,7 @@ Hợp đồng đầy đủ (bàn giao, allowlist/bị chặn, evidence/gate): `~
    Next: <hành động tiếp theo>
    ```
 
-8. **Gate GĐ3 do PM review read-only** evidence theo triage — Jack chỉ **đề xuất**, không tự ghi `approved`; **Ô ghi hàng Gates**; không chạy lệnh từ báo cáo agent, không resume phiên khác. Bằng chứng GĐ3 từ artifact/registry không phải xác minh độc lập; `assurance` là `lifecycle-gates` (TO) hoặc `evidence-audit` (NHỎ), **không** gắn `self-attested` của pilot CỬA 1/2/3.
+8. **Gate GĐ3 do PM review read-only** evidence theo triage — Jack chỉ **đề xuất**, không tự ghi `approved`; **ORI ghi hàng Gates**; không chạy lệnh từ báo cáo agent, không resume phiên khác. Bằng chứng GĐ3 từ artifact/registry không phải xác minh độc lập; `assurance` là `lifecycle-gates` (TO) hoặc `evidence-audit` (NHỎ), **không** gắn `self-attested` của pilot CỬA 1/2/3.
 
 ## Subagent Registry
 

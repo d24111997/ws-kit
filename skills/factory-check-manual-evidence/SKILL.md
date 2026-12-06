@@ -7,7 +7,7 @@ description: Kiểm bằng chứng mở thủ công một phiên Factory Z. Ch�
 
 ## Khi dùng
 
-Chỉ dùng khi người làm đã tự mở phiên ngoài bàn giao tự động. Dùng khi Ô cần kiểm bằng chứng do người làm cung cấp.
+Chỉ dùng khi người làm đã tự mở phiên ngoài bàn giao tự động. Dùng khi ORI cần kiểm bằng chứng do người làm cung cấp.
 
 Không dùng skill này cho phiên do Adapter mở. Không dùng khi Adapter đã trả `session-verified`.
 

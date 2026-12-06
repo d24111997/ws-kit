@@ -79,7 +79,7 @@ ln -sfn <clone>/docs-template ~/.config/opencode/docs-template
 ```
 
 - Sửa file trong kit → opencode nạp lại sau `/reload` (hoặc lần mở phiên sau). Sửa xong không thấy đổi thì `/reload`.
-- `o`/`pm` chạy dưới profile có `ask` cho bash/edit và `external_directory` (kit không khai `permissions`); nếu không, các cửa fail-closed chỉ còn tính cố vấn.
+- `ori`/`pm` chạy dưới profile có `ask` cho bash/edit và `external_directory` (kit không khai `permissions`); nếu không, các cửa fail-closed chỉ còn tính cố vấn.
 
 **Agent không khai `model`.** Provider/model/variant là của máy, khai một chỗ trong config:
 
@@ -96,7 +96,7 @@ ln -sfn <clone>/docs-template ~/.config/opencode/docs-template
 
 Pilot dùng hai primary agent:
 
-- **`o` (Ô)** — GĐ0: nhận ý định thô, viết `direction.md`, đề xuất route + chủ cửa, xin người làm duyệt; chỉ tạo đơn sau duyệt. Sau đó **chỉ Ô** mở phiên trạm khi người làm nhắc, và là **một người ghi** của `factory-state.md`.
+- **`ori` (ORI)** — GĐ0: nhận ý định thô, viết `direction.md`, đề xuất route + chủ cửa, xin người làm duyệt; chỉ tạo đơn sau duyệt. Sau đó **chỉ ORI** mở phiên trạm khi người làm nhắc, và là **một người ghi** của `factory-state.md`.
 - **`pm`** — **chỉ đọc**: theo dõi tiến độ, trả lời “đang ở đâu, chờ ai”, review evidence GĐ3 theo cửa/lifecycle hiện hữu. PM không dispatch, không ghi state. PM không phải một GĐ.
 
 Đường bình thường để mở trạm là **CLI + handoff ≤2 KB** (`opencode run --agent … --title … --format json`, foreground NDJSON), có `dispatch_ref` nonce. Parse `sessionID` distinct/nonempty, đúng một, `^ses_[A-Za-z0-9]+$`; rồi đúng một lần `cd "$WORKSPACE" && opencode api get /api/session/<validated-session-id>` (default server, không extra flags/headers/body/params, không `messages`/tools) verify `data.id`/`data.agent`/`data.location.directory`/`data.title`. Không rõ/thiếu/lệch → **dừng, báo người làm**, không retry/lookup lần hai/fallback mù; manual chỉ khi chắc chắn chưa mở. Không tự wake/poll, không newest/head/fixed sleep, không resume relay.

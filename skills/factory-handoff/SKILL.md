@@ -10,7 +10,7 @@ description: >-
 
 ## Khi dùng
 
-Dùng skill này khi người làm nhắc Ô mở **phiên riêng cho một Stage**.
+Dùng skill này khi người làm nhắc ORI mở **phiên riêng cho một Stage**.
 
 Xem [Factory Z Components](../../references/factory-workflow.md#factory-z-components) để biết vai trò của các thành phần.
 
@@ -34,7 +34,7 @@ Xem [Factory Z Components](../../references/factory-workflow.md#factory-z-compon
 2. **Kiểm tra đầu vào.** Kiểm tra C1–C8 theo thứ tự. Nếu một mục không đạt, báo mã lý do của mục đó rồi dừng. Không sinh `dispatch_ref`, không ghi Stage Brief hoặc state, và không mở phiên. Chỉ sang bước 3 khi cả tám mục đều đạt.
 
    - [ ] **C1 · Không phải phiên con lifecycle.** Đạt khi Stage cần một phiên primary riêng. Với phiên con có registry và resume theo `sessionID`, dùng `subagent` thay cho skill này. Ví dụ: `developer`, `planner` hoặc reviewer.
-   - [ ] **C2 · Có lời nhắc của người làm.** Đạt khi người làm nhắc mở phiên trong lượt này, tại phiên Ô. Ví dụ: “mở GĐn” hoặc “tiếp”. Không suy từ lịch sử. Nếu chưa có lời nhắc, báo `waiting_on: human` và không mở phiên.
+   - [ ] **C2 · Có lời nhắc của người làm.** Đạt khi người làm nhắc mở phiên trong lượt này, tại phiên ORI. Ví dụ: “mở GĐn” hoặc “tiếp”. Không suy từ lịch sử. Nếu chưa có lời nhắc, báo `waiting_on: human` và không mở phiên.
    - [ ] **C3 · Order và phụ thuộc hợp lệ.** Kiểm tra `order` khớp toàn bộ mẫu `^order-([0-9]{2})-[a-z0-9-]+$`. Kiểm tra mọi phụ thuộc đã `done`. Không đạt: `blocked: dependency` / `missing-info`.
    - [ ] **C4 · Gate đã đến và agent được phép.** Kiểm tra Stage đã đến Gate. Kiểm tra agent có trong `agent_map` của Stage. Không đạt: `blocked: gate-not-ready` / `agent-not-allowed`.
    - [ ] **C5 · Workspace đúng repo của Stage.** Kiểm tra đường dẫn `realpath` của workspace nằm trong repo của Stage. Không đạt: `blocked: directory-not-allowed`.
@@ -127,6 +127,6 @@ Xem [Factory Z Components](../../references/factory-workflow.md#factory-z-compon
 
 ## Mở thủ công
 
-- **Chắc chắn chưa có phiên:** Ô báo `manual-required` và đề nghị người làm mở phiên. Nếu đã có Stage Brief, gửi đường dẫn tuyệt đối của file đó.
-- **Chưa rõ đã có phiên hay chưa:** Ô dừng để đối soát. Không đề nghị mở thêm. Mã lỗi hoặc exit code không đủ để kết luận chưa có phiên.
-- **Sau khi người làm mở phiên:** Ô nhận thông tin phiên. Dùng [`factory-check-manual-evidence`](../factory-check-manual-evidence/SKILL.md#quy-trình) để kiểm bằng chứng mở thủ công. Ghi nhận Session ID thật, workspace, `prompt_file` và `dispatch_mode=manual`. Nếu thiếu bằng chứng, không ghi `Gates`. Không sinh ref mới.
+- **Chắc chắn chưa có phiên:** ORI báo `manual-required` và đề nghị người làm mở phiên. Nếu đã có Stage Brief, gửi đường dẫn tuyệt đối của file đó.
+- **Chưa rõ đã có phiên hay chưa:** ORI dừng để đối soát. Không đề nghị mở thêm. Mã lỗi hoặc exit code không đủ để kết luận chưa có phiên.
+- **Sau khi người làm mở phiên:** ORI nhận thông tin phiên. Dùng [`factory-check-manual-evidence`](../factory-check-manual-evidence/SKILL.md#quy-trình) để kiểm bằng chứng mở thủ công. Ghi nhận Session ID thật, workspace, `prompt_file` và `dispatch_mode=manual`. Nếu thiếu bằng chứng, không ghi `Gates`. Không sinh ref mới.

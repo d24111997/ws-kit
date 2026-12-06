@@ -8,7 +8,7 @@ Tài liệu này dành cho người bảo trì Factory Z. Agent sử dụng các
 |---|---|
 | [Factory workflow](references/factory-workflow.md) | Thành phần, vai trò, trạng thái và cửa duyệt. |
 | [Factory harness](references/factory-harness.md) | Năng lực và giới hạn mà agent phải kiểm tra khi dùng Adapter. |
-| [Factory handoff](skills/factory-handoff/SKILL.md) | Các bước Ô thực hiện để mở và xác minh phiên trạm. |
+| [Factory handoff](skills/factory-handoff/SKILL.md) | Các bước ORI thực hiện để mở và xác minh phiên trạm. |
 
 ## Thêm Harness
 

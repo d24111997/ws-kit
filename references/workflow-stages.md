@@ -4,7 +4,7 @@
 
 | GĐ | Tên | Ai làm | Cửa + chủ cửa | Mục tiêu |
 |----|-----|--------|---------------|----------|
-| 0 | Định hướng | Ô | CỬA 1 — người làm | Nhận ý định thô, viết bản định hướng, đề xuất route, xin người làm duyệt trước khi tạo đơn |
+| 0 | Định hướng | ORI | CỬA 1 — người làm | Nhận ý định thô, viết bản định hướng, đề xuất route, xin người làm duyệt trước khi tạo đơn |
 | 1 | UI Mock | Rei | CỬA 2 (UI) — chủ cửa `ui` | Vẽ giao diện với mock data, thảo luận tính năng với chủ cửa |
 | 2 | Requirement Analysis | Bard | CỬA 3 (scenario) — chủ cửa `scenario` | Tạo scenario từ UI đã duyệt, làm rõ functional/non-functional |
 | 3 | Implementation | Jack + Developer | Cửa GĐ3 (TO/NHỎ) — lifecycle hiện hữu | Code thật (TDD), chuyển mock → API, backend + frontend |
@@ -22,7 +22,7 @@
 - **`đi thẳng`** = stage `direct`: AC của đơn + người làm xác nhận trực tiếp; không thành lifecycle.
 - **Route không UI** (`GĐ2→GĐ3`, `GĐ2`, `GĐ3`, `direct`) hợp lệ; không tự thêm UI/scenario cho route đã bỏ.
 
-**PM không phải một GĐ.** PM là chức năng **theo dõi tiến độ + review evidence GĐ3** (chỉ đọc; không dispatch, không ghi state). Ô giữ GĐ0, dispatch từng trạm khi người làm nhắc, và là người ghi duy nhất của `factory-state.md`. Lớp Factory Z — GĐ0, Ô/PM và các hợp đồng điều phối — ở `references/factory-workflow.md`.
+**PM không phải một GĐ.** PM là chức năng **theo dõi tiến độ + review evidence GĐ3** (chỉ đọc; không dispatch, không ghi state). ORI giữ GĐ0, dispatch từng trạm khi người làm nhắc, và là người ghi duy nhất của `factory-state.md`. Lớp Factory Z — GĐ0, ORI/PM và các hợp đồng điều phối — ở `references/factory-workflow.md`.
 
 Trong lượt mở Factory Z, **GĐ4 và GĐ5 chưa mở**: giữ nguyên ranh giới và agent hiện có, không thêm bước vào hai GĐ này.
 
