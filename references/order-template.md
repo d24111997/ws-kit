@@ -26,7 +26,7 @@ gates:                   # chủ cửa theo stage; đổi chủ = đổi dữ li
 ## 1. Liên kết định hướng đã duyệt
 
 - Định hướng: `<artifact_root>/direction.md`
-- Quyết định duyệt: `<approved-do + tuyến>`
+- Quyết định duyệt: `<approved-do + route>`
 - Thời điểm duyệt: `<ISO8601>`
 
 ## 2. Mục tiêu
@@ -52,10 +52,10 @@ gates:                   # chủ cửa theo stage; đổi chủ = đổi dữ li
 
 ## 6. Tham chiếu UI/scenario
 
-> Chỉ điền phần có thật theo tuyến; không tạo trước cửa tương ứng.
+> Chỉ điền phần có thật theo route; không tạo trước cửa tương ứng.
 
-- UI handover: `<artifact_root>/ui-handover-<feature>.md` (tuyến có GĐ1)
-- Scenario: `<testing>/<feature>/scenario/SCN-*.md` (tuyến có GĐ2)
+- UI handover: `<artifact_root>/ui-handover-<feature>.md` (route có GĐ1)
+- Scenario: `<testing>/<feature>/scenario/SCN-*.md` (route có GĐ2)
 - Khác: `<...>`
 
 ## 7. Repo
@@ -74,10 +74,10 @@ gates:                   # chủ cửa theo stage; đổi chủ = đổi dữ li
 - Chỉ bàn giao khi **mọi** phụ thuộc `done`.
 - Phụ thuộc bị `cancelled` → đơn này `blocked` lý do `dependency-cancelled`; PM hỏi người làm.
 
-## 9. Tuyến
+## 9. Route
 
-- Tuyến của đơn: `<...>` — phải là đoạn con của tuyến định hướng đã duyệt, giữ thứ tự.
-- Stage: derive từ tuyến (xem §14).
+- Route của đơn: `<...>` — phải là đoạn con của route định hướng đã duyệt, giữ thứ tự.
+- Stage: derive từ route (xem §14).
 
 ## 10. Branch / base / worktree (Jack xác nhận)
 
@@ -90,7 +90,7 @@ gates:                   # chủ cửa theo stage; đổi chủ = đổi dữ li
 
 ## 11. Bàn giao
 
-> Mỗi lần một stage. **Ô** ghi handover vào `factory-state.md`; schema handoff nằm trong `skills/factory-handoff`.
+> Mỗi lần một stage. **Ô** ghi handover vào `factory-state.md`; schema stage brief nằm trong `skills/factory-handoff`.
 
 | Stage | Vai trò | Agent id (từ `agent_map`) | Gate | `gate_owner` | Workspace | `dispatch_ref` | `session_verified` | Session | Trạng thái |
 |---|---|---|---|---|---|---|---|---|---|
@@ -115,9 +115,9 @@ gates:                   # chủ cửa theo stage; đổi chủ = đổi dữ li
 - Đơn `cancelled` do người làm/Ô quyết; ghi lý do.
 - Định hướng chỉ `closed` khi mọi đơn `done`/`cancelled`; **chỉ Ô ghi** `state.direction.status`, sau khi xác nhận.
 
-## 14. Stage theo tuyến
+## 14. Stage theo route
 
-| Tuyến | Stage | Gate | Evidence bắt buộc |
+| Route | Stage | Gate | Evidence bắt buộc |
 |---|---|---|---|
 | `GĐ1→GĐ2→GĐ3` | GĐ1 → GĐ2 → GĐ3 (3 stage) | UI → all-scenarios → lifecycle | handover UI · toàn bộ scenario được duyệt · evidence theo triage GĐ3 |
 | `GĐ2→GĐ3` | GĐ2 → GĐ3 (2 stage) | all-scenarios → lifecycle | scenario · evidence GĐ3 |
@@ -128,4 +128,4 @@ gates:                   # chủ cửa theo stage; đổi chủ = đổi dữ li
 
 **Luật stage:** mỗi stage có trạng thái `pending` · `in-progress` · `gate-waiting` · `approved` · `rejected` · `blocked`. Stage `approved` chuyển sang stage kế tiếp; đơn vẫn chưa `done`. Gate bị từ chối → quay lại đúng stage, lặp đến khi chủ cửa quyết.
 
-**GĐ3 và `đi thẳng` không đổi:** `GĐ3` giữ triage NHỎ/TO + lifecycle hiện hữu, **không thêm cửa người làm**; `đi thẳng` dùng stage `direct` với AC + người làm xác nhận trực tiếp, không thành lifecycle. Tuyến không UI vẫn hợp lệ.
+**GĐ3 và `đi thẳng` không đổi:** `GĐ3` giữ triage NHỎ/TO + lifecycle hiện hữu, **không thêm cửa người làm**; `đi thẳng` dùng stage `direct` với AC + người làm xác nhận trực tiếp, không thành lifecycle. Route không UI vẫn hợp lệ.

@@ -1,6 +1,6 @@
 # Bản định hướng — `<tên-ngắn>`
 
-> Mẫu cho **GĐ0**. Ô điền; giữ placeholder `<...>` khi chưa có dữ liệu. Chỉ trình duyệt khi đủ **9 mục bắt buộc**: §1–§9 = 8 nội dung + tuyến đề xuất; §10 tùy chọn.
+> Mẫu cho **GĐ0**. Ô điền; giữ placeholder `<...>` khi chưa có dữ liệu. Chỉ trình duyệt khi đủ **9 mục bắt buộc**: §1–§9 = 8 nội dung + route đề xuất; §10 tùy chọn.
 >
 > Đường dẫn: `<artifact_root>/direction.md` (task chưa có trên TMS thì tạo task trước khi ghi artifact; `artifact_root` tuyệt đối do scope/TMS cung cấp).
 >
@@ -54,13 +54,13 @@ updated_at: <ISO8601>
 
 - `<...>`
 
-## 6. Tuyến đề xuất
+## 6. Route đề xuất
 
-> Chọn một tuyến; nêu rõ có/không GĐ1 và GĐ2.
+> Chọn một route; nêu rõ có/không GĐ1 và GĐ2.
 
-- Tuyến: `<GĐ1→GĐ2→GĐ3 | GĐ2→GĐ3 | GĐ1 | GĐ2 | GĐ3 | đi thẳng>`
-- Vì sao tuyến này: `<...>`
-- Tuyến không UI (`GĐ2→GĐ3`, `GĐ2`, `GĐ3`, `đi thẳng`) hợp lệ; không tự thêm UI/scenario cho tuyến đã bỏ.
+- Route: `<GĐ1→GĐ2→GĐ3 | GĐ2→GĐ3 | GĐ1 | GĐ2 | GĐ3 | đi thẳng>`
+- Vì sao route này: `<...>`
+- Route không UI (`GĐ2→GĐ3`, `GĐ2`, `GĐ3`, `đi thẳng`) hợp lệ; không tự thêm UI/scenario cho route đã bỏ.
 
 Bảng chủ cửa đề xuất (dữ liệu, không phải câu chữ):
 

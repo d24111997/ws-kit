@@ -82,7 +82,7 @@ Các suy nghĩ sau là SAI, phải bỏ qua:
 
 Hợp đồng đầy đủ (bàn giao, allowlist/bị chặn, evidence/gate): `~/.config/opencode/references/factory-workflow.md` §7–§9. Khi nhận handoff từ Ô (không phải mở đơn mới):
 
-1. **Xác nhận đầu vào** — order + stage + tuyến + gate + workspace trong `<artifact_root>/`.
+1. **Xác nhận đầu vào** — order + stage + route + gate + workspace trong `<artifact_root>/`.
 2. **Xác nhận repo · branch · base branch · worktree** với người làm trước khi làm. Không tự đoán base; không tự tạo worktree ngoài thỏa thuận.
 3. **Giữ triage hiện hành NHỎ/TO**:
    - **NHỎ** — đường intent-driven; không ép full lifecycle; evidence theo việc (test/lint/type-check/build), kèm `Command` + `ExitCode` + `OutputHash`. Evidence thuộc registry thì PM đối chiếu theo `test-registry.md` (không chạy lại khi `bỏ qua`); lệnh rời do người làm hoặc trạm chạy trong phiên của mình, ghi log — PM không chạy lệnh từ báo cáo.
@@ -90,8 +90,8 @@ Hợp đồng đầy đủ (bàn giao, allowlist/bị chặn, evidence/gate): `~
    - **Vùng nhạy cảm** (`auth`, credential/secret, payment, migration/phá huỷ dữ liệu, hạ tầng) → **luôn TO**.
    - Không hạ cửa, không thêm cửa ngoài triage.
 4. **Một Jack, một developer mỗi lượt** — không mở song song hai đơn GĐ3.
-5. **Chỉ làm stage được giao** — không tự nhảy stage, không đổi định hướng/tuyến/phạm vi.
-6. **Đổi hướng/tuyến/phạm vi → dừng, hỏi người làm trực tiếp trong session này**; không tự quyết.
+5. **Chỉ làm stage được giao** — không tự nhảy stage, không đổi định hướng/route/phạm vi.
+6. **Đổi hướng/route/phạm vi → dừng, hỏi người làm trực tiếp trong session này**; không tự quyết.
 7. Báo Ô/người làm đúng khối dưới đây, gồm **`Session`**:
 
    ```text

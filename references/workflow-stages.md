@@ -4,7 +4,7 @@
 
 | GĐ | Tên | Ai làm | Cửa + chủ cửa | Mục tiêu |
 |----|-----|--------|---------------|----------|
-| 0 | Định hướng | Ô | CỬA 1 — người làm | Nhận ý định thô, viết bản định hướng, đề xuất tuyến, xin người làm duyệt trước khi tạo đơn |
+| 0 | Định hướng | Ô | CỬA 1 — người làm | Nhận ý định thô, viết bản định hướng, đề xuất route, xin người làm duyệt trước khi tạo đơn |
 | 1 | UI Mock | Rei | CỬA 2 (UI) — chủ cửa `ui` | Vẽ giao diện với mock data, thảo luận tính năng với chủ cửa |
 | 2 | Requirement Analysis | Bard | CỬA 3 (scenario) — chủ cửa `scenario` | Tạo scenario từ UI đã duyệt, làm rõ functional/non-functional |
 | 3 | Implementation | Jack + Developer | Cửa GĐ3 (TO/NHỎ) — lifecycle hiện hữu | Code thật (TDD), chuyển mock → API, backend + frontend |
@@ -13,14 +13,14 @@
 
 ## Ranh giới giữa các giai đoạn
 
-- **GĐ0** dừng ở định hướng + tuyến đã được người làm duyệt; nếu duyệt làm thì tạo `order-*.md` + `factory-state.md`, rồi **mở phiên trạm đầu khi người làm nhắc**; không làm chuyên môn, không đi theo stage.
+- **GĐ0** dừng ở định hướng + route đã được người làm duyệt; nếu duyệt làm thì tạo `order-*.md` + `factory-state.md`, rồi **mở phiên trạm đầu khi người làm nhắc**; không làm chuyên môn, không đi theo stage.
 - **GĐ1** dừng ở UI + mock data: không gọi API thật, không code backend, không viết test.
 - **GĐ2** chỉ tạo scenario: không code, không plan, không test plan.
 - **GĐ3** là lifecycle của Jack (skill `task-lifecycle`); giữ nguyên cửa TO/NHỎ, không thêm cửa người mặc định.
 - **GĐ4** chạy song song được với GĐ3 vì chỉ đọc code để lấy validation; không sửa source.
 - **GĐ5** có 2 phase tách biệt (viết TC markdown · code Playwright spec), user yêu cầu phase nào làm phase đó.
 - **`đi thẳng`** = stage `direct`: AC của đơn + người làm xác nhận trực tiếp; không thành lifecycle.
-- **Tuyến không UI** (`GĐ2→GĐ3`, `GĐ2`, `GĐ3`, `direct`) hợp lệ; không tự thêm UI/scenario cho tuyến đã bỏ.
+- **Route không UI** (`GĐ2→GĐ3`, `GĐ2`, `GĐ3`, `direct`) hợp lệ; không tự thêm UI/scenario cho route đã bỏ.
 
 **PM không phải một GĐ.** PM là chức năng **theo dõi tiến độ + review evidence GĐ3** (chỉ đọc; không dispatch, không ghi state). Ô giữ GĐ0, dispatch từng trạm khi người làm nhắc, và là người ghi duy nhất của `factory-state.md`. Lớp Factory Z — GĐ0, Ô/PM và các hợp đồng điều phối — ở `references/factory-workflow.md`.
 

@@ -96,14 +96,14 @@ ln -sfn <clone>/docs-template ~/.config/opencode/docs-template
 
 Pilot dùng hai primary agent:
 
-- **`o` (Ô)** — GĐ0: nhận ý định thô, viết `direction.md`, đề xuất tuyến + chủ cửa, xin người làm duyệt; chỉ tạo đơn sau duyệt. Sau đó **chỉ Ô** mở phiên trạm khi người làm nhắc, và là **một người ghi** của `factory-state.md`.
+- **`o` (Ô)** — GĐ0: nhận ý định thô, viết `direction.md`, đề xuất route + chủ cửa, xin người làm duyệt; chỉ tạo đơn sau duyệt. Sau đó **chỉ Ô** mở phiên trạm khi người làm nhắc, và là **một người ghi** của `factory-state.md`.
 - **`pm`** — **chỉ đọc**: theo dõi tiến độ, trả lời “đang ở đâu, chờ ai”, review evidence GĐ3 theo cửa/lifecycle hiện hữu. PM không dispatch, không ghi state. PM không phải một GĐ.
 
 Đường bình thường để mở trạm là **CLI + handoff ≤2 KB** (`opencode run --agent … --title … --format json`, foreground NDJSON), có `dispatch_ref` nonce. Parse `sessionID` distinct/nonempty, đúng một, `^ses_[A-Za-z0-9]+$`; rồi đúng một lần `cd "$WORKSPACE" && opencode api get /api/session/<validated-session-id>` (default server, không extra flags/headers/body/params, không `messages`/tools) verify `data.id`/`data.agent`/`data.location.directory`/`data.title`. Không rõ/thiếu/lệch → **dừng, báo người làm**, không retry/lookup lần hai/fallback mù; manual chỉ khi chắc chắn chưa mở. Không tự wake/poll, không newest/head/fixed sleep, không resume relay.
 
 Artifact nằm trong `artifact_root` (tuyệt đối, state khai): `direction.md` · `order-*.md` · `factory-state.md` · `handoff-<stage>-<dispatch_ref>.txt`. Chủ cửa (`ui`/`scenario`/`tech`/`direct`) là **dữ liệu** trong state. Bản duy nhất của lớp này là [`references/factory-workflow.md`](references/factory-workflow.md); schema handoff nằm trong [`skills/factory-handoff`](skills/factory-handoff/SKILL.md); tên/ranh giới GĐ vẫn ở [`references/workflow-stages.md`](references/workflow-stages.md).
 
-Đây là **hướng dẫn vận hành**, chưa tích hợp tự động: PM/agent không tự mở session, `parentID` cấm cho primary, quyền `ask` chưa kiểm thử, `factory-state.md` là Markdown không có CAS. `scripts/kit-check.py` chỉ kiểm **cấu trúc/nội dung** (file/heading/link/count/chuỗi/cụm cấm, gồm skill `factory-handoff`) — **không** cưỡng chế kiểm soát bảo mật, vốn là prose; `pass` không chứng minh kiểm soát đang có hiệu lực. Hành vi agent kiểm bằng walkthrough thủ công.
+Đây là **hướng dẫn vận hành**, chưa tích hợp tự động: PM/agent không tự mở session, `parentID` cấm cho primary, quyền `ask` chưa kiểm thử, `factory-state.md` là Markdown không có CAS. `scripts/kit-check.py` chỉ kiểm **cấu trúc** (file/frontmatter/link/count; cờ lệnh nguy hiểm khi có mặt; gồm skill `factory-handoff`) — **không** cưỡng chế kiểm soát bảo mật, vốn là prose; `pass` không chứng minh kiểm soát đang có hiệu lực. Hành vi agent kiểm bằng walkthrough thủ công.
 
 Pilot dùng **self-attested** cho CỬA 1/2/3: agent chỉ ghi nhận lời duyệt trực tiếp; `Gates` mang `assurance: self-attested`, **không** phải independent verification, không phải đảm bảo bảo mật/automation. GĐ3/`direct` giữ assurance riêng; người làm đã chấp nhận rủi ro cho pilot.
 
@@ -120,7 +120,7 @@ ws-kit/
 ├─ agents/                 # các agent — description/mode/permissions/prompt; KHÔNG khai model
 ├─ commands/               # các slash command
 ├─ references/             # checklist + template agent đọc khi cần
-├─ scripts/                # kit-check.py — kiểm cấu trúc/nội dung kit (stdlib, --self-test)
+├─ scripts/                # kit-check.py — kiểm cấu trúc kit (stdlib, --self-test)
 ├─ skills/                 # các skill — bản generic, không gắn dự án
 ├─ docs-template/          # skeleton docs repo tham khảo — copy nếu muốn
 └─ snippets/               # zsh-ws.zsh — helper git đa repo (lgall/wsst)

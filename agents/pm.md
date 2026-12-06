@@ -63,7 +63,7 @@ Theo `references/factory-workflow.md` §5:
 
 ## Theo dõi stage
 
-- `order.stages = derive(route)`: `GĐ1`/`GĐ2` đứng riêng là route hợp lệ (1 stage cùng tên); `direct` chỉ là tên stage của tuyến `đi thẳng`.
+- `order.stages = derive(route)`: `GĐ1`/`GĐ2` đứng riêng là route hợp lệ (1 stage cùng tên); `direct` chỉ là tên stage của route `đi thẳng`.
 - Mỗi stage có `owner`, `session`, `workspace`, `dispatch_ref`, `session_verified`, `gate`, `gate_owner`.
 - Gate `approved` → đối chiếu bảng §9 reference: CỬA 1/2/3 = chủ cửa duyệt trực tiếp, agent **ghi nhận**, `approval_source = direct-session`, `assurance = self-attested`; `direct` = `human-direct`; GĐ3 TO = `lifecycle-gates`, `approved_by = pm`; GĐ3 NHỎ = `evidence-audit`, `approved_by = pm`. **Ô ghi hàng Gates**.
 - Gate `rejected` → báo stage quay lại làm; không tự ghi.
