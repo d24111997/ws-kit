@@ -102,7 +102,7 @@ def write_fixture(tmp):
         f"direction: {direction}\n"
         "status: ordered\n"
         "agent_map: {GĐ1: rei, GĐ2: bard, GĐ3: jack, direct: jack}\n"
-        "gates: {ui: người làm, scenario: người làm, tech: pm, direct: người làm}\n"
+        "gates: {ui: người làm, scenario: người làm, tech: ori, direct: người làm}\n"
         "revision: 1\n"
         "updated_at: 2026-12-06T00:00:00+07:00\n"
         "---\n\n"
@@ -255,6 +255,49 @@ class PrepareStageBriefDataTest(unittest.TestCase):
                 data["artifacts"],
                 f"{paths['root']}/scenario/SCN-main.md, {paths['root']}/design.md",
             )
+
+    def test_gd3_uses_jack_and_ori_gate_owner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = write_fixture(tmp)
+            text = paths["state"].read_text(encoding="utf-8")
+            gd1_row = next(
+                line
+                for line in text.splitlines()
+                if line.startswith("| order-07-ui-shell | GĐ1 |")
+            )
+            gd3_row = table(
+                STAGE_HEADERS,
+                [
+                    {
+                        "order": "order-07-ui-shell",
+                        "stage": "GĐ3",
+                        "status": "pending",
+                        "owner": "jack",
+                        "workspace": f"{paths['root']}/fe",
+                        "dispatch_ref": "",
+                        "session_verified": "false",
+                        "gate": "tech",
+                        "gate_owner": "ori",
+                    }
+                ],
+            ).splitlines()[2]
+            paths["state"].write_text(
+                text.replace(gd1_row, gd1_row + "\n" + gd3_row, 1), encoding="utf-8"
+            )
+            proc = run_prepare(
+                paths, stage="GĐ3", dispatch_ref="d-07-gd3-abcd1234"
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr.decode())
+            data = json.loads(
+                Path(json.loads(proc.stdout.decode())["brief_data_json"]).read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(data["agent"], "jack")
+            self.assertEqual(data["gate"], "tech")
+            self.assertEqual(data["gate_owner"], "ori")
+            self.assertEqual(data["workspace"], f"{paths['root']}/fe")
+            self.assertEqual(data["artifacts"], f"{paths['root']}/design.md")
 
     def test_missing_scope_section_fails(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -86,7 +86,7 @@ Ghi file trực tiếp bằng filesystem path vào docs repo (root theo bảng r
 - **GĐ2 chỉ xong khi chủ cửa approve tất cả scenario.** Một phần được duyệt, phần còn lại chưa → chưa xong; sửa và trình lại.
 - Gate bị từ chối → quay lại đúng GĐ2, lặp đến khi chủ cửa quyết; không đặt trần số vòng.
 - Khi chủ cửa đã approve tất cả: ghi block trạng thái duyệt cho **bộ SCN** (`status: approved`, `approved_by`, `approval_source: direct-session`, `session`, `assurance: self-attested`, `at`, `payload_digest` sans approval fields). Đây là **ghi nhận** lời duyệt trực tiếp, không phải agent tự duyệt; bằng chứng **self-attested**, chưa xác minh độc lập trong pilot. Báo "Đã hoàn thành GĐ2 — sẵn sàng handoff cho GĐ3 (Jack)." ORI ghi evidence stage GĐ2.
-- Không nhờ ORI/PM chuyển lời; không resume phiên khác; không đọc transcript.
+- Không nhờ ORI chuyển lời; không resume phiên khác; không đọc transcript.
 
 ## Không được làm
 

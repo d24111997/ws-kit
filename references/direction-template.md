@@ -14,7 +14,7 @@ created_by: ori
 gates:                   # đề xuất chủ cửa; đổi chủ = đổi dữ liệu, không đổi prompt
   ui: <người làm>
   scenario: <người làm>
-  tech: pm
+  tech: ori
   direct: <người làm>
 updated_at: <ISO8601>
 ---
@@ -68,7 +68,7 @@ Bảng chủ cửa đề xuất (dữ liệu, không phải câu chữ):
 |---|---|---|
 | GĐ1 | `ui` | `<người làm / designer>` |
 | GĐ2 | `scenario` | `<người làm / BA>` |
-| GĐ3 | `tech` | `pm` (triage hiện hữu) |
+| GĐ3 | `tech` | `ori` |
 | direct | `direct` | `<người làm>` |
 
 Đổi `gate_owner` là sửa `factory-state.md`; không sửa prompt agent, không tạo cửa mới.
@@ -99,7 +99,7 @@ Bảng chủ cửa đề xuất (dữ liệu, không phải câu chữ):
 
 ## 9. Điều còn chuyển xuống
 
-> Câu chưa trả lời được ở GĐ0; chuyển cho GĐ nào/PM theo dõi.
+> Câu chưa trả lời được ở GĐ0; chuyển cho GĐ nào/ORI theo dõi.
 
 - `<...>`
 

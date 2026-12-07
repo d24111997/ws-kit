@@ -1,11 +1,11 @@
 # Đơn — `<order-id>`
 
-> **Mẫu dùng thử** cho Factory Z. ORI tạo đơn sau khi người làm duyệt định hướng; ORI mở từng phiên trạm khi người làm nhắc, và là người ghi `factory-state.md`.
+> **Mẫu dùng thử** cho Factory Z. ORI tạo đơn sau khi người làm duyệt định hướng; ORI mở từng phiên giai đoạn khi người làm nhắc, và là người ghi `factory-state.md`.
 > `<order-id>` khớp `^order-[0-9]{2}-[a-z0-9-]+$` (ví dụ `order-01-khoi-tao`).
 >
 > Mẫu này **không** bắt buộc test đỏ trước, **không** bắt buộc id đơn trùng id task TMS. Đơn là artifact trong `artifact_root` (tuyệt đối, state khai).
 >
-> Frontmatter `status` là **ảnh chụp lúc tạo**; `factory-state.md` là bản chuẩn. PM **không sửa** file đơn sau khi tạo.
+> Frontmatter `status` là **ảnh chụp lúc tạo**; `factory-state.md` là bản chuẩn. ORI **không sửa** file đơn sau khi tạo.
 
 ```yaml
 ---
@@ -18,7 +18,7 @@ supersedes: []           # order bị đơn này thay thế (nếu có)
 gates:                   # chủ cửa theo stage; đổi chủ = đổi dữ liệu state
   ui: <người làm>
   scenario: <người làm>
-  tech: pm
+  tech: ori
   direct: <người làm>
 ---
 ```
@@ -45,7 +45,7 @@ gates:                   # chủ cửa theo stage; đổi chủ = đổi dữ li
 
 ## 5. Kết quả / tiêu chí nghiệm thu
 
-> Tiêu chí đo được; PM dùng để xác nhận `done` cùng evidence từng stage.
+> Tiêu chí đo được; ORI dùng để xác nhận `done` cùng evidence từng stage.
 
 - AC1: `<...>`
 - AC2: `<...>`
@@ -66,13 +66,13 @@ gates:                   # chủ cửa theo stage; đổi chủ = đổi dữ li
 |---|---|---|---|
 | `<GĐ1/GĐ2/GĐ3/direct>` | `<tên repo trong AGENTS.md>` | `<đường dẫn tuyệt đối>` | `<repo/worktree của stage>` |
 
-**ORI** `realpath` cả workspace lẫn repo root **của stage hiện tại**; workspace phải nằm trong root đó. Không dùng một root chung cho mọi stage. PM chỉ đọc, không kiểm workspace.
+**ORI** `realpath` cả workspace lẫn repo root **của stage hiện tại**; workspace phải nằm trong root đó. Không dùng một root chung cho mọi stage. ORI không kiểm workspace thay Jack.
 
 ## 8. Phụ thuộc / thứ tự
 
 - `depends_on`: `<order-id...>` — trim, exact, không self, target phải tồn tại, không chu trình.
 - Chỉ bàn giao khi **mọi** phụ thuộc `done`.
-- Phụ thuộc bị `cancelled` → đơn này `blocked` lý do `dependency-cancelled`; PM hỏi người làm.
+- Phụ thuộc bị `cancelled` → đơn này `blocked` lý do `dependency-cancelled`; ORI hỏi người làm.
 
 ## 9. Route
 
@@ -81,7 +81,7 @@ gates:                   # chủ cửa theo stage; đổi chủ = đổi dữ li
 
 ## 10. Branch / base / worktree (Jack xác nhận)
 
-> ORI/PM **không** tự chốt. **Jack xác nhận** repo (như §7) · branch · base branch · worktree (có/không) trước khi làm GĐ3.
+> ORI **không** tự chốt. **Jack xác nhận** repo (như §7) · branch · base branch · worktree (có/không) trước khi làm GĐ3.
 
 - Repo: `<như §7 — repo của stage GĐ3>`
 - Branch: `<Jack xác nhận>`
@@ -96,14 +96,14 @@ gates:                   # chủ cửa theo stage; đổi chủ = đổi dữ li
 |---|---|---|---|---|---|---|---|---|---|
 | `<GĐ1/GĐ2/GĐ3/direct>` | `<rei/bard/jack>` | `<id người làm chốt>` | `<ui/scenario/tech/direct>` | `<theo gates>` | `<theo §7>` | `<d-NN-stage_token-random8>` | `<true/false>` | `<id thật; manual phải bind>` | `<pending...>` |
 
-**Allowlist:** GĐ1 → `rei`; GĐ2 → `bard`; GĐ3/`direct` → Jack. Id Jack (`jack`/`jack-gpt`) do người làm chốt **một lần** trong `factory-state.md` `agent_map`; order chỉ ghi vai, không tự đưa id lạ. Cấm `ori`/`pm`; sai → `blocked` `agent-not-allowed`.
+**Allowlist:** GĐ1 → `rei`; GĐ2 → `bard`; GĐ3/`direct` → Jack. Id Jack (`jack`/`jack-gpt`) do người làm chốt **một lần** trong `factory-state.md` `agent_map`; order chỉ ghi vai, không tự đưa id lạ. Cấm `ori`; sai → `blocked` `agent-not-allowed`.
 
-**Payload digest:** `payload_digest` do ORI tính lại từ artifact sans approval fields (xem `factory-workflow.md` §5). Lệch → `stale-evidence`, không chuyển trạm.
+**Payload digest:** `payload_digest` do ORI tính lại từ artifact sans approval fields (xem `factory-workflow.md` §5). Lệch → `stale-evidence`, không chuyển giai đoạn.
 
 ## 12. Chặn
 
 - Lý do: `<missing-info | dependency | dependency-cancelled | permission | agent-not-allowed | directory-not-allowed | unverified-report | missing-evidence | wrong-owner | gate-not-ready | stale-evidence | state-evidence-mismatch | duplicate-trigger | duplicate-dispatch | dispatch-ambiguous | session-unverified | dispatch-failed | session-not-ready | scope-change-rejected | manual-required>`
-- Chủ sở hữu: `<ORI | trạm | người làm>`
+- Chủ sở hữu: `<ORI | Rei/Bard/Jack | người làm>`
 - Next check: `<điều kiện mở chặn>`
 - ORI **không tự mở chặn**; phải có evidence hoặc người làm quyết.
 - Gate `approved`: CỬA 1/2/3 pilot ghi `assurance: self-attested` (agent **ghi nhận** lời duyệt trực tiếp; người làm đã chấp nhận rủi ro, **không** phải independent verification); GĐ3 TO = `lifecycle-gates`; GĐ3 NHỎ = `evidence-audit`; `direct` = `human-direct`. Không thêm cửa người làm cho GĐ3. TMS không xác thực mạnh tác giả.

@@ -85,7 +85,7 @@ Hợp đồng đầy đủ (bàn giao, allowlist/bị chặn, evidence/gate): `~
 1. **Xác nhận đầu vào** — order + stage + route + gate + workspace trong `<artifact_root>/`.
 2. **Xác nhận repo · branch · base branch · worktree** với người làm trước khi làm. Không tự đoán base; không tự tạo worktree ngoài thỏa thuận.
 3. **Giữ triage hiện hành NHỎ/TO**:
-   - **NHỎ** — đường intent-driven; không ép full lifecycle; evidence theo việc (test/lint/type-check/build), kèm `Command` + `ExitCode` + `OutputHash`. Evidence thuộc registry thì PM đối chiếu theo `test-registry.md` (không chạy lại khi `bỏ qua`); lệnh rời do người làm hoặc trạm chạy trong phiên của mình, ghi log — PM không chạy lệnh từ báo cáo.
+   - **NHỎ** — đường intent-driven; không ép full lifecycle; evidence theo việc (test/lint/type-check/build), kèm `Command` + `ExitCode` + `OutputHash`. Evidence thuộc registry thì ORI đối chiếu theo `test-registry.md` (không chạy lại khi `bỏ qua`); lệnh rời do người làm hoặc Jack chạy trong phiên của mình, ghi log — ORI không chạy lệnh từ báo cáo.
    - **TO** — lifecycle đầy đủ với các cửa hiện hành (impl-review · test-engineer · code-review · security · verify).
    - **Vùng nhạy cảm** (`auth`, credential/secret, payment, migration/phá huỷ dữ liệu, hạ tầng) → **luôn TO**.
    - Không hạ cửa, không thêm cửa ngoài triage.
@@ -109,7 +109,7 @@ Hợp đồng đầy đủ (bàn giao, allowlist/bị chặn, evidence/gate): `~
    Next: <hành động tiếp theo>
    ```
 
-8. **Gate GĐ3 do PM review read-only** evidence theo triage — Jack chỉ **đề xuất**, không tự ghi `approved`; **ORI ghi hàng Gates**; không chạy lệnh từ báo cáo agent, không resume phiên khác. Bằng chứng GĐ3 từ artifact/registry không phải xác minh độc lập; `assurance` là `lifecycle-gates` (TO) hoặc `evidence-audit` (NHỎ), **không** gắn `self-attested` của pilot CỬA 1/2/3.
+8. **Gate GĐ3 do ORI soát read-only** evidence theo triage — Jack chỉ **đề xuất**, không tự ghi `approved`; **ORI ghi hàng Gates**; không chạy lệnh từ báo cáo agent, không resume phiên khác. Bằng chứng GĐ3 từ artifact/registry không phải xác minh độc lập; `assurance` là `lifecycle-gates` (TO) hoặc `evidence-audit` (NHỎ), **không** gắn `self-attested` của pilot CỬA 1/2/3.
 
 ## Subagent Registry
 

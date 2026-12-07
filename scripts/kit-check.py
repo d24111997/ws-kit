@@ -30,11 +30,7 @@ REQUIRED_FILES = {
     "ori": [
         "agents/ori.md",
         "references/direction-template.md",
-    ],
-    "pm": [
-        "agents/pm.md",
         "references/order-template.md",
-        "references/factory-workflow.md",
     ],
     "templates": [
         "references/direction-template.md",
@@ -44,7 +40,6 @@ REQUIRED_FILES = {
     ],
     "agents": [
         "agents/ori.md",
-        "agents/pm.md",
         "agents/bard.md",
         "agents/rei.md",
         "agents/jack.md",
@@ -98,11 +93,10 @@ REF_RULES = {
         "references/factory-workflow.md",
         "references/workflow-stages.md",
     ],
-    "ori": ["references/direction-template.md", "agents/ori.md"],
-    "pm": [
-        "references/factory-workflow.md",
+    "ori": [
+        "references/direction-template.md",
         "references/order-template.md",
-        "agents/pm.md",
+        "agents/ori.md",
     ],
     "templates": [
         "references/direction-template.md",
@@ -125,13 +119,10 @@ REF_RULES = {
 AGENT_RULES = {
     "all": {
         "agents/ori.md": {"mode": "primary"},
-        "agents/pm.md": {"mode": "primary"},
     },
     "ori": {"agents/ori.md": {"mode": "primary"}},
-    "pm": {"agents/pm.md": {"mode": "primary"}},
     "agents": {
         "agents/ori.md": {"mode": "primary"},
-        "agents/pm.md": {"mode": "primary"},
         "agents/bard.md": {"mode": None},
         "agents/rei.md": {"mode": None},
         "agents/jack.md": {"mode": None},
@@ -168,7 +159,7 @@ REF_PATTERN = re.compile(
     r"(?:~/.config/opencode/)?(references|agents)/([A-Za-z0-9._-]+\.md)"
 )
 
-ALL_GROUPS = ("core", "ori", "pm", "templates", "agents", "handoff", "docs")
+ALL_GROUPS = ("core", "ori", "templates", "agents", "handoff", "docs")
 
 
 # ---------------------------------------------------------------------------
@@ -406,7 +397,6 @@ def _write_fixture(root):
         path.write_text(text, encoding="utf-8")
 
     put("agents/ori.md", _fixture_agent("primary"))
-    put("agents/pm.md", _fixture_agent("primary"))
     put("agents/bard.md", _fixture_agent("subagent"))
     put("agents/rei.md", _fixture_agent("subagent"))
     put("agents/jack.md", _fixture_agent("subagent"))
@@ -438,7 +428,7 @@ def _write_fixture(root):
     put(
         "README.md",
         "# fixture\n\n"
-        "| `agents/` (5) · `commands/` (0) · `references/` (6) |\n",
+        "| `agents/` (4) · `commands/` (0) · `references/` (6) |\n",
     )
     (root / "commands").mkdir(exist_ok=True)
 
@@ -473,14 +463,14 @@ def self_test():
             if got:
                 problems.append(f"{label}: văn xuôi thường vẫn bị báo lỗi: {got}")
 
-        (base / "agents/pm.md").unlink()
+        (base / "agents/ori.md").unlink()
         if not any("thiếu file bắt buộc" in e for e in check(base, "all")):
             problems.append("thiếu file: checker không báo thiếu file")
         _write_fixture(base)
 
         mutate(
             "sai mode",
-            "agents/pm.md",
+            "agents/ori.md",
             lambda text: text.replace("mode: primary", "mode: subagent"),
             "mode phải là 'primary'",
         )
@@ -492,7 +482,7 @@ def self_test():
         )
         mutate(
             "field cấm temperature",
-            "agents/pm.md",
+            "agents/ori.md",
             lambda text: text.replace(
                 "\n---\n\nnội dung", "\ntemperature: 0.2\n---\n\nnội dung"
             ),
@@ -500,7 +490,7 @@ def self_test():
         )
         mutate(
             "field cấm model",
-            "agents/pm.md",
+            "agents/ori.md",
             lambda text: text.replace(
                 "\n---\n\nnội dung", "\nmodel: x\n---\n\nnội dung"
             ),
@@ -515,7 +505,7 @@ def self_test():
         mutate(
             "count README lệch",
             "README.md",
-            lambda text: text.replace("`agents/` (5)", "`agents/` (99)"),
+            lambda text: text.replace("`agents/` (4)", "`agents/` (99)"),
             "nhưng thực tế có",
         )
         mutate(

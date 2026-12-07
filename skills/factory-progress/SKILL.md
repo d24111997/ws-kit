@@ -25,7 +25,7 @@ Skill không mở hoặc xác minh phiên. Không đổi route hoặc phạm vi.
 ## Đầu vào
 
 - `factory-state.md`: đơn, Stage, phụ thuộc và `waiting_on`.
-- Kết quả công đoạn: artifact và dòng trạng thái của trạm.
+- Kết quả công đoạn: artifact và dòng trạng thái của Rei/Bard/Jack.
 - Bằng chứng: artifact, `session`, nguồn duyệt và chủ cửa.
 - Lời nhắc của người làm khi cần mở công đoạn.
 - Yêu cầu đổi hướng, route hoặc phạm vi sau khi đã có đơn.

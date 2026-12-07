@@ -119,7 +119,7 @@ User phản hồi → sửa text mô tả → duyệt xong mới qua Step 4.
 
 ### Step 6: Output — Handover cho GĐ2
 
-**Cửa GĐ1: chủ cửa `ui` duyệt UI trực tiếp trong session này.** Chưa duyệt UI thì chưa handoff. Hỏi trực tiếp chủ cửa; không nhờ ORI/PM chuyển lời, không resume phiên khác. Duyệt UI cho một đơn không suy ra duyệt thiết kế lại toàn hệ thống; giữ phạm vi đơn và route đã chốt.
+**Cửa GĐ1: chủ cửa `ui` duyệt UI trực tiếp trong session này.** Chưa duyệt UI thì chưa handoff. Hỏi trực tiếp chủ cửa; không nhờ ORI chuyển lời, không resume phiên khác. Duyệt UI cho một đơn không suy ra duyệt thiết kế lại toàn hệ thống; giữ phạm vi đơn và route đã chốt.
 
 Sau khi UI được duyệt:
 - Tạo `ui-handover-{feature}.md` trong folder artifact của task (`<artifact_root>/`)

@@ -13,7 +13,7 @@
 
 ## Ranh giới giữa các giai đoạn
 
-- **GĐ0** dừng ở định hướng + route đã được người làm duyệt; nếu duyệt làm thì tạo `order-*.md` + `factory-state.md`, rồi **mở phiên trạm đầu khi người làm nhắc**; không làm chuyên môn, không đi theo stage.
+- **GĐ0** dừng ở định hướng + route đã được người làm duyệt; nếu duyệt làm thì tạo `order-*.md` + `factory-state.md`, rồi **mở phiên giai đoạn đầu khi người làm nhắc**; không làm chuyên môn, không đi theo stage.
 - **GĐ1** dừng ở UI + mock data: không gọi API thật, không code backend, không viết test.
 - **GĐ2** chỉ tạo scenario: không code, không plan, không test plan.
 - **GĐ3** là lifecycle của Jack (skill `task-lifecycle`); giữ nguyên cửa TO/NHỎ, không thêm cửa người mặc định.
@@ -22,7 +22,7 @@
 - **`đi thẳng`** = stage `direct`: AC của đơn + người làm xác nhận trực tiếp; không thành lifecycle.
 - **Route không UI** (`GĐ2→GĐ3`, `GĐ2`, `GĐ3`, `direct`) hợp lệ; không tự thêm UI/scenario cho route đã bỏ.
 
-**PM không phải một GĐ.** PM là chức năng **theo dõi tiến độ + review evidence GĐ3** (chỉ đọc; không dispatch, không ghi state). ORI giữ GĐ0, dispatch từng trạm khi người làm nhắc, và là người ghi duy nhất của `factory-state.md`. Lớp Factory Z — GĐ0, ORI/PM và các hợp đồng điều phối — ở `references/factory-workflow.md`.
+**ORI không phải một GĐ.** ORI giữ GĐ0, dispatch từng giai đoạn khi người làm nhắc, soát bằng chứng GĐ3 ở chế độ chỉ đọc trước khi ghi hàng `Gates`, và là người ghi duy nhất của `factory-state.md`. Lớp Factory Z ở `references/factory-workflow.md`.
 
 Trong lượt mở Factory Z, **GĐ4 và GĐ5 chưa mở**: giữ nguyên ranh giới và agent hiện có, không thêm bước vào hai GĐ này.
 
@@ -30,7 +30,7 @@ Trong lượt mở Factory Z, **GĐ4 và GĐ5 chưa mở**: giữ nguyên ranh g
 
 | Từ → Đến | Artifact |
 |---|---|
-| GĐ0 → trạm đầu | `direction.md` · `order-*.md` · `factory-state.md` · `handoff-<stage>-<dispatch_ref>.txt` trong `artifact_root` |
+| GĐ0 → giai đoạn đầu | `direction.md` · `order-*.md` · `factory-state.md` · `handoff-<stage>-<dispatch_ref>.txt` trong `artifact_root` |
 | GĐ1 → GĐ2 | `ui-handover-{feature}.md` trong `artifact_root` (khung: `references/ui-handover-template.md`) |
 | GĐ2 → GĐ3/GĐ4/GĐ5 | `<testing>/{feature}/scenario/SCN-*.md` trong docs repo |
 | GĐ3 → GĐ4/GĐ5 | `plan.md` trong `artifact_root` (ACs, file mapping) |
