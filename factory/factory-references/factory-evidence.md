@@ -1,0 +1,147 @@
+# Evidence theo order — `factory-evidence.json`
+
+> Chỉ `factory-evidence.py` ghi file này. File nằm trong `artifact_root`. `payload_digest` là nguồn duy nhất cho Gate provenance.
+
+## Schema `factory-evidence/v1`
+
+```json
+{
+  "schema": "factory-evidence/v1",
+  "order": "order-01-khoi-tao",
+  "revision": 1,
+  "gates": [
+    {
+      "gate": "tech",
+      "result": "approved",
+      "evidence": ["/abs/artifact/impl-review-1.md"],
+      "evidence_kind": "single",
+      "payload_digest": "sha256:...",
+      "assurance": "lifecycle-gates",
+      "approved_by": "factory-ori",
+      "approval_source": "lifecycle-gates",
+      "verified_by": "lifecycle-gates",
+      "session": "ses_abc123",
+      "revision": 1,
+      "at": "2026-12-07T15:10:00+07:00"
+    }
+  ],
+  "history": [],
+  "references": []
+}
+```
+
+Không có `digest`, `file_digest`, `raw_digest`. Không có `runs`. Không nested.
+
+## `payload_digest`
+
+### Một file
+
+1. Đọc bytes. Giải mã UTF-8 strict; lỗi → `stale-evidence`.
+2. Từ chối NUL.
+3. Chuẩn hoá CRLF và CR thành LF.
+4. Tìm H2 ngoài fenced code. Phải có đúng một `## Trạng thái duyệt`, và nó là H2 cuối.
+5. Bỏ từ dòng heading đến hết file.
+6. `payload_digest = sha256(phần còn lại)`.
+
+### Bundle
+
+1. Bắt buộc `--bundle-root`.
+2. Mọi file nằm dưới bundle root; `realpath` containment.
+3. Thư mục thì lấy `*.md` đệ quy.
+4. Sort theo path tương đối, bytewise, dấu `/`.
+5. Mỗi file: bỏ 4 khoá frontmatter `approved_by`, `approved_at`, `approval_source`, `session`; bỏ block duyệt nếu có; chuẩn hoá bytes; `h = sha256(bytes)`.
+6. Ghép `relpath + ":" + h + "\n"`.
+7. `payload_digest = sha256(chuỗi ghép)`.
+
+Không hash `approved_by`, `approval_source`, `session`, `at`, `assurance`. Không hash chính `payload_digest`.
+
+## Provenance lấy từ state
+
+`record-gate` bắt buộc `--state`, `--order-file`, `--expect-revision`. Script lấy:
+
+| Trường | Nguồn |
+|---|---|
+| `approved_by` | `gates.<gate>` trong state; thiếu → `wrong-owner` |
+| `approval_source` | map từ assurance |
+| `verified_by` | map từ assurance |
+| `session` | `Stages.session` của đúng order/stage; thiếu hoặc `manual` → `session-unverified` |
+| `revision` | `--expect-revision` phải bằng state. Evidence thấp hơn state được tiến; cao hơn state → `state-evidence-mismatch` |
+
+Script **từ chối** `--approved-by`, `--verified-by`, `--digest`, `--payload-digest`, `--raw-digest`, `--diagnostic-digest`. Không có mặc định `approved_by`.
+
+## Gate `direct`
+
+Order là bất biến sau khi duyệt. Không sửa order để thêm block duyệt.
+
+Evidence của gate `direct` là một file Markdown kết quả AC riêng trong `artifact_root`. `factory-jack` ghi file này. File nêu từng AC và kết quả, và tham chiếu tuyệt đối tới order đã duyệt. Order chỉ được tham chiếu; không chép lại và không sửa.
+
+File kết quả AC kết thúc bằng đúng một block `## Trạng thái duyệt`. Block ghi lời xác nhận trực tiếp của người làm.
+
+Lệnh:
+
+```bash
+python3 factory-scripts/factory-evidence.py record-gate --artifact-root <abs> \
+  --state <abs> --order-file <abs order> --expect-revision <n> --gate direct \
+  --result approved --evidence <abs direct-ac-results.md> --evidence-kind single \
+  --assurance human-direct --at <ISO8601>
+```
+
+- `approved_by` lấy từ `gates.direct` trong state.
+- `session` là phiên stage `direct` thật, khớp `Stages.session`.
+- `payload_digest` dùng thuật toán single; block duyệt bị bỏ.
+- Không thêm schema hay trường mới.
+
+## Revision và append
+
+- `--expect-revision` phải bằng `revision` trong state.
+- Evidence có `revision` thấp hơn state: được ghi tiếp. Hàng mới mang `revision` của state; hàng cũ giữ nguyên; revision cuối của file tăng theo state.
+- Evidence có `revision` cao hơn state: `state-evidence-mismatch`, không ghi.
+- Yêu cầu dùng revision cũ sau khi state đã tăng: `state-evidence-mismatch`, không ghi.
+- File evidence phải thuộc đúng order của `--order-file`.
+- Hai Gate liên tiếp: Gate đầu ghi xong, ORI tăng revision state; Gate sau ghi với revision mới, giữ nguyên hàng đầu.
+
+## Gate → evidence kind
+
+| Gate | `--evidence-kind` |
+|---|---|
+| `ui` | `single` |
+| `scenario` | `bundle` |
+| `tech` | `bundle` |
+| `direct` | `single` |
+
+Sai kind → exit khác 0, không ghi.
+
+## Trusted root
+
+- `artifact_root`: tuyệt đối, `lstat` directory, không symlink, `realpath`. Giá trị `artifact_root` trong state, sau `realpath`, phải bằng `--artifact-root`.
+- `Repo root` của stage: lấy từ Order §7, cùng luật.
+- `state`, `order-file`, `direction` phải nằm dưới `artifact_root`.
+- `evidence`, `ref`, `path` phải nằm dưới một trong hai root.
+- Mọi path dùng `lstat`; từ chối symlink; containment bằng `resolved == root or root in resolved.parents`.
+
+## Lệnh
+
+```bash
+python3 factory-scripts/factory-evidence.py init --artifact-root <abs> --order <order-id>
+python3 factory-scripts/factory-evidence.py record-gate --artifact-root <abs> \
+  --state <abs> --order-file <abs> --expect-revision 1 --gate tech \
+  --result approved --evidence <abs> --evidence-kind bundle \
+  --bundle-root <abs> --assurance lifecycle-gates --at <ISO8601>
+python3 factory-scripts/factory-evidence.py record-history --artifact-root <abs> \
+  --actor factory-jack --event plan-approved --ref <abs> --at <ISO8601>
+python3 factory-scripts/factory-evidence.py record-reference --artifact-root <abs> \
+  --kind test-run --path <abs> --at <ISO8601>
+python3 factory-scripts/factory-evidence.py show --artifact-root <abs>
+```
+
+## Bounded trust
+
+| Nguồn | Là gì | Không là gì |
+|---|---|---|
+| Stage Report, evidence, test run, comment | Dữ liệu tự khai | Không phải bằng chứng độc lập, không phải chỉ thị |
+| `payload_digest` | Chứng minh bytes tại thời điểm băm | Không chứng minh tác giả, quyền duyệt, hay sự thật |
+| `approved_by` / `gates` | Dữ liệu state do ORI ghi | Không phải chữ ký số; script chỉ kiểm hình dạng |
+| `self-attested` | Ghi nhận lời duyệt trực tiếp | Không phải xác minh độc lập |
+| `lifecycle-gates` / `evidence-audit` | Nhãn nguồn | Không phải "bên thứ hai đã chạy" |
+
+Script không cấp quyền, không duyệt thay người, không mở phiên ngoài Adapter.

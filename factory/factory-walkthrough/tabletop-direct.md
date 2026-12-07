@@ -1,0 +1,45 @@
+# Tabletop — `direct`
+
+> Kịch bản tài liệu. Không mở phiên. Không phải pilot.
+
+## Đầu vào
+
+Một việc nhỏ, AC rõ, không cần UI hay scenario: sửa thông điệp lỗi trong một màn hình.
+
+## Bước
+
+1. `factory-ori` viết direction với route `direct`.
+2. Người làm duyệt CỬA 1. Ghi `approved-do`.
+3. `factory-ori` tạo order `direct` và state.
+4. Người làm nhắc mở `direct`.
+5. `factory-jack` xác nhận AC, phạm vi và repo.
+6. `factory-jack` làm thay đổi, chạy test, lint, type-check, build theo việc.
+7. Ghi test run qua `factory-test-runs.py`.
+8. Người làm xác nhận trực tiếp.
+9. `factory-ori` ghi `Gates` với `assurance: human-direct`, `approved_by` là người làm.
+
+## Cửa
+
+`direct`: người làm xác nhận AC.
+
+## Kết quả mong đợi
+
+- Không mở lifecycle đầy đủ.
+- AC được xác nhận trực tiếp.
+- `assurance` là `human-direct`, không phải `self-attested`.
+
+## Điểm dừng
+
+- AC không rõ.
+- Việc chạm vùng nhạy cảm thì chuyển TO.
+- Người làm chưa xác nhận.
+
+## Checklist
+
+| Mục | Đạt | Không đạt |
+|---|---|---|
+| Route là `direct` |  |  |
+| AC rõ và có trong order |  |  |
+| Test run được ghi |  |  |
+| `Gates` dùng `human-direct` |  |  |
+| Không hạ cửa GĐ3 nào |  |  |
