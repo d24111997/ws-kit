@@ -1,1 +1,0 @@
-"""Install check fixture."""

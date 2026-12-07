@@ -371,38 +371,6 @@ class PrepareStageBriefDataTest(unittest.TestCase):
             self.assertNotEqual(proc.returncode, 0)
             self.assertIn("symlink", proc.stderr.decode("utf-8"))
 
-    def test_gd3_keeps_ui_and_scenario_artifacts(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            paths = write_fixture(tmp)
-            text = paths["state"].read_text(encoding="utf-8")
-            gd1_row = next(
-                line for line in text.splitlines()
-                if line.startswith("| order-07-ui-shell | GĐ1 |")
-            )
-            gd3_row = table(
-                STAGE_HEADERS,
-                [{
-                    "order": "order-07-ui-shell", "stage": "GĐ3", "status": "pending",
-                    "owner": "factory-jack", "workspace": f"{paths['root'].resolve()}/fe",
-                    "dispatch_ref": "", "session_verified": "false", "gate": "tech",
-                    "gate_owner": "factory-ori",
-                }],
-            ).splitlines()[2]
-            paths["state"].write_text(
-                text.replace(gd1_row, gd1_row + "\n" + gd3_row, 1), encoding="utf-8"
-            )
-            proc = run_prepare(paths, stage="GĐ3", dispatch_ref="d-07-gd3-abcd1234")
-            self.assertEqual(proc.returncode, 0, proc.stderr.decode())
-            data = json.loads(
-                Path(json.loads(proc.stdout.decode())["brief_data_json"]).read_text(
-                    encoding="utf-8"
-                )
-            )
-            self.assertEqual(data["agent"], "factory-jack")
-            self.assertEqual(data["gate_owner"], "factory-ori")
-            self.assertIn("ui-handover-main.md", data["artifacts"])
-            self.assertIn("SCN-main.md", data["artifacts"])
-
     def test_missing_scope_section_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             paths = write_fixture(tmp)

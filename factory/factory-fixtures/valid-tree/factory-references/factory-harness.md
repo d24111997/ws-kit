@@ -1,3 +1,0 @@
-# Harness
-
-open identify inspect.

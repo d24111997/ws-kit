@@ -29,7 +29,6 @@ Mục `agents` trong profile chỉ merge `model` và `permissions` theo ID. Prof
 
 ```bash
 python3 factory/factory-scripts/factory-check.py --root factory --group agents
-python3 factory/factory-scripts/factory-check.py --root factory --group skills
 ```
 
-Hai lệnh chỉ kiểm file trong gói. Lệnh không đọc cấu hình máy.
+Lệnh chỉ kiểm file agent trong gói: agent không được khai `model`/`tools`/`prompt` (chính sách override). Lệnh không đọc cấu hình máy.

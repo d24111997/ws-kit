@@ -1,3 +1,0 @@
-# Scenario
-
-Given When Then.

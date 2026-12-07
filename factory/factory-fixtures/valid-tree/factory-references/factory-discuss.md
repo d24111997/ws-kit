@@ -1,3 +1,0 @@
-# Discuss
-
-Chat trực tiếp.

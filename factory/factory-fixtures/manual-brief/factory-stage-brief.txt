@@ -1,6 +1,0 @@
-artifact_root: /tmp/artifacts
-order: order-01-khoi-tao
-stage: GĐ3
-dispatch_ref: d-01-gd3-abcd1234
-agent: factory-jack
-workspace: /tmp/fe

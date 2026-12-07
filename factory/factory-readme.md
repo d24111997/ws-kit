@@ -19,7 +19,6 @@ Gói này chạy quy trình Factory Z cho GĐ0 đến GĐ3 và `direct`. Gói t�
 | `factory-skills/` | 13 skill: 6 skill lõi Factory, 6 skill phương pháp GĐ3, 1 skill discuss. |
 | `factory-scripts/` | Validator, evidence recorder, session recorder, test-run recorder. |
 | `factory-tests/` | Test tĩnh cho bốn script. |
-| `factory-fixtures/` | Fixture đúng/sai cho validator và parser. |
 | `factory-profiles/` | Hai profile mẫu, hướng dẫn cài agent và chuyển profile. |
 | `factory-walkthrough/` | Sáu kịch bản tabletop. Tabletop là tài liệu, không phải pilot. |
 
@@ -45,7 +44,6 @@ Chạy từ gốc repo chứa `factory/`:
 python3 -m unittest discover -s factory/factory-skills/factory-handoff/factory-tests -p 'test_*.py'
 python3 -m unittest discover -s factory/factory-tests -p 'test_*.py'
 python3 factory/factory-scripts/factory-check.py --root factory
-python3 factory/factory-scripts/factory-check.py --root factory --self-test
 python3 -m py_compile factory/factory-skills/factory-handoff/factory-scripts/*.py factory/factory-scripts/*.py
 ```
 
@@ -53,7 +51,7 @@ Copy riêng gói sang thư mục tạm rồi chạy lại validator với `--roo
 
 ## Giới hạn
 
-- Validator chỉ đọc cây `factory/` và fixture. Validator không kiểm hành vi agent, không mở phiên, không gọi mạng.
+- Validator chỉ đọc cây `factory/`. Validator chỉ bắt lỗi tĩnh: liên kết hỏng/thoát gói, cụm lệnh nguy hiểm, cờ bị cấm, và agent khai model/quyền. Validator không kiểm hành vi agent, không mở phiên, không gọi mạng.
 - Gói không chạy pilot. Tabletop chỉ là tài liệu.
 - Gói không ghi TMS. Quyết định nằm trong `direction.md` và `factory-evidence.json`.
 - Gói không đọc registry hay session cache của kit.
