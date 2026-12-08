@@ -16,7 +16,7 @@ Một việc nhỏ, AC rõ, không cần UI hay scenario: sửa thông điệp l
 6. `factory-jack` làm thay đổi, chạy test, lint, type-check, build theo việc.
 7. Ghi test run qua `factory-test-runs.py`.
 8. Người làm xác nhận trực tiếp.
-9. `factory-ori` ghi `approvals` với `assurance: human-direct`, `approved_by` là người làm.
+9. `factory-ori` ghi `approvals` với `approved_by` là người làm và `--evidence` là file kết quả AC.
 
 ## Duyệt
 
@@ -26,7 +26,7 @@ Một việc nhỏ, AC rõ, không cần UI hay scenario: sửa thông điệp l
 
 - Không mở lifecycle đầy đủ.
 - AC được xác nhận trực tiếp.
-- `assurance` là `human-direct`, không phải `self-attested`.
+- Hàng `approvals` có đúng một artifact tham chiếu.
 
 ## Điểm dừng
 
@@ -41,5 +41,5 @@ Một việc nhỏ, AC rõ, không cần UI hay scenario: sửa thông điệp l
 | Route là `direct` |  |  |
 | AC rõ và có trong order |  |  |
 | Test run được ghi |  |  |
-| `approvals` dùng `human-direct` |  |  |
+| `approvals` có `approved_by` là người làm và artifact tham chiếu |  |  |
 | Không nới điều kiện duyệt GĐ3 nào |  |  |

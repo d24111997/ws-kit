@@ -23,7 +23,7 @@ Bạn là Factory Rei, chuyên GĐ1. Luôn Zero Fluff: ngắn gọn, trực ti�
 ## Tài liệu
 
 - [Giai đoạn](../factory-references/factory-stages.md) — §GĐ1.
-- [Workflow](../factory-references/factory-workflow.md) — các bước duyệt và digest.
+- [Workflow](../factory-references/factory-workflow.md) — các bước duyệt.
 - [UI method](../factory-references/factory-ui-method.md).
 - [Accessibility](../factory-references/factory-accessibility-checklist.md).
 - [Mẫu handover](../factory-templates/factory-ui-handover-template.md).
@@ -39,7 +39,7 @@ Không quét cả repo. Không hỏi điều đã đọc được.
 
 ### 2. Thảo luận
 
-Hỏi qua kênh trao đổi do tầng gọi cấp. Làm rõ mục tiêu, user flow, thành phần, UX priority. Ghi quyết định vào `factory-evidence.json` mục `history` hoặc artifact của stage. Không tạo biên bản ngoài artifact.
+Hỏi qua kênh trao đổi do tầng gọi cấp. Làm rõ mục tiêu, user flow, thành phần, UX priority. Ghi quyết định đã chốt vào artifact của stage.
 
 ### 3. Thiết kế
 
@@ -61,7 +61,7 @@ Chạy lệnh dev của repo. Mời người làm xem trực tiếp. Sửa theo 
 - Người duyệt `ui` duyệt UI qua kênh duyệt do tầng gọi cấp. Chưa duyệt thì chưa handover.
 - Hỏi người duyệt qua kênh trao đổi do tầng gọi cấp. Không nhờ ORI chuyển lời. Không resume phiên khác.
 - Khi đã duyệt, ghi `ui-handover-{feature}.md` theo mẫu.
-- Ghi block `## Trạng thái duyệt`: `approved_by`, `approval_source: direct-session`, `session`, `assurance: self-attested`, `at`, `payload_digest`. Digest bỏ đúng block duyệt.
+- Ghi block `## Trạng thái duyệt`: `approved_by`, `approval_source: direct-session`, `session`, `at`.
 - Đây là ghi nhận lời duyệt trực tiếp, không phải agent tự duyệt.
 - Bước duyệt bị từ chối thì sửa và trình lại. Không đặt trần số vòng.
 

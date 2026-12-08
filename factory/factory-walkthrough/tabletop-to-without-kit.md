@@ -11,13 +11,13 @@ Order GĐ3 TO. Profile có đủ 6 agent subagent Factory. Gói không dùng reg
 1. `factory-jack` xác nhận order, stage, approval, workspace, repo, branch và base branch.
 2. Triage là TO vì chạm `auth`.
 3. `factory-planner` tạo `plan.md`. Người làm duyệt plan.
-4. `factory-jack` ghi `plan-approved` vào `factory-evidence.json` mục `history`.
+4. `factory-jack` ghi quote duyệt plan và thời điểm vào `plan-context.md`.
 5. `factory-developer` làm theo TDD. Test run ghi qua `factory-test-runs.py`.
 6. `factory-impl-reviewer` trả PASS, ghi `impl-review-1.md`.
 7. `factory-test-engineer` trả PASS, ghi `test-coverage-1.md`.
 8. `factory-code-reviewer` và `factory-security-auditor` chạy song song, trả PASS.
 9. `factory-jack` chạy verify: test, lint, type-check, build. Ghi test run.
-10. `factory-ori` đọc evidence, ghi `approvals` với `assurance: lifecycle-approvals`.
+10. `factory-ori` đọc report và test-run log, ghi `approvals` với `--evidence` là các artifact.
 
 ## Duyệt
 

@@ -30,7 +30,7 @@ GĐ4 (Test Docs) và GĐ5 (E2E) nằm ngoài gói. Gói không mô tả hai giai
 | GĐ0 → stage đầu | `direction.json`, `order-<id>.json`, `factory-state.json`, `handoff-<stage>-<dispatch_ref>.txt` trong `artifact_root` |
 | GĐ1 → GĐ2 | `ui-handover-{feature}.md` trong `artifact_root` |
 | GĐ2 → GĐ3 | `SCN-*.md` trong khu vực test của docs repo stage |
-| GĐ3 → đóng | `plan.md`, report, `factory-evidence.json`, `factory-sessions.json`, `factory-test-runs.json` |
+| GĐ3 → đóng | `plan.md`, report, `factory-sessions.json`, `factory-test-runs.json` |
 
 `artifact_root` là đường dẫn tuyệt đối do state khai. Không đặt artifact của task trong code repo.
 
@@ -42,12 +42,12 @@ Stage Brief có `exchange_channel` và `approval_channel` lấy từ `state.chan
 **Ra:** UI đã duyệt và `ui-handover-{feature}.md`.
 
 1. Đọc `factory-context-loading.md`, đọc design system và component có sẵn.
-2. Trao đổi với người duyệt qua kênh trao đổi do tầng gọi cấp. Ghi quyết định vào artifact hoặc `factory-evidence.json` mục `history`.
+2. Trao đổi với người duyệt qua kênh trao đổi do tầng gọi cấp. Ghi quyết định đã chốt vào artifact của stage.
 3. Mô tả layout bằng text có cấu trúc. Chờ người duyệt phản hồi trước khi code.
 4. Code mock bằng đúng stack của repo. Dùng mock data, không gọi API thật.
 5. Mời người duyệt xem trực tiếp. Sửa theo phản hồi.
 6. Khi người duyệt UI duyệt UI, ghi `ui-handover-{feature}.md` theo `factory-ui-handover-template.md`.
-7. Ghi block `## Trạng thái duyệt` với `approved_by`, `approval_source: direct-session`, `session`, `assurance: self-attested`, `at`. Digest bỏ block duyệt.
+7. Ghi block `## Trạng thái duyệt` với `approved_by`, `approval_source: direct-session`, `session`, `at`.
 
 Không dùng API thật. Không code backend. Không commit khi chưa được yêu cầu.
 
@@ -61,14 +61,14 @@ Không dùng API thật. Không code backend. Không commit khi chưa được y
 3. Trao đổi với người duyệt qua kênh trao đổi do tầng gọi cấp.
 4. Viết scenario theo `factory-scenario-method.md` và `factory-scenario-template.md`. Mỗi file một scenario. Câu chữ timeless.
 5. Trình người duyệt scenario toàn bộ bộ scenario qua kênh duyệt do tầng gọi cấp. Chỉ xong khi người duyệt duyệt tất cả.
-6. Ghi block `## Trạng thái duyệt` cho bộ SCN. Digest theo thuật toán bộ SCN trong `factory-workflow.md` §5.1.
+6. Ghi block `## Trạng thái duyệt` cho bộ SCN.
 
 Không code. Không đề xuất implementation detail. Không tạo test plan hay validation matrix.
 
 ## GĐ3 — Implementation
 
 **Vào:** order có GĐ3, plan đã duyệt, repo, branch, base branch và worktree do người làm chốt.
-**Ra:** code, test, report, Factory test-run log và evidence tham chiếu.
+**Ra:** code, test, report và Factory test-run log.
 
 1. Xác nhận đầu vào: order, stage, route, approval, workspace.
 2. Xác nhận repo, branch, base branch và worktree với người làm. Không tự đoán.
@@ -78,7 +78,7 @@ Không code. Không đề xuất implementation detail. Không tạo test plan h
    - Vùng nhạy cảm luôn TO.
 4. Chạy subagent theo bảng ở `factory-agents/factory-jack.md`.
 5. Lưu session con trong `factory-sessions.json`. Chỉ `factory-jack` ghi file này.
-6. Ghi test run qua `factory-test-runs.py`. Ghi evidence tham chiếu qua `factory-evidence.py`.
+6. Ghi test run qua `factory-test-runs.py`.
 7. Báo Stage Report. Bản ghi duyệt do `factory-ori` soát read-only và ghi `approvals`.
 
 Không nới điều kiện duyệt. Không thêm bước duyệt ngoài triage. Không chạy song song hai đơn GĐ3.
@@ -86,9 +86,9 @@ Không nới điều kiện duyệt. Không thêm bước duyệt ngoài triage.
 ## direct
 
 **Vào:** order có `direct`, AC rõ, người làm đã xác nhận.
-**Ra:** thay đổi đạt AC, test run và evidence.
+**Ra:** thay đổi đạt AC và test run.
 
 1. Xác nhận AC và phạm vi.
 2. Làm gọn trong một phiên. Không mở lifecycle đầy đủ.
 3. Chạy test, lint, type-check, build theo việc. Ghi `factory-test-runs.json`.
-4. Người làm xác nhận trực tiếp. ORI ghi `approvals` qua `factory-evidence.py record-approval` và `factory-store.py state approve`, với `assurance: human-direct`, `approved_by` là người làm.
+4. Người làm xác nhận trực tiếp. ORI ghi `approvals` bằng `factory-store.py state approve`, `approved_by` là người làm, `--evidence` là file kết quả AC.

@@ -66,7 +66,7 @@ Nhận task → làm rõ → các phase → chốt quyết định. **Luồng l�
 
 **Factory Z — GĐ0 đến GĐ3 (pilot).** Luồng mở rộng chạy trước và xuyên chuỗi GĐ1–GĐ5: **ORI** tư vấn GĐ0 (ý định thô → `direction.md` → người làm duyệt hướng/route), rồi **chỉ ORI** mở phiên giai đoạn khi người làm nhắc và giữ `factory-state.md`. **ORI** soát bằng chứng GĐ3 ở chế độ chỉ đọc trước khi ghi hàng `Approvals`. Người duyệt là dữ liệu trong state. Chi tiết + hợp đồng: `factory/factory-references/factory-workflow.md`; tên/ranh giới GĐ vẫn ở `references/workflow-stages.md`; schema handoff ở `factory/factory-skills/factory-handoff`. GĐ4/GĐ5 và gardener chưa mở trong lớp này.
 
-Pilot duyệt định hướng, duyệt UI, duyệt scenario dùng `assurance: self-attested`: agent chỉ ghi nhận lời duyệt trực tiếp, **không** phải independent verification; người làm đã chấp nhận rủi ro cho pilot. GĐ3/`direct` giữ assurance riêng, không trộn.
+Pilot: agent chỉ ghi nhận lời duyệt trực tiếp vào hàng `approvals` của State, **không** phải independent verification; người làm đã chấp nhận rủi ro cho pilot.
 
 ---
 

@@ -38,19 +38,13 @@ tags:
 
 ## Trạng thái duyệt (bộ SCN)
 
-> Duyệt theo **bộ**, không theo từng file lẻ: `draft → awaiting-approval → approved`. Approval namespace tách khỏi payload digest.
-
 ```yaml
 status: awaiting-approval   # draft | awaiting-approval | approved
 approved_by: [người duyệt scenario]
 approval_source: direct-session
 session: [id phiên thật; manual phải bind]
-assurance: self-attested
-payload_digest: [sha256 của bộ SCN sans approval fields]
 at: [ISO8601]
 ```
-
-> Bộ SCN: sort `path`; mỗi file bỏ frontmatter `approved_by`/`approved_at`/`approval_source`/`session`; ghép `path:sha256` rồi hash. `idle` hoặc file tồn tại không phải `approved`.
 
 ---
 

@@ -98,5 +98,5 @@ Thư mục không bao phủ file trong nó. Bộ lọc chỉ theo tên không t�
 
 - `runs` tự khai, không có danh tính tác giả.
 - `pass` không chứng minh đã chạy.
-- `evidence-audit` chỉ đối chiếu fingerprint, thời điểm, scope và artifact.
+- Bước soát chỉ đối chiếu fingerprint, thời điểm, scope và artifact.
 - `factory-test-runs.py` không gọi registry bên ngoài và không cần vị trí ngoài.

@@ -59,9 +59,7 @@ status: awaiting-approval
 approved_by: <người duyệt scenario>
 approval_source: direct-session
 session: <session thật>
-assurance: self-attested
-payload_digest: <sha256 của bộ SCN>
 at: <ISO8601>
 ```
 
-Bộ SCN: sort `path` tăng dần. Mỗi file bỏ 4 khoá frontmatter `approved_by`, `approved_at`, `approval_source`, `session`; bỏ đúng block `## Trạng thái duyệt`. Tính `sha256`; ghép `path:sha256`; hash chuỗi ghép. Không hash approval fields.
+Duyệt có hiệu lực khi `factory-store.py state approve` ghi hàng `approvals` với `--evidence` liệt kê đủ file trong bộ SCN.

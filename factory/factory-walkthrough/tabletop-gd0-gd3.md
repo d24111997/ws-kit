@@ -17,27 +17,27 @@ Người làm có một ý định thô: thêm màn hình danh sách đơn hàng
 7. Người làm nhắc "mở GĐ2". Lặp bước 4 cho `factory-bard`.
 8. `factory-bard` tạo bộ SCN. Người duyệt `scenario` duyệt tất cả. Ghi block duyệt và digest bộ SCN.
 9. `factory-ori` ghi `approvals` GĐ2.
-10. Người làm nhắc "mở GĐ3". `factory-jack` nhận Stage Brief, triage, chạy lifecycle hoặc evidence theo triage.
+10. Người làm nhắc "mở GĐ3". `factory-jack` nhận Stage Brief, triage, chạy lifecycle hoặc đường intent-driven theo triage.
 11. `factory-jack` ghi test run, report và Stage Report. `factory-ori` soát read-only và ghi `approvals` GĐ3.
 
 ## Duyệt
 
-- Duyệt định hướng: người làm, `self-attested`.
-- Duyệt UI: người duyệt `ui`, `self-attested`.
-- Duyệt scenario: người duyệt `scenario`, `self-attested`.
-- GĐ3: TO dùng `lifecycle-approvals`; NHỎ dùng `evidence-audit`; `approved_by` là `factory-ori`.
+- Duyệt định hướng: người làm.
+- Duyệt UI: người duyệt `ui`.
+- Duyệt scenario: người duyệt `scenario`.
+- GĐ3: `approved_by` là `factory-ori`, dựa trên bộ report PASS và test-run log.
 
 ## Kết quả mong đợi
 
 - State đúng agent Factory.
-- Mỗi bước duyệt có bằng chứng và assurance đúng.
+- Mỗi bước duyệt có artifact và hàng `approvals` đúng.
 - Không có TMS.
 - Đơn chỉ `done` khi mọi stage `approved`.
 
 ## Điểm dừng
 
 - Thiếu lời nhắc mở stage.
-- Thiếu bằng chứng hoặc digest lệch.
+- Thiếu artifact tham chiếu.
 - Đổi route hoặc phạm vi.
 
 ## Checklist
@@ -48,5 +48,5 @@ Người làm có một ý định thô: thêm màn hình danh sách đơn hàng
 | Bước duyệt định hướng không có `session`, không có hàng `approvals` |  |  |
 | `agent_map` dùng ID Factory |  |  |
 | Stage Brief có trước khi mở phiên |  |  |
-| Mỗi `approvals` có assurance đúng bước duyệt |  |  |
+| Mỗi `approvals` có artifact tham chiếu còn tồn tại |  |  |
 | Không có thao tác TMS |  |  |

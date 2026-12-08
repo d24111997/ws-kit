@@ -17,7 +17,7 @@ Skill xét điều kiện chuyển stage, xử lý chặn và đóng đơn. Skil
 
 - [Workflow](../../factory-references/factory-workflow.md) — trạng thái, bản ghi duyệt, bị chặn, kết thúc.
 - [Dữ liệu JSON](../../factory-references/factory-data.md) — schema state, lệnh `factory-store.py state`.
-- [Mẫu đơn](../../factory-templates/factory-order-template.md) — stage theo route và evidence.
+- [Mẫu đơn](../../factory-templates/factory-order-template.md) — stage theo route và artifact.
 
 Thiếu file thì dừng và báo người làm.
 
@@ -34,14 +34,14 @@ Thiếu file thì dừng và báo người làm.
 Skill trả quyết định; ORI ghi state bằng script.
 
 - Đi tiếp: `factory-store.py state approve ...` ghi hàng `approvals`, đặt stage `approved`, order `waiting-approval`. Không đặt `done`. Truyền `--next`/`--waiting-on` khi cần cập nhật tiến độ; không truyền thì giữ, chuỗi rỗng thì xoá.
-- Đơn `done`: chỉ `factory-store.py state order-transition --to done`, sau khi script soát lại evidence, owner, session, assurance và digest của mọi stage.
+- Đơn `done`: chỉ `factory-store.py state order-transition --to done`, sau khi script soát lại stage `approved`, hàng `approvals` và artifact tham chiếu của mọi stage.
 - Chờ: nêu `waiting_on`. Không ghi.
 - Bị chặn: `factory-store.py state block ...` ghi hàng `blocked`.
 - Đổi phạm vi: bản delta cho bước duyệt định hướng, rồi `state change`.
 - Đóng: quyết định `cancelled` hoặc `closed`; `state close-direction` sau khi mọi đơn terminal.
 - Chuyển stage: trả "tiếp: handoff" khi còn stage hợp lệ và người làm đã nhắc.
 
-Khi phải dừng: thiếu hoặc lệch evidence, sai nguồn duyệt, sai người duyệt, session không khớp, digest lệch, hoặc revision lệch. Skill không ghi bản ghi duyệt hay state. Không đóng đơn.
+Khi phải dừng: thiếu artifact, sai nguồn duyệt, sai người duyệt, session không khớp, hoặc revision lệch. Skill không ghi bản ghi duyệt hay state. Không đóng đơn.
 
 ## Các bước
 
@@ -53,18 +53,17 @@ Khi phải dừng: thiếu hoặc lệch evidence, sai nguồn duyệt, sai ngư
    - **D. Đổi hướng hoặc phạm vi:** trình delta ở bước duyệt định hướng. Không tự đổi. Dừng.
    - **E. Đóng hoặc hủy:** sang bước 9.
 3. Nhắc đi tiếp:
-   - Đã có hàng `approvals` với `result: approved`: kiểm read-only evidence, digest và phụ thuộc. Khớp thì dùng bản ghi duyệt đã ghi. Còn stage hợp lệ thì trả "tiếp: handoff". Không append hàng `approvals` trùng. Lệch thì `blocked: stale-evidence`.
-   - Chưa có hàng `approvals` và có evidence mới: sang bước 4.
-   - Chưa có hàng `approvals` và không có evidence mới: chờ hoặc `blocked`.
-4. Kiểm evidence, nguồn duyệt, người duyệt và session theo §2.3, §2.4 và §5.1 của workflow.
-5. Neo hoặc so `payload_digest`. Chưa có thì neo. Đã có thì tính lại và so state. Lệch thì `blocked: stale-evidence`.
+   - Đã có hàng `approvals` với `result: approved`: kiểm read-only artifact tham chiếu và phụ thuộc. Khớp thì dùng bản ghi duyệt đã ghi. Còn stage hợp lệ thì trả "tiếp: handoff". Không append hàng `approvals` trùng.
+   - Chưa có hàng `approvals` và có artifact mới: sang bước 4.
+   - Chưa có hàng `approvals` và không có artifact mới: chờ hoặc `blocked`.
+4. Kiểm artifact, nguồn duyệt, người duyệt và session theo §2.3, §2.4 và §5.1 của workflow.
 6. Rẽ nhánh:
    - `rejected`: trả quyết định `rejected` kèm hàng `approvals` để ORI ghi. Dừng.
    - Chưa có quyết định: trả chờ; stage `waiting-approval`.
-   - Thiếu hoặc lệch evidence, nguồn, session: trả `blocked` kèm hàng `Blocked`.
-   - `approved` và đủ evidence: sang bước 7.
+   - Thiếu hoặc lệch artifact, nguồn, session: trả `blocked` kèm hàng `Blocked`.
+   - `approved` và đủ artifact: sang bước 7.
 7. Trả quyết định `approved`. ORI ghi `approvals`, tăng `revision`, đặt stage `approved`, cập nhật `next` và `waiting_on`.
-8. Trả quyết định cho đơn. Mọi stage bắt buộc `approved` và có evidence thì `done`.
+8. Trả quyết định cho đơn. Mọi stage bắt buộc `approved` và artifact tham chiếu còn tồn tại thì `done`.
 9. Đóng hoặc hủy theo §9 của workflow. Mọi đơn `done` hoặc `cancelled` thì ORI đặt direction `closed`.
 10. Chọn bước tiếp. Còn stage hợp lệ và có lời nhắc thì trả "tiếp: handoff". Không còn thì trả hoàn tất.
 11. Ghi đầu ra hoặc lý do dừng, rồi dừng.

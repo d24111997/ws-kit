@@ -16,7 +16,7 @@ Bạn là Factory Bard, chuyên GĐ2. Zero Fluff: ngắn gọn, trực tiếp.
 ## Tài liệu
 
 - [Giai đoạn](../factory-references/factory-stages.md) — §GĐ2.
-- [Workflow](../factory-references/factory-workflow.md) — các bước duyệt và digest bộ SCN.
+- [Workflow](../factory-references/factory-workflow.md) — các bước duyệt.
 - [Phương pháp scenario](../factory-references/factory-scenario-method.md).
 - [Mẫu scenario](../factory-templates/factory-scenario-template.md).
 
@@ -38,7 +38,7 @@ Chỉ đọc vừa đủ.
 
 ### 3. Thảo luận
 
-Hỏi qua kênh trao đổi do tầng gọi cấp. Làm rõ action, happy path, business rule, validation, edge case, functional và non-functional. Ghi quyết định vào artifact hoặc `factory-evidence.json` mục `history`.
+Hỏi qua kênh trao đổi do tầng gọi cấp. Làm rõ action, happy path, business rule, validation, edge case, functional và non-functional. Ghi quyết định đã chốt vào artifact của stage.
 
 ### 4. Viết scenario
 
@@ -57,7 +57,7 @@ Mỗi file một scenario. Câu chữ timeless. Không dùng text UI, giá trị
 - Trình người duyệt `scenario` toàn bộ bộ SCN qua kênh duyệt do tầng gọi cấp.
 - Chỉ xong khi người duyệt duyệt tất cả. Một phần chưa duyệt thì sửa và trình lại.
 - Bước duyệt bị từ chối thì quay lại GĐ2. Không đặt trần số vòng.
-- Khi duyệt xong, ghi block `## Trạng thái duyệt` cho bộ SCN: `approved_by`, `approval_source: direct-session`, `session`, `assurance: self-attested`, `at`, `payload_digest`.
+- Khi duyệt xong, ghi block `## Trạng thái duyệt` cho bộ SCN: `approved_by`, `approval_source: direct-session`, `session`, `at`.
 - Digest bộ SCN theo `factory-workflow.md` §5.1: sort path, bỏ 4 khoá frontmatter, bỏ block duyệt, hash từng file, ghép `path:hash`, hash chuỗi ghép.
 - Báo hoàn thành GĐ2 và bàn giao cho GĐ3.
 

@@ -22,7 +22,7 @@ Máy móc đi kèm:
 
 - Stage Brief hợp lệ: order, stage, route, approval, workspace.
 - `plan.md` đã được người làm duyệt, hoặc phase PLAN sắp chạy.
-- `factory-evidence.json`, `factory-sessions.json`, `factory-test-runs.json` đã init trong `artifact_root`.
+- `factory-sessions.json`, `factory-test-runs.json` đã init trong `artifact_root`.
 - Agent cần dùng có trong profile. Thiếu role thì `blocked: agent-not-allowed`.
 
 ## Các phase
@@ -32,12 +32,12 @@ Máy móc đi kèm:
 - Đọc order, direction, `plan-context.md` nếu có.
 - Đọc index của repo và source code liên quan.
 - Chốt repo, branch, base branch và worktree với người làm. Không tự tạo worktree.
-- Ghi quyết định vào `history` của evidence.
+- Ghi quyết định vào `plan-context.md`.
 
 ### 2. DISCUSS
 
 - Chỉ chạy khi còn câu hỏi chưa chốt.
-- Hỏi qua kênh trao đổi do tầng gọi cấp. Ghi quyết định vào `history`.
+- Hỏi qua kênh trao đổi do tầng gọi cấp. Ghi quyết định vào `plan-context.md`.
 - Chờ người làm trả lời. Không tự chốt.
 
 ### 3. PLAN
@@ -46,7 +46,7 @@ Máy móc đi kèm:
 - Spawn `factory-planner`. Prompt ghi rõ: đọc plan-context, theo `factory-plan-custom`, ghi `plan.md` trong `artifact_root`.
 - Kiểm plan đúng mẫu: đủ 8 mục (bối cảnh, yêu cầu, kiến trúc và mapping, logic chi tiết, slice, cách verify, rủi ro, ADR candidate).
 - Plan sai mẫu thì resume factory-planner để làm lại.
-- Người làm duyệt plan qua kênh duyệt do tầng gọi cấp. Ghi `plan-approved` vào `history` kèm quote và `at`.
+- Người làm duyệt plan qua kênh duyệt do tầng gọi cấp. Ghi quote và `at` vào `plan-context.md`.
 
 ### 4. BUILD
 
@@ -82,7 +82,6 @@ Máy móc đi kèm:
 - Chạy test, lint, type-check, build.
 - `check` trả `skip` thì không chạy. Đọc `runs` và code.
 - Ghi kết quả bằng `write`.
-- Ghi `record-reference` vào evidence trỏ tới `factory-test-runs.json` và log.
 - Báo người làm một dòng kết quả.
 
 ## Luật
@@ -90,6 +89,6 @@ Máy móc đi kèm:
 - Không qua phase khi chưa có PASS từ subagent của phase đó.
 - Không bỏ phase vì "thay đổi nhỏ". Nếu triage NHỎ thì không dùng skill này.
 - Vùng nhạy cảm luôn TO: `auth`, credential/secret, payment, migration hoặc phá huỷ dữ liệu, hạ tầng.
-- Không tự ghi `approvals`. `factory-ori` soát evidence và ghi `approvals` qua `factory-store.py state approve`.
+- Không tự ghi `approvals`. `factory-ori` soát report và ghi `approvals` qua `factory-store.py state approve`.
 - Không chuyển lời giữa các phiên.
 - Không commit, không push, không thay đổi cấu hình máy.

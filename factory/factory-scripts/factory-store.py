@@ -60,7 +60,6 @@ from pathlib import Path
 DIRECTION_SCHEMA = "factory-direction/v2"
 ORDER_SCHEMA = "factory-order/v1"
 STATE_SCHEMA = "factory-state/v3"
-EVIDENCE_SCHEMA = "factory-evidence/v2"
 
 STAGES = ("GĐ1", "GĐ2", "GĐ3", "direct")
 STAGE_APPROVAL = {"GĐ1": "ui", "GĐ2": "scenario", "GĐ3": "tech", "direct": "direct"}
@@ -102,17 +101,9 @@ ORDER_TRANSITIONS = {
 BLOCKED_REASONS = {
     "missing-info", "dependency", "dependency-cancelled", "permission",
     "agent-not-allowed", "directory-not-allowed", "unverified-report",
-    "wrong-owner", "missing-evidence", "approval-not-ready", "stale-evidence",
-    "state-evidence-mismatch", "duplicate-trigger", "duplicate-dispatch",
+    "wrong-owner", "approval-not-ready", "duplicate-trigger", "duplicate-dispatch",
     "dispatch-ambiguous", "session-unverified", "dispatch-failed",
     "session-not-ready", "scope-change-rejected", "manual-required",
-}
-APPROVAL_EVIDENCE_KIND = {"ui": "single", "scenario": "bundle", "tech": "bundle", "direct": "single"}
-APPROVAL_ASSURANCE = {
-    "ui": {"self-attested"},
-    "scenario": {"self-attested"},
-    "tech": {"lifecycle-approvals", "evidence-audit"},
-    "direct": {"human-direct"},
 }
 ORDER_RE = re.compile(r"^order-([0-9]{2})-[a-z0-9-]+$")
 SESSION_RE = re.compile(r"^ses_[A-Za-z0-9]+$")
@@ -410,7 +401,6 @@ def validate_direction(data: dict) -> dict:
         require_text(approval.get("quote"), "approval-invalid", "approval.quote")
         require(approval.get("source") == "direct-session", "approval-invalid", "approval.source phải là direct-session")
         require_channel(approval.get("channel"), "approval-invalid", "approval.channel")
-        require(approval.get("assurance") == "self-attested", "approval-invalid", "approval.assurance phải là self-attested")
         require_text(approval.get("approved_by"), "approval-invalid", "approval.approved_by")
         require("session" not in approval, "approval-invalid", "approval không được có session")
         iso_at(approval.get("at", ""), "approval.at")
@@ -513,7 +503,6 @@ def cmd_direction_approve(args) -> int:
             "quote": args.quote.strip(),
             "source": "direct-session",
             "channel": channel,
-            "assurance": "self-attested",
             "approved_by": args.approved_by.strip(),
             "at": at,
         }
@@ -542,7 +531,7 @@ def cmd_direction_show(args) -> int:
 # ---------------------------------------------------------------------------
 
 
-ORDER_FORBIDDEN_FIELDS = ("status", "approvals", "agent_map", "stages", "evidence", "payload_digest")
+ORDER_FORBIDDEN_FIELDS = ("status", "approvals", "agent_map", "stages")
 
 
 def validate_order(data: dict, direction: dict, root: Path) -> dict:
@@ -998,27 +987,6 @@ def cmd_state_handover(args) -> int:
     return 0
 
 
-def approval_evidence_row(root: Path, order: str, approval: str, result: str, evidence: list) -> dict:
-    path = root / "factory-evidence.json"
-    if not path.exists():
-        raise StoreError("missing-evidence", f"thiếu {path.name} cho approval {approval}")
-    path = absolute_file(str(path), "factory-evidence.json", [root])
-    data = read_json(path, "factory-evidence.json", EVIDENCE_SCHEMA)
-    require(data.get("order") == order, "state-evidence-mismatch",
-            f"evidence.order={data.get('order')!r} không khớp {order}")
-    matches = []
-    for row in data.get("approvals", []):
-        if row.get("approval") != approval or row.get("result") != result:
-            continue
-        values = [os.path.realpath(item) for item in row.get("evidence", [])]
-        if values == evidence:
-            matches.append(row)
-    if len(matches) != 1:
-        raise StoreError("missing-evidence",
-                         f"không thấy đúng một hàng evidence cho approval {approval} result {result}")
-    return matches[0]
-
-
 def cmd_state_approve(args) -> int:
     try:
         root = absolute_dir(args.artifact_root, "artifact-root")
@@ -1049,36 +1017,14 @@ def cmd_state_approve(args) -> int:
                 for value in args.evidence
             ]
             for item in evidence:
-                require(inside(Path(item), [root, repo_root]), "missing-evidence",
+                require(inside(Path(item), [root, repo_root]), "path-invalid",
                         f"evidence ngoài trusted root: {item}")
-            row = approval_evidence_row(root, args.order, args.approval, args.result, evidence)
-            digest = row.get("payload_digest")
-            require(isinstance(digest, str) and digest.startswith("sha256:"),
-                    "missing-evidence", "evidence thiếu payload_digest")
-            require(row.get("approved_by") == data["approvers"][args.approval], "wrong-owner",
-                    f"approved_by={row.get('approved_by')!r} không khớp approvers[{args.approval}]")
-            require(row.get("session") == stage.get("session"), "session-unverified",
-                    "evidence.session không khớp stage.session")
-            assurance = row.get("assurance")
-            require(assurance in APPROVAL_ASSURANCE[args.approval], "assurance-invalid",
-                    f"assurance {assurance!r} không hợp lệ cho approval {args.approval}")
-            evidence_revision = expect_int(row.get("revision", 0), "evidence.revision")
-            require(evidence_revision <= data["revision"], "state-evidence-mismatch",
-                    "evidence.revision cao hơn state.revision")
             handover_at = latest_handover_at(data, args.order, args.stage)
             if handover_at is not None:
-                require(datetime.fromisoformat(at) > handover_at, "stale-evidence",
+                require(datetime.fromisoformat(at) > handover_at, "stale-approval",
                         "--at phải muộn hơn Handover.at gần nhất")
-            evidence_at_raw = row.get("at")
-            require(isinstance(evidence_at_raw, str), "schema-invalid", "evidence.at thiếu")
-            try:
-                evidence_at = datetime.fromisoformat(evidence_at_raw)
-            except ValueError as exc:
-                raise StoreError("schema-invalid", "evidence.at không phải ISO8601") from exc
             approval_at = datetime.fromisoformat(at)
-            require(approval_at >= evidence_at, "stale-evidence",
-                    "--at sớm hơn evidence.at")
-            require(approval_at <= now_dt() + timedelta(minutes=5), "stale-evidence",
+            require(approval_at <= now_dt() + timedelta(minutes=5), "stale-approval",
                     "--at vượt hiện tại quá 5 phút")
 
             existing = [
@@ -1090,17 +1036,9 @@ def cmd_state_approve(args) -> int:
                     item.get("approval") == args.approval
                     and item.get("result") == args.result
                     and item.get("evidence") == evidence
-                    and item.get("payload_digest") == digest
                 )
                 if same_identity:
-                    approval_revision = expect_int(item.get("revision", -1), "approval.revision")
-                    if approval_revision in (data["revision"], evidence_revision):
-                        return 0
-                    raise StoreError(
-                        "state-evidence-mismatch",
-                        f"hàng approval revision {approval_revision} không tham chiếu evidence "
-                        f"revision {evidence_revision} hay state revision {data['revision']}",
-                    )
+                    return 0
                 if item.get("approval") == args.approval and item.get("result") == "approved":
                     raise StoreError("duplicate-approval",
                                      f"approval {args.approval} của {args.order}/{args.stage} đã approved")
@@ -1110,13 +1048,12 @@ def cmd_state_approve(args) -> int:
                 "approval": args.approval,
                 "result": args.result,
                 "evidence": evidence,
-                "payload_digest": digest,
                 "revision": data["revision"],
                 "at": at,
             })
             stage["status"] = "approved" if args.result == "approved" else "rejected"
             stage["updated_at"] = at
-            # `done` chỉ do `state order-transition` đặt, sau khi soát lại evidence.
+            # `done` chỉ do `state order-transition` đặt, sau khi soát lại stage.
             if args.result == "approved":
                 if order.get("status") != "done":
                     order["status"] = "waiting-approval"
@@ -1209,18 +1146,9 @@ def order_done_check(root: Path, data: dict, order: dict) -> None:
         ]
         require(len(approved) == 1, "approval-not-ready",
                 f"stage {row.get('stage')} thiếu đúng một hàng approval approved")
-        approval_row = approved[0]
-        evidence = approval_evidence_row(
-            root, order["order"], approval_row["approval"], "approved",
-            [os.path.realpath(item) for item in approval_row["evidence"]])
-        require(evidence.get("payload_digest") == approval_row.get("payload_digest"),
-                "state-evidence-mismatch", "digest evidence và state lệch")
-        require(evidence.get("approved_by") == data["approvers"][approval_row["approval"]],
-                "wrong-owner", "evidence.approved_by lệch approvers")
-        require(evidence.get("session") == row.get("session"), "session-unverified",
-                "evidence.session lệch stage.session")
-        require(evidence.get("assurance") in APPROVAL_ASSURANCE[approval_row["approval"]],
-                "assurance-invalid", "assurance evidence không hợp lệ")
+        for item in approved[0].get("evidence", []):
+            require(Path(item).is_file(), "approval-not-ready",
+                    f"artifact tham chiếu không tồn tại: {item}")
 
 
 def cmd_state_order_transition(args) -> int:
@@ -1308,12 +1236,12 @@ def render_state(root: Path, data: dict | None = None) -> Path:
         lines.append(
             f"| {row['order']} | {row['stage']} | {row['status']} | {row['owner']} | {row['approval']} |"
         )
-    lines += ["", "## Approvals", "", "| order | stage | approval | result | payload_digest | revision |",
-              "|---|---|---|---|---|---|"]
+    lines += ["", "## Approvals", "", "| order | stage | approval | result | revision |",
+              "|---|---|---|---|---|"]
     for row in data["approvals"]:
         lines.append(
             f"| {row['order']} | {row['stage']} | {row['approval']} | {row['result']} | "
-            f"{row['payload_digest']} | {row['revision']} |"
+            f"{row['revision']} |"
         )
     path = root / "factory-state.md"
     atomic_write_text(path, "\n".join(lines) + "\n")

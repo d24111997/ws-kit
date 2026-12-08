@@ -54,9 +54,7 @@ status: awaiting-approval
 approved_by: <người duyệt ui>
 approval_source: direct-session
 session: <session thật>
-assurance: self-attested
-payload_digest: <sha256 nội dung bỏ block này>
 at: <ISO8601>
 ```
 
-`payload_digest` tính trên nội dung file sau khi bỏ đúng block `## Trạng thái duyệt`. Block này là H2 cuối. Không hash `approved_by`, `approval_source`, `session`, `at`, `assurance`. `idle` hoặc file tồn tại không phải `approved`.
+Block này là H2 cuối. `idle` hoặc file tồn tại không phải `approved`. Duyệt có hiệu lực khi `factory-store.py state approve` ghi hàng `approvals`.

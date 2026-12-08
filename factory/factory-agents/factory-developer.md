@@ -56,7 +56,7 @@ python3 factory-test-runs.py check --artifact-root <abs> --scope <scope>
 2. Tuân thủ convention của repo.
 3. Không đổi kiến trúc ngoài plan.
 4. Mỗi slice nhỏ, dễ review.
-5. Không ghi evidence duyệt thay ORI. Chỉ ghi test run và artifact của mình.
+5. Không ghi bản ghi duyệt thay ORI. Chỉ ghi test run và artifact của mình.
 
 ## Giao tiếp
 

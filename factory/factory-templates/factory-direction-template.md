@@ -57,7 +57,6 @@ Người duyệt ghi vào `direction.json.approvers` lúc `direction init` và �
 - Người duyệt: `<người làm>`
 - `approval_source`: `direct-session`
 - `channel`: `<nhãn kênh duyệt do tầng gọi khai>` — metadata mờ, không xác thực người duyệt và không cấp quyền
-- `assurance`: `self-attested`
 - Ghi chú: `<...>`
 - Thời điểm: `<ISO8601>`
 

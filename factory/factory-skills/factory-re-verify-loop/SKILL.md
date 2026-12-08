@@ -40,4 +40,4 @@ report Fix Required
 
 - Mỗi vòng có report mới, tăng số.
 - Test run ghi qua `factory-test-runs.py`.
-- Ghi `record-history` cho mỗi vòng nếu cần dấu vết.
+- Mỗi vòng có số thứ tự riêng trong tên report.

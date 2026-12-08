@@ -26,7 +26,7 @@ Trước khi viết bất kỳ chữ nào trong plan, phải đọc đủ các n
 ### 1A. Đọc đầu vào order
 - `direction.json` — route, các bước duyệt, quyết định duyệt định hướng
 - `order-<id>.json` — mục tiêu, phạm vi, AC
-- `factory-evidence.json` mục `history` — quyết định đã chốt
+- `plan-context.md` — quyết định đã chốt
 - Tin nhắn hiện tại của người làm
 
 ### 1B. Đọc project context

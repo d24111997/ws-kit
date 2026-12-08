@@ -52,7 +52,7 @@ def write_fixture(tmp):
         "task_thread": "T-237 / TH-82",
         "approval": {
             "decision": "approved-do", "quote": "Duyệt", "source": "direct-session",
-            "channel": "factory-chat", "assurance": "self-attested",
+            "channel": "factory-chat",
             "approved_by": "người làm", "at": AT,
         },
         "updated_at": AT,

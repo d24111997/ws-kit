@@ -3,7 +3,7 @@
 ## 1. Bối cảnh
 - Mô tả ngắn module/project bị ảnh hưởng
 - Lý do làm task này
-- Liên kết tới order gốc (direction, order, quyết định trong evidence)
+- Liên kết tới order gốc (direction, order, quyết định trong `plan-context.md`)
 
 ## 2. Yêu cầu
 - Yêu cầu functional (tóm tắt từ direction và order)
