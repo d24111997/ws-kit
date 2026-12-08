@@ -183,48 +183,29 @@ class PrepareStageBriefDataTest(unittest.TestCase):
             )
             self.assertNotIn("KHÔNG được đọc", json.dumps(data, ensure_ascii=False))
 
-    def test_refuses_state_without_channels(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            paths = write_fixture(tmp)
-            state = load(paths["state"])
-            del state["channels"]
-            dump(paths["state"], state)
-            proc = run_prepare(paths)
-            self.assertNotEqual(proc.returncode, 0)
-            self.assertIn("channels", proc.stderr.decode())
-            self.assertEqual(
-                [p.name for p in paths["artifacts"].glob("stage-brief-data-*")], []
-            )
-
-    def test_refuses_channels_missing_a_key(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            paths = write_fixture(tmp)
-            state = load(paths["state"])
-            del state["channels"]["approval"]
-            dump(paths["state"], state)
-            proc = run_prepare(paths)
-            self.assertNotEqual(proc.returncode, 0)
-            self.assertIn("channels", proc.stderr.decode())
-
-    def test_refuses_empty_channel_value(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            paths = write_fixture(tmp)
-            state = load(paths["state"])
-            state["channels"]["exchange"] = "   "
-            dump(paths["state"], state)
-            proc = run_prepare(paths)
-            self.assertNotEqual(proc.returncode, 0)
-            self.assertIn("channels", proc.stderr.decode())
-
-    def test_refuses_placeholder_channel_value(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            paths = write_fixture(tmp)
-            state = load(paths["state"])
-            state["channels"]["approval"] = "<kênh duyệt>"
-            dump(paths["state"], state)
-            proc = run_prepare(paths)
-            self.assertNotEqual(proc.returncode, 0)
-            self.assertIn("channels", proc.stderr.decode())
+    def test_refuses_invalid_channels(self):
+        shapes = {
+            "thiếu hẳn channels": lambda state: state.pop("channels"),
+            "thiếu khoá approval": lambda state: state["channels"].pop("approval"),
+            "exchange rỗng": lambda state: state["channels"].update(exchange="   "),
+            "approval là placeholder": lambda state: state["channels"].update(
+                approval="<kênh duyệt>"
+            ),
+        }
+        for label, mutate in shapes.items():
+            with self.subTest(case=label):
+                with tempfile.TemporaryDirectory() as tmp:
+                    paths = write_fixture(tmp)
+                    state = load(paths["state"])
+                    mutate(state)
+                    dump(paths["state"], state)
+                    proc = run_prepare(paths)
+                    self.assertNotEqual(proc.returncode, 0)
+                    self.assertIn("channels", proc.stderr.decode())
+                    self.assertEqual(
+                        [p.name for p in paths["artifacts"].glob("stage-brief-data-*")],
+                        [],
+                    )
 
     def test_refuses_direction_not_approved_do(self):
         with tempfile.TemporaryDirectory() as tmp:

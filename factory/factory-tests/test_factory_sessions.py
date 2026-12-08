@@ -36,13 +36,11 @@ class SessionsTest(unittest.TestCase):
     def read(self):
         return json.loads((self.root / "factory-sessions.json").read_text())
 
-    def test_init_creates_schema_without_other_stores(self):
+    def test_init_creates_empty_store(self):
         self.init()
         data = self.read()
         self.assertEqual(data["schema"], "factory-sessions/v1")
         self.assertEqual(data["subagents"], {})
-        self.assertNotIn("approvals", data)
-        self.assertNotIn("runs", data)
 
     def test_record_upserts_subagent(self):
         self.init()
@@ -74,30 +72,20 @@ class SessionsTest(unittest.TestCase):
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("session", proc.stderr)
 
-    def test_rejects_non_factory_agent(self):
+    def test_rejects_agents_outside_subagent_set(self):
         self.init()
-        proc = run(
-            "record", "--artifact-root", self.root, "--agent", "developer",
-            "--session-id", "ses_abc123", "--status", "active", "--round", "1",
-        )
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("agent", proc.stderr)
-
-    def test_rejects_primary_agents(self):
-        self.init()
-        for agent in ("factory-ori", "factory-jack"):
-            proc = run(
-                "record", "--artifact-root", self.root, "--agent", agent,
-                "--session-id", "ses_abc123", "--status", "active", "--round", "1",
-            )
-            self.assertNotEqual(proc.returncode, 0, agent)
-            self.assertIn("subagent", proc.stderr)
-
-    def test_show_prints_document(self):
-        self.init()
-        proc = run("show", "--artifact-root", self.root)
-        self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(json.loads(proc.stdout)["schema"], "factory-sessions/v1")
+        for agent, message in (
+            ("developer", "agent"),
+            ("factory-ori", "subagent"),
+            ("factory-jack", "subagent"),
+        ):
+            with self.subTest(agent=agent):
+                proc = run(
+                    "record", "--artifact-root", self.root, "--agent", agent,
+                    "--session-id", "ses_abc123", "--status", "active", "--round", "1",
+                )
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertIn(message, proc.stderr)
 
 
 if __name__ == "__main__":

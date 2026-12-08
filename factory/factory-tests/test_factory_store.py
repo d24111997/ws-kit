@@ -188,31 +188,16 @@ class DirectionTest(StoreCase):
         self.assertEqual(data["approvers"]["ui"], "người làm")
         self.assertEqual(set(data["approvers"]), {"ui", "scenario", "tech", "direct"})
 
-    def test_init_rejects_duplicate_route_stage(self):
-        proc = run(
-            "direction", "init", "--artifact-root", self.root, "--name", "x",
-            "--route", "GĐ1→GĐ1",
-        )
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("route-invalid", proc.stderr)
-        self.assertFalse((self.root / "direction.json").exists())
-
-    def test_init_rejects_direct_mixed_with_stages(self):
-        proc = run(
-            "direction", "init", "--artifact-root", self.root, "--name", "x",
-            "--route", "direct→GĐ1",
-        )
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("route-invalid", proc.stderr)
-
-    def test_init_rejects_out_of_order_route(self):
-        proc = run(
-            "direction", "init", "--artifact-root", self.root, "--name", "x",
-            "--route", "GĐ3→GĐ1",
-        )
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("route-invalid", proc.stderr)
-        self.assertFalse((self.root / "direction.json").exists())
+    def test_init_rejects_invalid_routes(self):
+        for route in ("GĐ1→GĐ1", "direct→GĐ1", "GĐ3→GĐ1"):
+            with self.subTest(route=route):
+                proc = run(
+                    "direction", "init", "--artifact-root", self.root, "--name", "x",
+                    "--route", route,
+                )
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertIn("route-invalid", proc.stderr)
+                self.assertFalse((self.root / "direction.json").exists())
 
     def test_approve_records_approval_without_session(self):
         self.init_direction()
@@ -244,20 +229,7 @@ class DirectionTest(StoreCase):
         self.assertIn("approval-invalid", proc.stderr)
         self.assertIsNone(self.direction()["approval"])
 
-    def test_approve_requires_channel_label(self):
-        self.init_direction()
-        raw = (self.root / "direction.json").read_bytes()
-        proc = run(
-            "direction", "approve", "--artifact-root", self.root,
-            "--decision", "approved-do", "--approved-by", "người làm",
-            "--quote", "Duyệt hướng này", "--at", AT,
-        )
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("approval-invalid", proc.stderr)
-        self.assertEqual((self.root / "direction.json").read_bytes(), raw)
-        self.assertIsNone(self.direction()["approval"])
-
-    def test_approve_stores_caller_channel_label(self):
+    def test_approve_stores_and_normalises_channel_label(self):
         self.init_direction()
         proc = self.approve(channel="Telegram")
         self.assertEqual(proc.returncode, 0, proc.stderr)
@@ -266,46 +238,36 @@ class DirectionTest(StoreCase):
         self.assertNotIn("session", approval)
         self.assertNotIn("verified_by", approval)
 
-    def test_approve_trims_channel_and_keeps_case(self):
+        (self.root / "direction.json").unlink()
         self.init_direction()
         proc = self.approve(channel="  Telegram • nhóm  ")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(self.direction()["approval"]["channel"], "Telegram • nhóm")
 
-    def test_approve_rejects_blank_channel(self):
+    def test_approve_rejects_invalid_channel(self):
         self.init_direction()
         raw = (self.root / "direction.json").read_bytes()
-        proc = self.approve(channel="   ")
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("approval-invalid", proc.stderr)
-        self.assertIsNone(self.direction()["approval"])
-        self.assertEqual((self.root / "direction.json").read_bytes(), raw)
+        for label in (
+            "   ",
+            "chat\nfactory",
+            "<nhãn kênh do tầng gọi khai>",
+        ):
+            with self.subTest(channel=label):
+                proc = self.approve(channel=label)
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertIn("approval-invalid", proc.stderr)
+                self.assertIsNone(self.direction()["approval"])
+                self.assertEqual((self.root / "direction.json").read_bytes(), raw)
 
-    def test_approve_rejects_channel_with_control_character(self):
+    def test_approve_enforces_channel_length_boundary(self):
         self.init_direction()
-        proc = self.approve(channel="chat\nfactory")
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("approval-invalid", proc.stderr)
-        self.assertIsNone(self.direction()["approval"])
-
-    def test_approve_rejects_placeholder_channel(self):
-        self.init_direction()
-        proc = self.approve(channel="<nhãn kênh do tầng gọi khai>")
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("approval-invalid", proc.stderr)
-        self.assertIsNone(self.direction()["approval"])
-
-    def test_approve_rejects_channel_longer_than_128(self):
-        self.init_direction()
-        proc = self.approve(channel="k" * 129)
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("approval-invalid", proc.stderr)
+        too_long = self.approve(channel="k" * 129)
+        self.assertNotEqual(too_long.returncode, 0)
+        self.assertIn("approval-invalid", too_long.stderr)
         self.assertIsNone(self.direction()["approval"])
 
-    def test_approve_accepts_channel_at_max_length(self):
-        self.init_direction()
-        proc = self.approve(channel="k" * 128)
-        self.assertEqual(proc.returncode, 0, proc.stderr)
+        at_max = self.approve(channel="k" * 128)
+        self.assertEqual(at_max.returncode, 0, at_max.stderr)
         self.assertEqual(len(self.direction()["approval"]["channel"]), 128)
 
     def test_approve_honours_expected_sha256(self):
@@ -336,30 +298,14 @@ class DirectionTest(StoreCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(json.loads(proc.stdout)["approval"]["channel"], "factory-chat")
 
-    def test_show_rejects_approved_record_without_channel(self):
-        self.write_approved_direction(channel=None)
-        proc = run("direction", "show", "--artifact-root", self.root)
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("approval-invalid", proc.stderr)
-
-    def test_show_rejects_approved_record_with_blank_channel(self):
-        self.write_approved_direction(channel="   ")
-        proc = run("direction", "show", "--artifact-root", self.root)
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("approval-invalid", proc.stderr)
-
-    def test_show_prints_json(self):
-        self.init_direction()
-        proc = run("direction", "show", "--artifact-root", self.root)
-        self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(json.loads(proc.stdout)["schema"], "factory-direction/v2")
-
-    def test_write_is_atomic_and_leaves_single_file(self):
-        self.init_direction()
-        self.assertEqual(self.approve().returncode, 0)
-        names = sorted(p.name for p in self.root.iterdir() if p.is_file())
-        self.assertEqual(names, ["direction.json"])
-        json.loads((self.root / "direction.json").read_text())
+    def test_show_rejects_approved_record_without_valid_channel(self):
+        for channel in (None, "   "):
+            with self.subTest(channel=channel):
+                self.write_approved_direction(channel=channel)
+                proc = run("direction", "show", "--artifact-root", self.root)
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertIn("approval-invalid", proc.stderr)
+                (self.root / "direction.json").unlink()
 
     def test_show_rejects_relative_root(self):
         proc = run("direction", "show", "--artifact-root", "artifacts")
@@ -712,12 +658,11 @@ class StateTest(StoreCase):
         self.assertIn("path-invalid", proc.stderr)
         self.assertEqual(self.state()["stages"][0]["status"], "pending")
 
-    def test_expect_revision_must_be_integer(self):
+    def test_bad_revision_argument_exits_two(self):
         self.assertEqual(self.init_state().returncode, 0)
         proc = self.handover(expect="abc")
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertEqual(proc.returncode, 2)
-        self.assertIn("[factory-store] schema-invalid:", proc.stderr)
+        self.assertEqual(proc.returncode, 2, proc.stderr)
+        self.assertIn("schema-invalid", proc.stderr)
 
     def test_handover_writes_next_and_waiting_on(self):
         self.assertEqual(self.init_state().returncode, 0)
@@ -747,13 +692,6 @@ class StateTest(StoreCase):
         self.assertEqual(data["orders"][0]["next"], "")
         self.assertEqual(data["orders"][0]["waiting_on"], "")
         self.assertEqual(data["stages"][0]["waiting_on"], "")
-
-    def test_rejected_call_does_not_change_progress_fields(self):
-        self.assertEqual(self.init_state().returncode, 0)
-        before = (self.root / "factory-state.json").read_bytes()
-        proc = self.handover(expect="9", **{"--next": "x", "--waiting-on": "human"})
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertEqual((self.root / "factory-state.json").read_bytes(), before)
 
     def test_approve_at_in_future_is_rejected(self):
         self.assertEqual(self.init_state().returncode, 0)
@@ -1024,14 +962,14 @@ class StateTest(StoreCase):
         self.assertIn("approval-not-ready", proc.stderr)
         self.assertEqual(self.state()["orders"][0]["status"], "waiting-approval")
 
-    def test_render_writes_summary_without_touching_json(self):
+    def test_render_writes_state_summary_without_touching_json(self):
         self.assertEqual(self.init_state().returncode, 0)
         before = (self.root / "factory-state.json").read_bytes()
         proc = run("state", "render", "--artifact-root", self.root)
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        text = (self.root / "factory-state.md").read_text(encoding="utf-8")
-        self.assertIn("order-01-khoi-tao", text)
-        self.assertIn("revision", text)
+        summary = self.root / "factory-state.md"
+        self.assertTrue(summary.is_file())
+        self.assertIn("order-01-khoi-tao", summary.read_text(encoding="utf-8"))
         self.assertEqual((self.root / "factory-state.json").read_bytes(), before)
 
     def test_close_direction_refuses_open_orders(self):

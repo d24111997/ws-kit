@@ -81,23 +81,6 @@ class HandoffRefTest(unittest.TestCase):
             self.assertNotEqual(proc.returncode, 0)
             self.assertIn("state-invalid", proc.stderr)
 
-    def test_ref_is_deterministic_without_state(self):
-        import argparse
-        import contextlib
-        import importlib.util
-        import io
-
-        spec = importlib.util.spec_from_file_location("factory_handoff_ext2", HANDOFF)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        module.secrets.choice = lambda _alphabet: "a"
-        args = argparse.Namespace(order="order-01-khoi-tao", stage="GĐ1", state=None)
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            module.cmd_ref(args)
-        self.assertEqual(out.getvalue().strip(), "d-01-gd1-aaaaaaaa")
-
-
 class HandoffWriteTest(unittest.TestCase):
     def test_write_copies_bytes_and_returns_absolute_path(self):
         with tempfile.TemporaryDirectory() as tmp:

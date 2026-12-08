@@ -88,20 +88,15 @@ class RenderStageBriefTest(unittest.TestCase):
             self.assertIn("agent", proc.stderr.decode("utf-8"))
             self.assertEqual(os.listdir(tmp), [])
 
-    def test_invalid_json_fails_without_stdout_or_draft(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            proc = run_render("{not json", tmp)
-            self.assertNotEqual(proc.returncode, 0)
-            self.assertEqual(proc.stdout, b"")
-            self.assertTrue(proc.stderr)
-            self.assertEqual(os.listdir(tmp), [])
-
-    def test_non_object_json_fails_without_draft(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            proc = run_render(["not", "object"], tmp)
-            self.assertNotEqual(proc.returncode, 0)
-            self.assertEqual(proc.stdout, b"")
-            self.assertEqual(os.listdir(tmp), [])
+    def test_malformed_json_fails_without_stdout_or_draft(self):
+        for payload in ("{not json", ["not", "object"]):
+            with self.subTest(payload=payload):
+                with tempfile.TemporaryDirectory() as tmp:
+                    proc = run_render(payload, tmp)
+                    self.assertNotEqual(proc.returncode, 0)
+                    self.assertEqual(proc.stdout, b"")
+                    self.assertTrue(proc.stderr)
+                    self.assertEqual(os.listdir(tmp), [])
 
     def test_inline_newline_value_fails_without_draft(self):
         data = dict(DATA)
