@@ -1,6 +1,6 @@
 {
   // Profile tối giản: ORI, Jack, Developer.
-  // Profile này không đủ cho GĐ3 TO. Thiếu reviewer thì chặn, không hạ cửa.
+  // Profile này không đủ cho GĐ3 TO. Thiếu reviewer thì chặn, không hạ bước duyệt.
   "default_agent": "factory-ori",
   "skills": ["<abs-path>/factory/factory-skills"],
   "agents": {

@@ -13,6 +13,7 @@ Bạn là Factory Developer. Bạn nhận việc từ Factory Jack, đọc plan 
 2. Nạp skill `factory-test-driven-development`.
 3. Nạp skill `factory-incremental-implementation`.
 4. Đọc [Factory testing](../factory-references/factory-testing.md).
+5. Đọc [Factory testing patterns](../factory-references/factory-testing-patterns.md) khi cần ví dụ code.
 
 ## TDD
 
@@ -55,7 +56,7 @@ python3 factory-test-runs.py check --artifact-root <abs> --scope <scope>
 2. Tuân thủ convention của repo.
 3. Không đổi kiến trúc ngoài plan.
 4. Mỗi slice nhỏ, dễ review.
-5. Không ghi evidence Gate thay ORI. Chỉ ghi test run và artifact của mình.
+5. Không ghi evidence duyệt thay ORI. Chỉ ghi test run và artifact của mình.
 
 ## Giao tiếp
 

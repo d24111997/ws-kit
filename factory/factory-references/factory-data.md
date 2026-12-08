@@ -6,11 +6,11 @@
 
 | Dữ kiện | Nguồn chuẩn | Writer | Reader | Bản sao không chuẩn |
 |---|---|---|---|---|
-| Route đã duyệt, gates đề xuất, quyết định CỬA 1 | `direction.json` | ORI qua `factory-store.py` | create-orders, Stage Brief, progress | `direction.md` |
+| Route đã duyệt, các bước duyệt đề xuất, quyết định duyệt định hướng | `direction.json` | ORI qua `factory-store.py` | create-orders, Stage Brief, progress | `direction.md` |
 | Nội dung định hướng cho người đọc | `direction.md` | ORI | Người làm, agent | — |
 | Dữ liệu máy của order | `order-<id>.json` | ORI qua `factory-store.py` | Stage Brief, evidence, handoff, progress | `order-<id>.md` view tùy chọn |
-| Trạng thái sống, handover, blocked, changes, gate transition | `factory-state.json` | Chỉ ORI qua `factory-store.py` | ORI, progress, handoff, evidence | `factory-state.md` tóm tắt tùy chọn |
-| Evidence bytes, digest, provenance | `factory-evidence.json` | Chỉ `factory-evidence.py` | ORI, progress, audit | Hàng `gates` trong State là bản ghi transition |
+| Trạng thái sống, handover, blocked, changes, bản ghi duyệt | `factory-state.json` | Chỉ ORI qua `factory-store.py` | ORI, progress, handoff, evidence | `factory-state.md` tóm tắt tùy chọn |
+| Evidence bytes, digest, provenance | `factory-evidence.json` | Chỉ `factory-evidence.py` | ORI, progress, audit | Hàng `approvals` trong State là bản ghi transition |
 | Session subagent GĐ3 | `factory-sessions.json` | Chỉ `factory-jack` qua `factory-sessions.py` | Jack | — |
 | Test run và `test.config` | `factory-test-runs.json` | Stage agent qua `factory-test-runs.py` | Jack, ORI | Log test thô |
 | Stage Brief | File text sinh ra | `factory-handoff.py`, renderer | Stage agent | — |
@@ -18,21 +18,21 @@
 
 Quy ước:
 
-- Schema id: `factory-direction/v1`, `factory-order/v1`, `factory-state/v2`, `factory-evidence/v1`, `factory-sessions/v1`, `factory-test-runs/v1`.
+- Schema id: `factory-direction/v2`, `factory-order/v1`, `factory-state/v3`, `factory-evidence/v2`, `factory-sessions/v1`, `factory-test-runs/v1`.
 - Tên khóa `snake_case`. Mảng giữ thứ tự nghiệp vụ. Mảng evidence giữ thứ tự đường dẫn.
 - Không parse `direction.md`, `order-<id>.md` hoặc `factory-state.md` để điều phối.
-- Không có migration, dual-read hay dual-write. Có file Markdown cũ mà thiếu JSON tương ứng thì lỗi `missing-canonical`; không đọc file cũ.
+- Không có dual-read hay dual-write. Có file Markdown cũ mà thiếu JSON tương ứng thì lỗi `missing-canonical`; không đọc file cũ.
 
-## 2. `direction.json` — `factory-direction/v1`
+## 2. `direction.json` — `factory-direction/v2`
 
 ```json
 {
-  "schema": "factory-direction/v1",
+  "schema": "factory-direction/v2",
   "name": "persistent-json",
   "status": "awaiting-user",
   "created_by": "factory-ori",
   "route": "GĐ1→GĐ2→GĐ3",
-  "gate_owners": {
+  "approvers": {
     "ui": "người làm",
     "scenario": "người làm",
     "tech": "factory-ori",
@@ -48,7 +48,7 @@ Luật:
 
 - `status`: `draft`, `awaiting-user`, `approved-do`, `approved-no-do`.
 - `route`: stage nối bằng `→`, không trùng stage. `direct` đứng một mình.
-- `gate_owners`: đủ bốn khóa khi `approved-do`. `tech` là `factory-ori`.
+- `approvers`: đủ bốn khóa khi `approved-do`. `tech` là `factory-ori`.
 - `approval`: chỉ có khi đã duyệt. Gồm `decision`, `quote`, `source = direct-session`, `channel` (nhãn kênh duyệt do tầng gọi khai), `assurance = self-attested`, `approved_by`, `at`. Không có `session`.
 - `approval.channel`: bắt buộc; là nhãn kênh duyệt; trim; 1..128 ký tự; không ký tự điều khiển; không allowlist; không cấp quyền; không chọn kênh trao đổi. Bản ghi đã duyệt cũ có `factory-chat` vẫn đọc được; bản ghi đã duyệt thiếu `channel` bị từ chối, không có giá trị mặc định.
 - Sau `approved-do`, `direction.json` bất biến. `direction_status` sống trong State.
@@ -58,7 +58,8 @@ Lệnh:
 
 ```bash
 python3 factory-scripts/factory-store.py direction init --artifact-root <abs> \
-  --name <slug> --route 'GĐ1→GĐ2→GĐ3' --task-thread '<T-xxx / TH-yy>'
+  --name <slug> --route 'GĐ1→GĐ2→GĐ3' --task-thread '<T-xxx / TH-yy>' \
+  [--approver <approval>=<người duyệt> ...]
 python3 factory-scripts/factory-store.py direction approve --artifact-root <abs> \
   --decision approved-do --approved-by '<người làm>' --quote '<nguyên văn>' \
   --at <ISO8601> --channel '<nhãn kênh duyệt do tầng gọi khai>' [--expected-sha256 <hex>]
@@ -101,7 +102,7 @@ Lỗi: `direction-status`, `approval-invalid`, `route-invalid`, `stale-direction
 
 Luật:
 
-- Không có `status`, `gates`, `agent_map` hay trường trạng thái sống trong order. Các trường đó thuộc State.
+- Không có `status`, `approvals`, `agent_map` hay trường trạng thái sống trong order. Các trường đó thuộc State.
 - `route` là dãy con liên tiếp của `direction.route`, giữ thứ tự. Không rỗng.
 - `objective`, `scope` không rỗng. `out_of_scope` có thể rỗng.
 - `acceptance_criteria` không rỗng. `id` duy nhất, dạng `AC<n>`. `text` không rỗng, không placeholder.
@@ -119,13 +120,13 @@ python3 factory-scripts/factory-store.py order write --artifact-root <abs> \
 python3 factory-scripts/factory-store.py order show --order-file <abs order JSON>
 ```
 
-## 4. `factory-state.json` — `factory-state/v2`
+## 4. `factory-state.json` — `factory-state/v3`
 
-Giữ sáu bảng: `orders`, `stages`, `handover`, `blocked`, `gates`, `changes`.
+Giữ sáu bảng: `orders`, `stages`, `handover`, `blocked`, `approvals`, `changes`.
 
 ```json
 {
-  "schema": "factory-state/v2",
+  "schema": "factory-state/v3",
   "artifact_root": "/abs/artifact_root",
   "direction": "/abs/artifact_root/direction.md",
   "direction_metadata": "/abs/artifact_root/direction.json",
@@ -134,7 +135,7 @@ Giữ sáu bảng: `orders`, `stages`, `handover`, `blocked`, `gates`, `changes`
     "GĐ1": "factory-rei", "GĐ2": "factory-bard",
     "GĐ3": "factory-jack", "direct": "factory-jack"
   },
-  "gate_owners": {
+  "approvers": {
     "ui": "người làm", "scenario": "người làm",
     "tech": "factory-ori", "direct": "người làm"
   },
@@ -164,29 +165,29 @@ Giữ sáu bảng: `orders`, `stages`, `handover`, `blocked`, `gates`, `changes`
       "dispatch_ref": "",
       "dispatch_mode": "",
       "session_verified": false,
-      "gate": "ui",
-      "gate_owner": "người làm",
+      "approval": "ui",
+      "approver": "người làm",
       "waiting_on": "",
       "updated_at": "2026-12-08T10:10:00+07:00"
     }
   ],
   "handover": [],
   "blocked": [],
-  "gates": [],
+  "approvals": [],
   "changes": []
 }
 ```
 
 Luật:
 
-- State là nguồn chuẩn cho trạng thái sống và gate transition. Chỉ ORI ghi.
+- State là nguồn chuẩn cho trạng thái sống và bản ghi duyệt. Chỉ ORI ghi.
 - `orders`: một hàng cho mỗi `order-<id>.json`. Giữ trạng thái sống và con trỏ file. Không lặp route, AC, `depends_on`, evidence hay digest.
-- `stages`: đúng một hàng cho mỗi stage trong route của từng order. Giữ trạng thái, owner, session, workspace, dispatch, gate, gate owner.
-- `gate` suy từ stage: `GĐ1 → ui`, `GĐ2 → scenario`, `GĐ3 → tech`, `direct → direct`.
-- `gate_owners` là nguồn chuẩn cho chủ cửa hiện hành.
+- `stages`: đúng một hàng cho mỗi stage trong route của từng order. Giữ trạng thái, owner, session, workspace, dispatch, approval, approver.
+- `approval` suy từ stage: `GĐ1 → ui`, `GĐ2 → scenario`, `GĐ3 → tech`, `direct → direct`.
+- `approvers` là nguồn chuẩn cho người duyệt hiện hành.
 - `channels`: `exchange` và `approval` là nhãn kênh trao đổi và kênh duyệt do State khai. `state init` ghi mặc định `session-chat` cho cả hai. Không xác thực và không cấp quyền. State cũ thiếu `channels` vẫn đọc được; nếu có thì phải là object với hai trường string không rỗng.
-- `gates`: bảng Gate rút gọn, nguồn chuẩn cho transition. Gồm `order`, `stage`, `gate`, `result`, `evidence`, `payload_digest`, `revision`, `at`. Assurance, owner, session và provenance nằm trong evidence JSON.
-- `handover`, `blocked`, `gates`, `changes` append-only. Không sửa hàng cũ.
+- `approvals`: bảng bản ghi duyệt rút gọn, nguồn chuẩn cho transition. Gồm `order`, `stage`, `approval`, `result`, `evidence`, `payload_digest`, `revision`, `at`. Assurance, owner, session và provenance nằm trong evidence JSON.
+- `handover`, `blocked`, `approvals`, `changes` append-only. Không sửa hàng cũ.
 - `direction_status`: `ordered`, `closed`. Chỉ `ordered → closed`.
 - `revision` tăng 1 sau mỗi lần ghi. `updated_at` ISO8601 có timezone.
 - `factory-state.md` sinh từ State bằng `state render`. Không phải nguồn chuẩn. Không parse.
@@ -201,8 +202,8 @@ python3 factory-scripts/factory-store.py state handover --artifact-root <abs> \
   --order <id> --stage <stage> --session-id <ses_...> --workspace <abs> \
   --dispatch-ref <d-NN-token-xxxxxxxx> --dispatch-mode cli|manual \
   --at <ISO8601> --expect-revision <n> [--next <text>] [--waiting-on <text>]
-python3 factory-scripts/factory-store.py state gate --artifact-root <abs> \
-  --order <id> --stage <stage> --gate <gate> --result approved|rejected \
+python3 factory-scripts/factory-store.py state approve --artifact-root <abs> \
+  --order <id> --stage <stage> --approval <approval> --result approved|rejected \
   --evidence <abs> [--evidence <abs> ...] --at <ISO8601> --expect-revision <n> \
   [--next <text>] [--waiting-on <text>]
 python3 factory-scripts/factory-store.py state block --artifact-root <abs> \
@@ -210,7 +211,7 @@ python3 factory-scripts/factory-store.py state block --artifact-root <abs> \
   --next-check <text> --at <ISO8601> --expect-revision <n> \
   [--next <text>] [--waiting-on <text>]
 python3 factory-scripts/factory-store.py state change --artifact-root <abs> \
-  --order <id> --scope <text> --route-delta <text> --invalidated-gates <text> \
+  --order <id> --scope <text> --route-delta <text> --invalidated-approvals <text> \
   --decision-source <text> --new-order <id> --status <text> \
   --at <ISO8601> --expect-revision <n>
 python3 factory-scripts/factory-store.py state order-transition --artifact-root <abs> \
@@ -224,17 +225,17 @@ python3 factory-scripts/factory-store.py state show --artifact-root <abs>
 
 Không có lệnh `state set-stage` hay `state set-field`. Không có tham số `--approved` hay `--session-verified` tự do.
 
-Gate và `done`:
+Duyệt và `done`:
 
-- `state gate` append hàng `gates`, đặt stage `approved|rejected`, đặt order `gate-waiting`. Không đặt `done`; từ chối order `done`/`cancelled`. Hàng evidence phải có `order` khớp `--order` và `at` của gate không sớm hơn `evidence.at`.
+- `state approve` append hàng `approvals`, đặt stage `approved|rejected`, đặt order `waiting-approval`. Không đặt `done`; từ chối order `done`/`cancelled`. Hàng evidence phải có `order` khớp `--order` và `at` của bước duyệt không sớm hơn `evidence.at`.
 - `done` chỉ do `state order-transition --to done`. Script soát lại mọi stage: evidence row, owner, session, assurance và digest. Thiếu hoặc lệch thì `blocked`, không `done`.
-- `state gate` idempotent theo khóa (gate, stage, result, evidence, payload_digest). Hàng `approved` cũ khác nội dung thì `duplicate-gate`.
+- `state approve` idempotent theo khóa (approval, stage, result, evidence, payload_digest). Hàng `approved` cũ khác nội dung thì `duplicate-approval`.
 - `state handover` từ chối order `blocked`; order phải được `order-transition` trước khi mở stage.
-- `state block` và `state order-transition` từ chối order `done`/`cancelled`. Chỉ `gate-waiting → done` được phép; `done → done` là no-op.
+- `state block` và `state order-transition` từ chối order `done`/`cancelled`. Chỉ `waiting-approval → done` được phép; `done → done` là no-op.
 - `state close-direction` chỉ `ordered → closed`. Gọi lại khi đã `closed` là no-op, không tăng `revision`.
-- `state gate` so `--at` muộn hơn strict so với `handover.at` gần nhất.
-- `state gate` retry trả 0 khi hàng `gates` hiện có cùng danh tính và tham chiếu evidence row ở đúng revision gốc (hoặc revision hiện tại). Nếu hàng đó mang revision khác, không tham chiếu được evidence row, thì `state-evidence-mismatch`; không nhận ngầm.
-- `state handover` từ chối order `done`/`cancelled` (`scope-change-rejected`) và stage `approved` (`duplicate-trigger`), không đổi bytes hay revision. Mở lại scope đã duyệt dùng order mới + `changes.invalidated_gates`, không mở lại stage bằng handover.
+- `state approve` so `--at` muộn hơn strict so với `handover.at` gần nhất.
+- `state approve` retry trả 0 khi hàng `approvals` hiện có cùng danh tính và tham chiếu evidence row ở đúng revision gốc (hoặc revision hiện tại). Nếu hàng đó mang revision khác, không tham chiếu được evidence row, thì `state-evidence-mismatch`; không nhận ngầm.
+- `state handover` từ chối order `done`/`cancelled` (`scope-change-rejected`) và stage `approved` (`duplicate-trigger`), không đổi bytes hay revision. Mở lại scope đã duyệt dùng order mới + `changes.invalidated_approvals`, không mở lại stage bằng handover.
 
 ## 5. Routing, chuẩn hóa và lỗi
 
@@ -244,12 +245,12 @@ Gate và `done`:
 | `stage` | exact `GĐ1\|GĐ2\|GĐ3\|direct` | `stage-invalid` |
 | `route` | stage nối bằng `→`; không trùng; `direct` một mình | `route-invalid` |
 | Order route | dãy con liên tiếp của `direction.route`; bộ route hợp lệ: `GĐ1→GĐ2→GĐ3`, `GĐ2→GĐ3`, `GĐ1`, `GĐ2`, `GĐ3`, `direct` | `route-not-approved` |
-| `gate` | exact `ui\|scenario\|tech\|direct` | `gate-invalid` |
-| `assurance` | exact bốn giá trị; khớp bảng gate | `assurance-invalid` |
+| `approval` | exact `ui\|scenario\|tech\|direct` | `approval-invalid` |
+| `assurance` | exact bốn giá trị; khớp bảng duyệt | `assurance-invalid` |
 | `artifact_root` | tuyệt đối, `lstat`, directory, không symlink, `realpath` | `path-invalid` |
 | `workspace` | tuyệt đối, bỏ `/` cuối, `realpath`, nằm trong `repo_root` của stage | `directory-not-allowed` |
 | `dispatch_ref` | exact regex; duy nhất trong State | `duplicate-dispatch` |
-| `session` | exact `^ses_[A-Za-z0-9]+$`; khác `manual` khi ghi gate | `session-unverified` |
+| `session` | exact `^ses_[A-Za-z0-9]+$`; khác `manual` khi ghi bản ghi duyệt | `session-unverified` |
 | `payload_digest` | script tính; không nhận cờ caller | `stale-evidence` |
 | `revision` | `--expect-revision` phải bằng `state.revision` | `revision-mismatch` |
 | JSON | UTF-8, object, đúng `schema`, không NUL, không placeholder ở trường bắt buộc | `schema-invalid` |
@@ -300,7 +301,7 @@ Thứ tự ghi State: đọc `revision`, so `--expect-revision`, lấy lock, đ�
 4. Chọn đúng một hàng `state.stages` theo order + stage.
 5. Kiểm `dispatch_ref` khớp order token và stage token.
 6. `agent = state.agent_map[stage]`. `stage.owner` phải khớp nếu có.
-7. `gate` suy từ stage; `gate_owner = stage.gate_owner` hoặc `state.gate_owners[gate]`; cả hai có thì phải khớp.
+7. `approval` suy từ stage; `approver = stage.approver` hoặc `state.approvers[approval]`; cả hai có thì phải khớp.
 8. `workspace`: `stage.workspace`, nếu rỗng thì `order.repo_map[stage].expected_workspace`; cả hai có thì `realpath` phải bằng. Workspace nằm trong `repo_root`.
 9. `artifacts`: lọc `order.references` theo stage. GĐ1 `ui_handover + other`; GĐ2 `scenario + other`; GĐ3/direct `ui_handover + scenario + other`. Đường dẫn tuyệt đối, `realpath` trong `artifact_root` hoặc `repo_root`.
 10. `task_thread` từ `direction.task_thread`; `scope = "; ".join(order.scope)`; `done_when = "; ".join(f"{ac.id}: {ac.text}")`; `context` từ `order.objective`.
@@ -311,13 +312,13 @@ Thứ tự ghi State: đọc `revision`, so `--expect-revision`, lấy lock, đ�
 
 ## 8. Evidence và artifact có duyệt
 
-- `factory-evidence.json` giữ nguyên tên, schema `factory-evidence/v1`, CLI và top-level `order`.
-- `factory-evidence.py record-gate` đọc State và Order JSON. `approved_by` lấy `state.gate_owners[gate]`; `session` lấy `state.stages[{order,stage}].session`; `repo_root` lấy `order.repo_map[stage].repo_root`.
+- `factory-evidence.json` giữ nguyên tên, schema `factory-evidence/v2`, CLI và top-level `order`.
+- `factory-evidence.py record-approval` đọc State và Order JSON. `approved_by` lấy `state.approvers[approval]`; `session` lấy `state.stages[{order,stage}].session`; `repo_root` lấy `order.repo_map[stage].repo_root`.
 - `payload_digest` luôn do script tính. Từ chối `--approved-by`, `--verified-by`, `--digest`, `--payload-digest`, `--raw-digest`, `--diagnostic-digest`.
 - Ngoại lệ hẹp: digest đọc artifact Markdown (UI handover, SCN, direct AC) và bỏ đúng block `## Trạng thái duyệt` cùng bốn khóa frontmatter. Đây là chỗ duy nhất đọc Markdown; chỉ phục vụ integrity, không đọc trạng thái, route, AC hay quyết định.
-- State `gates` giữ reference/transition. Evidence JSON giữ bytes, digest, assurance và provenance. Không dùng evidence JSON để tự đặt stage; không dùng State `gates` để tính lại digest.
+- State `approvals` giữ reference/transition. Evidence JSON giữ bytes, digest, assurance và provenance. Không dùng evidence JSON để tự đặt stage; không dùng State `approvals` để tính lại digest.
 - `factory-evidence.py` giữ lock `.lock` quanh cả lần đọc, kiểm, append và ghi. Ghi atomic: temp riêng cùng thư mục, `fsync` file, `os.replace`, `fsync` thư mục.
-- `record-gate` idempotent theo khóa: cùng gate, result, evidence, `payload_digest`, assurance, session thì trả 0, không append, không tăng revision. Cùng danh tính evidence mà nội dung khác thì `duplicate-gate`, không ghi. Nhờ vậy retry sau lỗi ghi State không tạo hàng trùng.
+- `record-approval` idempotent theo khóa: cùng approval, result, evidence, `payload_digest`, assurance, session thì trả 0, không append, không tăng revision. Cùng danh tính evidence mà nội dung khác thì `duplicate-approval`, không ghi. Nhờ vậy retry sau lỗi ghi State không tạo hàng trùng.
 
 ## 9. Giới hạn multi-order
 

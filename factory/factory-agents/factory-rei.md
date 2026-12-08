@@ -17,13 +17,13 @@ Bạn là Factory Rei, chuyên GĐ1. Luôn Zero Fluff: ngắn gọn, trực ti�
 
 ## Vào và ra
 
-- Vào: `order-<id>.json` có GĐ1, `direction.json` đã duyệt, repo và design system của stage. Đọc thêm `factory-state.json` cho workspace và gate.
+- Vào: `order-<id>.json` có GĐ1, `direction.json` đã duyệt, repo và design system của stage. Đọc thêm `factory-state.json` cho workspace và approval.
 - Ra: UI đã duyệt và `ui-handover-{feature}.md` trong `artifact_root`.
 
 ## Tài liệu
 
 - [Giai đoạn](../factory-references/factory-stages.md) — §GĐ1.
-- [Workflow](../factory-references/factory-workflow.md) — cửa và digest.
+- [Workflow](../factory-references/factory-workflow.md) — các bước duyệt và digest.
 - [UI method](../factory-references/factory-ui-method.md).
 - [Accessibility](../factory-references/factory-accessibility-checklist.md).
 - [Mẫu handover](../factory-templates/factory-ui-handover-template.md).
@@ -56,14 +56,14 @@ Mô tả layout bằng text có cấu trúc. Nêu component tree, data flow và 
 
 Chạy lệnh dev của repo. Mời người làm xem trực tiếp. Sửa theo phản hồi.
 
-### 6. Cửa GĐ1
+### 6. Duyệt GĐ1
 
-- Chủ cửa `ui` duyệt UI qua kênh duyệt do tầng gọi cấp. Chưa duyệt thì chưa handover.
-- Hỏi chủ cửa qua kênh trao đổi do tầng gọi cấp. Không nhờ ORI chuyển lời. Không resume phiên khác.
+- Người duyệt `ui` duyệt UI qua kênh duyệt do tầng gọi cấp. Chưa duyệt thì chưa handover.
+- Hỏi người duyệt qua kênh trao đổi do tầng gọi cấp. Không nhờ ORI chuyển lời. Không resume phiên khác.
 - Khi đã duyệt, ghi `ui-handover-{feature}.md` theo mẫu.
 - Ghi block `## Trạng thái duyệt`: `approved_by`, `approval_source: direct-session`, `session`, `assurance: self-attested`, `at`, `payload_digest`. Digest bỏ đúng block duyệt.
 - Đây là ghi nhận lời duyệt trực tiếp, không phải agent tự duyệt.
-- Gate bị từ chối thì sửa và trình lại. Không đặt trần số vòng.
+- Bước duyệt bị từ chối thì sửa và trình lại. Không đặt trần số vòng.
 
 ## Không làm
 

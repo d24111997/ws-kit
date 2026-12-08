@@ -4,7 +4,7 @@
 > Chỉ trình duyệt khi đủ 9 mục bắt buộc: §1 đến §9. §10 là tùy chọn.
 > Đường dẫn: `<artifact_root>/direction.md`; `artifact_root` tuyệt đối, do phạm vi cung cấp.
 > `direction.md` là bản biên tập cho người đọc. Dữ liệu máy nằm trong `<artifact_root>/direction.json`; script không parse file này.
-> Route, gates và quyết định CỬA 1 ghi bằng `factory-store.py direction init|approve`. Sau khi tạo đơn, `factory-state.json` là bản chuẩn.
+> Route, các bước duyệt và quyết định duyệt định hướng ghi bằng `factory-store.py direction init|approve`. Sau khi tạo đơn, `factory-state.json` là bản chuẩn.
 
 ## 1. Yêu cầu ban đầu
 
@@ -36,16 +36,16 @@
 - Vì sao route này: `<...>`
 - Route không UI hợp lệ. Không tự thêm UI hoặc scenario cho route đã bỏ.
 
-Bảng chủ cửa đề xuất:
+Bảng người duyệt đề xuất:
 
-| Stage | Gate | `gate_owner` |
+| Stage | Approval | `approver` |
 |---|---|---|
 | GĐ1 | `ui` | `<người làm>` |
 | GĐ2 | `scenario` | `<người làm>` |
 | GĐ3 | `tech` | `factory-ori` |
 | direct | `direct` | `<người làm>` |
 
-Chủ cửa ghi vào `direction.json.gate_owners` lúc `direction init` và được `state init` sao chép sang `factory-state.json`. Sau đó `state.gate_owners` là nguồn chuẩn. Đổi chủ cửa là ghi lại State. Không sửa prompt agent.
+Người duyệt ghi vào `direction.json.approvers` lúc `direction init` và được `state init` sao chép sang `factory-state.json`. Sau đó `state.approvers` là nguồn chuẩn. Đổi người duyệt là ghi lại State. Không sửa prompt agent.
 
 ## 7. Quyết định của người dùng
 
@@ -61,7 +61,7 @@ Chủ cửa ghi vào `direction.json.gate_owners` lúc `direction init` và đư
 - Ghi chú: `<...>`
 - Thời điểm: `<ISO8601>`
 
-> CỬA 1 không có trường `session`. CỬA 1 không có hàng `Gates`.
+> Bước duyệt định hướng không có trường `session`. Bước này không có hàng `approvals`.
 
 ## 8. Bước tiếp
 

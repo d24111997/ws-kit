@@ -22,7 +22,7 @@ tags:
 | `01_Project/` | Tổng quan dự án, tech stack |
 | `02_Architecture/` | System architecture, DB schema, API contract, ADRs |
 | `<khu vực testing>/` | Test docs của repo — **đặt tên theo dự án** (`testing/`, `00_Testing/`… tên tuỳ repo) và khai đúng tên ở đây |
-| `plans/<task>/` (docs nội bộ; Factory Z dùng `artifact_root` **tuyệt đối**) | Artifact của task: `plan.md` · `plan-context.md` · report · `subagent-registry.json` · handover giữa giai đoạn · `direction.md` · `order-*.md` · `factory-state.md` (**chỉ ORI ghi**) · `handoff-<stage>-<dispatch_ref>.txt` (**absolute**; chủ cửa là dữ liệu trong state) |
+| `plans/<task>/` (docs nội bộ; Factory Z dùng `artifact_root` **tuyệt đối**) | Artifact của task: `plan.md` · `plan-context.md` · report · `subagent-registry.json` · handover giữa giai đoạn · `direction.md` · `order-*.md` · `factory-state.md` (**chỉ ORI ghi**) · `handoff-<stage>-<dispatch_ref>.txt` (**absolute**; người duyệt là dữ liệu trong state) |
 | `_templates/` | Template tài liệu (note, ADR, overview-doc) |
 | `_diagrams/` | Sơ đồ (export) |
 | `_Index.md` | MOC — danh sách toàn bộ file trong docs repo |
@@ -36,7 +36,7 @@ tags:
 ## 2. Quy trình làm việc
 
 - **Dùng TMS** — hướng dẫn ở `GET https://<tms-host>/guide` (công khai, markdown): tool, đường vào, key, mã lỗi.
-- **Cách làm việc** — nhận task → làm rõ → các phase → chốt quyết định — do bộ agent + skill của `ws-kit` thực thi (`agents/` · `skills/task-lifecycle` · `skills/discuss-*`), không nằm trong docs repo.
+- **Cách làm việc** — nhận task → làm rõ → các phase → chốt quyết định — do bộ agent + skill của `ws-kit` thực thi (`agents/` · `factory/factory-skills` · `skills/discuss-*`), không nằm trong docs repo.
 - **Task · quyết định · thảo luận** sống trong store của TMS; docs repo giữ tài liệu của dự án.
 - **Backlog · known issue · bug** — không có template trong kit; tự chọn chỗ lưu (TMS hoặc file trong docs repo).
 - Không chép nội dung guide của TMS vào docs repo; đổi cách dùng TMS thì sửa guide.

@@ -20,8 +20,8 @@ DATA = {
     "stage": "GĐ1",
     "dispatch_ref": "d-07-gd1-abcd1234",
     "route": "GĐ1→GĐ2→GĐ3",
-    "gate": "ui",
-    "gate_owner": "người làm",
+    "approval": "ui",
+    "approver": "người làm",
     "exchange_channel": "session-chat",
     "approval_channel": "session-chat",
     "agent": "factory-rei",
@@ -31,8 +31,8 @@ DATA = {
     "order_file": "/tmp/factory-artifacts/t237/order-07-ui-shell.md",
     "artifacts": "/tmp/factory-artifacts/t237/design.md, /tmp/factory-workspaces/t237-fe/src/App.tsx",
     "task_thread": "T-237 / TH-82",
-    "scope": "UI shell duyệt bởi chủ cửa ui",
-    "done_when": "chủ cửa duyệt UI và ghi approval",
+    "scope": "UI shell do người duyệt UI duyệt",
+    "done_when": "người duyệt UI duyệt UI và ghi bản ghi duyệt",
     "context": "- mục tiêu: dựng UI shell\n- đầu vào: direction đã duyệt\n- việc phải xong: màn hình chính + trạng thái",
 }
 
@@ -73,8 +73,8 @@ class RenderStageBriefTest(unittest.TestCase):
                 "scope", "done_when", "exchange_channel", "approval_channel",
             ):
                 self.assertIn(f"{key}: {DATA[key]}", text)
-            self.assertIn("gate: ui", text)
-            self.assertIn(DATA["gate_owner"], text)
+            self.assertIn("approval: ui", text)
+            self.assertIn(DATA["approver"], text)
             self.assertNotIn("{{", text)
             self.assertNotEqual(DATA["artifact_root"], DATA["workspace"])
 

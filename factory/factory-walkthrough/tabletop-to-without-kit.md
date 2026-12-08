@@ -8,7 +8,7 @@ Order GĐ3 TO. Profile có đủ 6 agent subagent Factory. Gói không dùng reg
 
 ## Bước
 
-1. `factory-jack` xác nhận order, stage, gate, workspace, repo, branch và base branch.
+1. `factory-jack` xác nhận order, stage, approval, workspace, repo, branch và base branch.
 2. Triage là TO vì chạm `auth`.
 3. `factory-planner` tạo `plan.md`. Người làm duyệt plan.
 4. `factory-jack` ghi `plan-approved` vào `factory-evidence.json` mục `history`.
@@ -17,18 +17,18 @@ Order GĐ3 TO. Profile có đủ 6 agent subagent Factory. Gói không dùng reg
 7. `factory-test-engineer` trả PASS, ghi `test-coverage-1.md`.
 8. `factory-code-reviewer` và `factory-security-auditor` chạy song song, trả PASS.
 9. `factory-jack` chạy verify: test, lint, type-check, build. Ghi test run.
-10. `factory-ori` đọc evidence, ghi `Gates` với `assurance: lifecycle-gates`.
+10. `factory-ori` đọc evidence, ghi `approvals` với `assurance: lifecycle-approvals`.
 
-## Cửa
+## Duyệt
 
-PLAN, IMPL-REVIEW, QA, REVIEW, SECURITY, VERIFY, GATE.
+PLAN, IMPL-REVIEW, QA, REVIEW, SECURITY, VERIFY, DUYỆT.
 
 ## Kết quả mong đợi
 
 - Không có registry của kit.
 - Session resume nằm trong `factory-sessions.json`.
 - Test run nằm trong `factory-test-runs.json`.
-- `Gates` do `factory-ori` ghi, `approved_by` là `factory-ori`.
+- `approvals` do `factory-ori` ghi, `approved_by` là `factory-ori`.
 
 ## Điểm dừng
 
@@ -44,5 +44,5 @@ PLAN, IMPL-REVIEW, QA, REVIEW, SECURITY, VERIFY, GATE.
 | Plan được người làm duyệt |  |  |
 | REVIEW và SECURITY cùng snapshot |  |  |
 | Ba kho runtime tách biệt |  |  |
-| `Gates` dùng `lifecycle-gates` |  |  |
+| `approvals` dùng `lifecycle-approvals` |  |  |
 | Không gọi registry kit |  |  |

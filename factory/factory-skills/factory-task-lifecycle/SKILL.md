@@ -14,13 +14,13 @@ Dùng khi `factory-jack` nhận một order GĐ3 TO. Skill giữ thứ tự phas
 Máy móc đi kèm:
 
 - Session resume: [Factory sessions](../../factory-references/factory-sessions.md).
-- Cửa review: skill `factory-re-verify-loop`.
+- Bước review: skill `factory-re-verify-loop`.
 - Test run: [Factory test-run](../../factory-references/factory-test-runs.md).
 - Context: [Factory context loading](../../factory-references/factory-context-loading.md).
 
 ## Điều kiện vào
 
-- Stage Brief hợp lệ: order, stage, route, gate, workspace.
+- Stage Brief hợp lệ: order, stage, route, approval, workspace.
 - `plan.md` đã được người làm duyệt, hoặc phase PLAN sắp chạy.
 - `factory-evidence.json`, `factory-sessions.json`, `factory-test-runs.json` đã init trong `artifact_root`.
 - Agent cần dùng có trong profile. Thiếu role thì `blocked: agent-not-allowed`.
@@ -90,6 +90,6 @@ Máy móc đi kèm:
 - Không qua phase khi chưa có PASS từ subagent của phase đó.
 - Không bỏ phase vì "thay đổi nhỏ". Nếu triage NHỎ thì không dùng skill này.
 - Vùng nhạy cảm luôn TO: `auth`, credential/secret, payment, migration hoặc phá huỷ dữ liệu, hạ tầng.
-- Không tự ghi `gates`. `factory-ori` soát evidence và ghi `gates` qua `factory-store.py state gate`.
+- Không tự ghi `approvals`. `factory-ori` soát evidence và ghi `approvals` qua `factory-store.py state approve`.
 - Không chuyển lời giữa các phiên.
 - Không commit, không push, không thay đổi cấu hình máy.

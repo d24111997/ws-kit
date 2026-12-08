@@ -11,7 +11,7 @@ Dùng khi cần đối soát độc lập một phiên đã mở cho đúng mộ
 
 Chỉ dùng khi Adapter chưa trả `session-verified` cho `dispatch_ref` đó. Nếu Adapter đã trả, dùng kết quả đó và không đối soát lại.
 
-Skill chỉ đọc và trả kết quả. Không mở, resume hoặc thử lại phiên. Không đọc transcript, messages hay output của tool. Không ghi `factory-state.json`, `handover` hoặc `gates`. Không đổi route hay phạm vi.
+Skill chỉ đọc và trả kết quả. Không mở, resume hoặc thử lại phiên. Không đọc transcript, messages hay output của tool. Không ghi `factory-state.json`, `handover` hoặc `approvals`. Không đổi route hay phạm vi.
 
 ## Quy trình
 

@@ -74,10 +74,10 @@ Agent cần cấu hình reasoning/nhiệt độ thì khai thành **biến thể 
 
 | Biến thể | Ai dùng | Ý định |
 |---|---|---|
-| `#high` | planner · impl-reviewer · code-reviewer · test-engineer · security-auditor | reasoning cao, nhiệt độ thấp — việc cần chính xác |
-| `#high-warm` | developer | reasoning cao, ấm hơn — viết code |
-| `#warm` | jack · anna · bard · liuliu | mặc định |
-| `#creative` | rei | sáng tạo |
+| `#high` | factory-planner · factory-impl-reviewer · factory-code-reviewer · factory-test-engineer · factory-security-auditor | reasoning cao, nhiệt độ thấp — việc cần chính xác |
+| `#high-warm` | factory-developer | reasoning cao, ấm hơn — viết code |
+| `#warm` | factory-jack · anna · factory-bard · liuliu | mặc định |
+| `#creative` | factory-rei | sáng tạo |
 
 Đây là **thiết kế của kit**, không phải yêu cầu của client: tên biến thể bạn tự đặt, miễn agent trỏ đúng tên. Provider không nhận một khoá con nào đó thì bỏ khoá ấy; phần còn lại vẫn chạy.
 
@@ -98,11 +98,11 @@ Muốn thử Code Mode: bật cho **một** server, rồi sửa cách agent gọ
 Client đọc những thứ này từ những chỗ nó quy định — không phải từ kit. Điều cần biết:
 
 - **Agent**: frontmatter khai `description`, `mode`, `permissions`; **không** khai `model` trong kit (provider/model/variant là của máy — xem dưới). Field cũ của phiên bản trước (`temperature`, `tools`, `prompt`, `maxSteps`…) không dùng nữa; tên field đổi thì theo docs upstream.
-- **Primary agent của Factory Z**: `ori` mở phiên giai đoạn, ghi state và soát bằng chứng GĐ3. Nối agent vào `~/.config/opencode/agents/`. Nối [các reference của Factory Z](../factory-readme.md#nạp-tài-liệu-cho-agent) theo hướng dẫn trong README. Nạp `factory-handoff` qua skills path. Kit **không tự nạp** các file này.
-- **Pilot Factory Z**: ORI mở phiên giai đoạn bằng **CLI + handoff ≤2 KB** (`opencode run --agent … --title … --format json`, foreground NDJSON). Parse `sessionID` distinct/nonempty, đúng một, `^ses_[A-Za-z0-9]+$`; rồi đúng một lần `cd "$WORKSPACE" && opencode api get /api/session/<validated-session-id>` (default server, không extra flags/headers/body/params, không `messages`/tools) verify `data.id`/`data.agent`/`data.location.directory`/`data.title`. Thiếu/lệch → `session-unverified`, dừng/báo, không retry/lookup lần hai; manual chỉ khi chắc chắn chưa mở. Cấm `--auto`/`--server`/`--standalone`/`--fork`/`--archived`/`-c`/`--continue`/`-w`/`--worktree`/`--file`. Pilot CỬA 1/2/3 ghi `assurance: self-attested` — không phải independent verification. Không cấu hình tự wake/poll. Nhãn `pilot` chỉ gắn sau VERIFY có bằng chứng thật; trước đó tài liệu giữ `draft-for-approval`. Kit **không sửa config** cá nhân.
+- **Primary agent của Factory Z**: `factory-ori` (`factory/factory-agents/factory-ori.md`) mở phiên giai đoạn, ghi state và soát bằng chứng GĐ3. Nối agent vào `~/.config/opencode/agents/`. Nối [các reference của Factory Z](../factory/factory-readme.md) theo hướng dẫn trong README. Nạp `factory/factory-skills` qua skills path. Kit **không tự nạp** các file này.
+- **Pilot Factory Z**: ORI mở phiên giai đoạn bằng **CLI + handoff không trần kích thước** (`opencode run --agent … --title … --format json`, foreground NDJSON). Parse `sessionID` distinct/nonempty, đúng một, `^ses_[A-Za-z0-9]+$`; rồi đúng một lần `cd "$WORKSPACE" && opencode api get /api/session/<validated-session-id>` (default server, không extra flags/headers/body/params, không `messages`/tools) verify `data.id`/`data.agent`/`data.location.directory`/`data.title`. Thiếu/lệch → `session-unverified`, dừng/báo, không retry/lookup lần hai; manual chỉ khi chắc chắn chưa mở. Cấm `--auto`/`--server`/`--standalone`/`--fork`/`--archived`/`-c`/`--continue`/`-w`/`--worktree`/`--file`. Pilot ở các bước duyệt định hướng, UI và scenario ghi `assurance: self-attested` — không phải independent verification. Không cấu hình tự wake/poll. Nhãn `pilot` chỉ gắn sau VERIFY có bằng chứng thật; trước đó tài liệu giữ `draft-for-approval`. Kit **không sửa config** cá nhân.
 - **Symlink = chính sách đang chạy:** sau `/reload`, file trong kit là thứ agent đọc. Review diff trước khi reload; muốn ghim bản chạy thì checkout cố định.
 - **Model/variant thuộc config của máy**: `agents.<id>.model`. Đo 2026-11-21 trên v2: config merge vào agent định nghĩa bằng file (file thiếu `model` → config điền); nếu **cả hai** khai thì frontmatter thắng — nên kit để trống. Kit **không sửa config** cá nhân.
-- **Permission khi chạy `ori`:** kit chọn **không khai** `permissions` để người làm đặt theo máy (không phải N2 cấm — N2 chỉ cấm `model` và field cũ). Chạy agent dưới profile có `ask` cho bash/edit, `deny`/`ask` cho `external_directory`, để cửa fail-closed không chỉ là prose. Không tự sửa config cá nhân; đây là khuyến nghị vận hành.
+- **Permission khi chạy `ori`:** kit chọn **không khai** `permissions` để người làm đặt theo máy (không phải N2 cấm — N2 chỉ cấm `model` và field cũ). Chạy agent dưới profile có `ask` cho bash/edit, `deny`/`ask` cho `external_directory`, để cơ chế fail-closed không chỉ là prose. Không tự sửa config cá nhân; đây là khuyến nghị vận hành.
 - **Command**: frontmatter khai `description`, `agent`, `model`, `subagent`.
 - **Plugin**: file local, tự được nạp từ thư mục plugin; API của client đổi giữa các phiên bản → đối chiếu docs, đừng sửa mò.
 - **AGENTS.md**: hướng dẫn global cho LLM. Một số client chỉ đọc `AGENTS.md`, không fallback `CLAUDE.md`; khối `instructions` trong config có thể **không** được load — kiểm bằng cách hỏi agent một rule trong đó.

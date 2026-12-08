@@ -42,7 +42,7 @@ tags:
 
 ```yaml
 status: awaiting-approval   # draft | awaiting-approval | approved
-approved_by: [chủ cửa scenario]
+approved_by: [người duyệt scenario]
 approval_source: direct-session
 session: [id phiên thật; manual phải bind]
 assurance: self-attested
@@ -62,7 +62,7 @@ at: [ISO8601]
 | `priority` | `critical` → `high` → `medium` → `low` | Happy path = critical/high. Edge case = medium/low |
 | `type` | `happy-path` / `negative` / `edge-case` / `error-recovery` | |
 | `actor` | `guest` / `user` / `admin` / `system` | Customer feature = user. Webhook = system |
-| `status` | `draft` → `awaiting-approval` → `approved` | Mới tạo = draft. Chủ cửa duyệt thì approved |
+| `status` | `draft` → `awaiting-approval` → `approved` | Mới tạo = draft. Người duyệt scenario duyệt thì approved |
 | `matrix-ref` | `VM-ROW-1, VM-ROW-3` | Link tới row(s) trong validation matrix |
 | `tags` | 2-3 tags: feature + group + type | |
 

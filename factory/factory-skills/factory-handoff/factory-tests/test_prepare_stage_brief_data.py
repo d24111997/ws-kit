@@ -42,12 +42,12 @@ def write_fixture(tmp):
         "# Direction\n\n## 3. Phạm vi\n\n- KHÔNG được đọc\n", encoding="utf-8"
     )
     dump(direction_json, {
-        "schema": "factory-direction/v1",
+        "schema": "factory-direction/v2",
         "name": "ui-shell",
         "status": "approved-do",
         "created_by": "factory-ori",
         "route": "GĐ1→GĐ2→GĐ3",
-        "gate_owners": {"ui": "người làm", "scenario": "người làm",
+        "approvers": {"ui": "người làm", "scenario": "người làm",
                         "tech": "factory-ori", "direct": "người làm"},
         "task_thread": "T-237 / TH-82",
         "approval": {
@@ -85,14 +85,14 @@ def write_fixture(tmp):
         "created_at": AT,
     })
     dump(state, {
-        "schema": "factory-state/v2",
+        "schema": "factory-state/v3",
         "artifact_root": str(artifacts),
         "direction": str(direction_md),
         "direction_metadata": str(direction_json),
         "direction_status": "ordered",
         "agent_map": {"GĐ1": "factory-rei", "GĐ2": "factory-bard",
                       "GĐ3": "factory-jack", "direct": "factory-jack"},
-        "gate_owners": {"ui": "người làm", "scenario": "người làm",
+        "approvers": {"ui": "người làm", "scenario": "người làm",
                         "tech": "factory-ori", "direct": "người làm"},
         "channels": {"exchange": "session-chat", "approval": "session-chat"},
         "revision": 1,
@@ -106,19 +106,19 @@ def write_fixture(tmp):
             {"order": "order-07-ui-shell", "stage": "GĐ1", "status": "pending",
              "owner": "factory-rei", "session": "", "workspace": str(fe),
              "dispatch_ref": "", "dispatch_mode": "", "session_verified": False,
-             "gate": "ui", "gate_owner": "người làm", "waiting_on": "", "updated_at": AT},
+             "approval": "ui", "approver": "người làm", "waiting_on": "", "updated_at": AT},
             {"order": "order-07-ui-shell", "stage": "GĐ2", "status": "pending",
              "owner": "factory-bard", "session": "", "workspace": str(docs),
              "dispatch_ref": "", "dispatch_mode": "", "session_verified": False,
-             "gate": "scenario", "gate_owner": "người làm", "waiting_on": "", "updated_at": AT},
+             "approval": "scenario", "approver": "người làm", "waiting_on": "", "updated_at": AT},
             {"order": "order-07-ui-shell", "stage": "GĐ3", "status": "pending",
              "owner": "factory-jack", "session": "", "workspace": str(fe),
              "dispatch_ref": "", "dispatch_mode": "", "session_verified": False,
-             "gate": "tech", "gate_owner": "factory-ori", "waiting_on": "", "updated_at": AT},
+             "approval": "tech", "approver": "factory-ori", "waiting_on": "", "updated_at": AT},
         ],
         "handover": [],
         "blocked": [],
-        "gates": [],
+        "approvals": [],
         "changes": [],
     })
     return {"root": root, "artifacts": artifacts, "fe": fe, "docs": docs,
@@ -161,8 +161,8 @@ class PrepareStageBriefDataTest(unittest.TestCase):
             self.assertEqual(data["stage"], "GĐ1")
             self.assertEqual(data["dispatch_ref"], "d-07-gd1-abcd1234")
             self.assertEqual(data["route"], "GĐ1→GĐ2→GĐ3")
-            self.assertEqual(data["gate"], "ui")
-            self.assertEqual(data["gate_owner"], "người làm")
+            self.assertEqual(data["approval"], "ui")
+            self.assertEqual(data["approver"], "người làm")
             self.assertEqual(data["exchange_channel"], "session-chat")
             self.assertEqual(data["approval_channel"], "session-chat")
             self.assertEqual(data["agent"], "factory-rei")
@@ -271,7 +271,7 @@ class PrepareStageBriefDataTest(unittest.TestCase):
             paths = write_fixture(tmp)
             _, data = self.build(paths, stage="GĐ2")
             self.assertEqual(data["agent"], "factory-bard")
-            self.assertEqual(data["gate"], "scenario")
+            self.assertEqual(data["approval"], "scenario")
             self.assertEqual(data["workspace"], str(paths["docs"].resolve()))
             self.assertEqual(
                 data["artifacts"],
@@ -279,13 +279,13 @@ class PrepareStageBriefDataTest(unittest.TestCase):
                 f"{paths['artifacts'].resolve()}/design.md",
             )
 
-    def test_gd3_uses_jack_ori_gate_and_all_artifacts(self):
+    def test_gd3_uses_jack_ori_approval_and_all_artifacts(self):
         with tempfile.TemporaryDirectory() as tmp:
             paths = write_fixture(tmp)
             _, data = self.build(paths, stage="GĐ3")
             self.assertEqual(data["agent"], "factory-jack")
-            self.assertEqual(data["gate"], "tech")
-            self.assertEqual(data["gate_owner"], "factory-ori")
+            self.assertEqual(data["approval"], "tech")
+            self.assertEqual(data["approver"], "factory-ori")
             self.assertEqual(
                 data["artifacts"],
                 f"{paths['artifacts'].resolve()}/ui-handover-main.md, "
@@ -293,7 +293,7 @@ class PrepareStageBriefDataTest(unittest.TestCase):
                 f"{paths['artifacts'].resolve()}/design.md",
             )
 
-    def test_direct_stage_uses_direct_gate(self):
+    def test_direct_stage_uses_direct_approval(self):
         with tempfile.TemporaryDirectory() as tmp:
             paths = write_fixture(tmp)
             state = load(paths["state"])
@@ -301,7 +301,7 @@ class PrepareStageBriefDataTest(unittest.TestCase):
                 "order": "order-07-ui-shell", "stage": "direct", "status": "pending",
                 "owner": "factory-jack", "session": "", "workspace": str(paths["fe"]),
                 "dispatch_ref": "", "dispatch_mode": "", "session_verified": False,
-                "gate": "direct", "gate_owner": "người làm", "waiting_on": "", "updated_at": AT,
+                "approval": "direct", "approver": "người làm", "waiting_on": "", "updated_at": AT,
             }]
             order = load(paths["order"])
             order["route"] = "direct"
@@ -310,7 +310,7 @@ class PrepareStageBriefDataTest(unittest.TestCase):
             dump(paths["order"], order)
             dump(paths["state"], state)
             _, data = self.build(paths, stage="direct")
-            self.assertEqual(data["gate"], "direct")
+            self.assertEqual(data["approval"], "direct")
             self.assertEqual(data["agent"], "factory-jack")
             self.assertEqual(
                 data["artifacts"],

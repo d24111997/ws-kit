@@ -1,10 +1,10 @@
 # Session resume — `factory-sessions.json`
 
-> Chỉ `factory-jack` ghi file này, qua `factory-sessions.py`. Không dùng file này làm bằng chứng Gate. File nằm trong `artifact_root`.
+> Chỉ `factory-jack` ghi file này, qua `factory-sessions.py`. Không dùng file này làm bằng chứng duyệt. File nằm trong `artifact_root`.
 
 ## Mục đích
 
-Giữ `session_id`, `round` và `status` của subagent để resume. Không giữ Gate evidence. Không giữ test run.
+Giữ `session_id`, `round` và `status` của subagent để resume. Không giữ bản ghi duyệt. Không giữ test run.
 
 ## Schema `factory-sessions/v1`
 
@@ -26,7 +26,7 @@ Giữ `session_id`, `round` và `status` của subagent để resume. Không gi�
 
 ## Luật
 
-- Chỉ có `subagents`. Không có `gates`, không có `runs`.
+- Chỉ có `subagents`. Không có `approvals`, không có `runs`.
 - Agent ID phải bắt đầu `factory-`.
 - `session_id` khớp `^ses_[A-Za-z0-9]+$`.
 - Status: `pending`, `active`, `done`, `fix-required`.

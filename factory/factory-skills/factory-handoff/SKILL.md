@@ -24,8 +24,8 @@ Dùng khi người làm nhắc Factory ORI mở **phiên riêng cho một Stage*
    - **Route:** đọc `route` trong order JSON. State không có `route`; script kiểm `state.orders[].file` trùng đường dẫn order đã truyền.
    - **Agent:** lấy từ `agent_map[stage]`. Nếu `stages[].owner` khác agent đó, dừng.
    - **Workspace:** dùng `stages[].workspace`. Nếu trống, dùng `repo_map[stage].expected_workspace` của order. Nếu cả hai có giá trị, chúng phải khớp.
-   - **Gate:** suy từ stage. `stages[].gate` phải khớp.
-   - **Gate owner:** dùng `stages[].gate_owner`. Nếu trống, dùng `gate_owners[gate]`. Nếu cả hai có giá trị, chúng phải khớp.
+   - **Duyệt:** suy từ stage. `stages[].approval` phải khớp.
+   - **Người duyệt:** dùng `stages[].approver`. Nếu trống, dùng `approvers[approval]`. Nếu cả hai có giá trị, chúng phải khớp.
    - **Kênh:** đọc `channels.exchange` và `channels.approval` trong state. Stage Brief chép thành `exchange_channel` và `approval_channel`. Thiếu, sai kiểu, rỗng hoặc placeholder thì dừng.
    - **Phụ thuộc:** đọc `depends_on` trong order JSON và trạng thái order trong state để kiểm C3.
    - Các trường còn lại lấy từ order JSON, state JSON và `direction.json`.
@@ -37,10 +37,10 @@ Dùng khi người làm nhắc Factory ORI mở **phiên riêng cho một Stage*
    - [ ] **C1 · Không phải phiên con lifecycle.** Đạt khi stage cần một phiên primary riêng. Với phiên con có resume theo `sessionID`, dùng `subagent` thay cho skill này.
    - [ ] **C2 · Có lời nhắc của người làm.** Đạt khi người làm nhắc mở phiên trong lượt này, tại phiên ORI. Không suy từ lịch sử. Chưa có thì báo `waiting_on: human` và không mở phiên.
    - [ ] **C3 · Order và phụ thuộc hợp lệ.** `order` khớp toàn bộ `^order-([0-9]{2})-[a-z0-9-]+$`. Mọi phụ thuộc `done`. Không đạt: `blocked: dependency` hoặc `missing-info`.
-   - [ ] **C4 · Gate đã đến và agent được phép.** Stage đã đến gate. Agent có trong `agent_map`. Không đạt: `blocked: gate-not-ready` hoặc `agent-not-allowed`.
+   - [ ] **C4 · Bước duyệt đã đến và agent được phép.** Stage đã đến lúc duyệt. Agent có trong `agent_map`. Không đạt: `blocked: approval-not-ready` hoặc `agent-not-allowed`.
    - [ ] **C5 · Workspace đúng repo của stage.** `realpath` workspace nằm trong repo của stage. Không đạt: `blocked: directory-not-allowed`.
    - [ ] **C7 · Không mở trùng. Không chuyển lời.** Kiểm hàng `Stages` của cùng order và stage trước khi sinh `dispatch_ref`.
-     - Stage `in-progress` hoặc `gate-waiting`: báo `duplicate-trigger`. Nếu state đã có phiên, trả Session ID.
+     - Stage `in-progress` hoặc `waiting-approval`: báo `duplicate-trigger`. Nếu state đã có phiên, trả Session ID.
      - Lần mở trước chưa đối soát: dừng và chờ người làm. State không có Session ID không chứng minh chưa mở phiên.
      - Chỉ cần chuyển lời: dừng. Người làm trao đổi qua kênh trao đổi do tầng gọi cấp.
    - [ ] **C8 · Không đổi route hoặc phạm vi.** Nếu cần đổi, báo `scope-change-rejected` và hỏi người làm.
@@ -90,6 +90,8 @@ Dùng khi người làm nhắc Factory ORI mở **phiên riêng cho một Stage*
 
    Stage Brief có `exchange_channel` và `approval_channel`. Agent stage đọc hai trường này; thiếu thì dừng.
 
+   Brief không có trần kích thước. Không cắt, không rút gọn nội dung để vừa. Lỗi ghi hoặc thiếu chỗ thì dừng và báo chặn.
+
 7. **Kiểm Adapter (C6).** Kiểm Adapter có đủ `open`, `identify` và `inspect` theo [Factory harness](../../factory-references/factory-harness.md).
 
    - Thiếu năng lực: `manual-required`. Không gọi Adapter. Sang bước 9. Stage Brief đã có ở bước 6.
@@ -121,5 +123,5 @@ Dùng khi người làm nhắc Factory ORI mở **phiên riêng cho một Stage*
 
 - **Chắc chắn chưa có phiên:** ORI báo `manual-required` và gửi **đường dẫn tuyệt đối của Stage Brief đã tạo ở bước 6**. Người làm mở phiên.
 - **Chưa rõ đã có phiên hay chưa:** dừng để đối soát. Không đề nghị mở thêm.
-- **Sau khi người làm mở phiên:** dùng [`factory-check-manual-evidence`](../factory-check-manual-evidence/SKILL.md) để kiểm. Ghi Session ID thật, workspace, `prompt_file` và `dispatch_mode=manual`. Thiếu bằng chứng thì không ghi `Gates`. Không sinh ref mới.
-- Stage Brief luôn tồn tại trước khi người làm mở phiên. Không hạ cửa.
+- **Sau khi người làm mở phiên:** dùng [`factory-check-manual-evidence`](../factory-check-manual-evidence/SKILL.md) để kiểm. Ghi Session ID thật, workspace, `prompt_file` và `dispatch_mode=manual`. Thiếu bằng chứng thì không ghi `approvals`. Không sinh ref mới.
+- Stage Brief luôn tồn tại trước khi người làm mở phiên. Không nới điều kiện duyệt.

@@ -60,7 +60,7 @@ class HandoffRefTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             state = Path(tmp) / "factory-state.json"
             state.write_text(json.dumps({
-                "schema": "factory-state/v2",
+                "schema": "factory-state/v3",
                 "stages": [{"order": "order-01-khoi-tao", "stage": "GĐ1",
                             "dispatch_ref": "d-01-gd1-aaaaaaaa"}],
                 "handover": [],
@@ -124,15 +124,18 @@ class HandoffWriteTest(unittest.TestCase):
             self.assertNotEqual(second.returncode, 0)
             self.assertIn("handoff-exists", second.stderr)
 
-    def test_write_rejects_oversized_brief(self):
+    def test_write_accepts_large_brief_without_truncation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "artifacts"
             root.mkdir()
             prompt = Path(tmp) / "prompt.txt"
-            prompt.write_bytes(b"x" * (2048 + 1))
+            payload = ("dòng brief dài\n" * 5000).encode("utf-8")
+            prompt.write_bytes(payload)
+            self.assertGreater(len(payload), 64 * 1024)
             proc = run("write", root, "GĐ1", "d-01-gd1-abcd1234", prompt)
-            self.assertNotEqual(proc.returncode, 0)
-            self.assertIn("handoff-too-large", proc.stderr)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            target = Path(proc.stdout.strip())
+            self.assertEqual(target.read_bytes(), payload)
 
     def test_ref_detects_ref_anywhere_in_state(self):
         import argparse
@@ -147,7 +150,7 @@ class HandoffWriteTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             state = Path(tmp) / "factory-state.json"
             state.write_text(json.dumps({
-                "schema": "factory-state/v2",
+                "schema": "factory-state/v3",
                 "stages": [],
                 "handover": [],
                 "changes": [{"status": "d-01-gd1-aaaaaaaa"}],
@@ -163,7 +166,7 @@ class HandoffWriteTest(unittest.TestCase):
     def test_ref_rejects_symlink_state(self):
         with tempfile.TemporaryDirectory() as tmp:
             real = Path(tmp) / "real.json"
-            real.write_text(json.dumps({"schema": "factory-state/v2", "stages": [],
+            real.write_text(json.dumps({"schema": "factory-state/v3", "stages": [],
                                         "handover": []}), encoding="utf-8")
             link = Path(tmp) / "state-link.json"
             link.symlink_to(real)

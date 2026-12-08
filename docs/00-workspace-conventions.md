@@ -54,19 +54,19 @@ Mỗi repo có bộ tài liệu riêng:
 - **Docs repo**: tài liệu của dự án + quyết định kiến trúc + ký ức dài hạn.
 - **Artifact** (plan · review report · registry · handover giữa giai đoạn): ghi tại thời điểm, không sửa lại — để truy vết quyết định. Gom **một folder `plans/<task>/`**: ưu tiên trong **docs repo** của dự án; dự án chưa có docs repo thì đặt trong **prj folder** (`<NN>-<dự án>/plans/<task>/`).
 - **Artifact Factory Z** nằm cùng folder đó: `direction.md` (bản định hướng GĐ0) · `order-*.md` (đơn) · `factory-state.md` (**chỉ ORI** ghi trạng thái/stage/bàn giao) · handover giữa giai đoạn. TMS **chỉ** giữ task/project/thread — không thêm loại artifact lên TMS.
-- **Ngoại lệ có kiểm soát:** `factory-state.md` là **file sống** — **chỉ ORI** ghi, ghi đè tại chỗ mỗi transition (`revision++`), các bảng `Handover`/`Gates`/`Changes` append-only. `direction.md`/`order-*.md` bất biến sau khi tạo; report/plan/walkthrough append-only. Không có CAS/atomic; ORI dừng khi `revision` lệch. Agent khác **chỉ đọc**.
+- **Ngoại lệ có kiểm soát:** `factory-state.md` là **file sống** — **chỉ ORI** ghi, ghi đè tại chỗ mỗi transition (`revision++`), các bảng `Handover`/`Approvals`/`Changes` append-only. `direction.md`/`order-*.md` bất biến sau khi tạo; report/plan/walkthrough append-only. Không có CAS/atomic; ORI dừng khi `revision` lệch. Agent khác **chỉ đọc**.
 - **Thảo luận** tại thread của TMS.
 
 ## 6. Vòng đời task
 
-Nhận task → làm rõ → các phase → chốt quyết định. **Luồng làm việc do bộ agent + skill của kit thực thi** (`agents/` · `skills/task-lifecycle` · `skills/discuss-*`) — kit là nguồn của cách làm, không phải của dữ liệu.
+Nhận task → làm rõ → các phase → chốt quyết định. **Luồng làm việc do bộ agent + skill của kit thực thi** (`agents/` · `factory/factory-skills` · `skills/discuss-*`) — kit là nguồn của cách làm, không phải của dữ liệu.
 
 - Trạng thái task, quyết định, thảo luận nằm trong **TMS** (task store, MCP `tms`). Cách dùng TMS — tool, đường vào, key, mã lỗi — đọc ở guide của nó: `GET https://<tms-host>/guide`, hoặc `docs/07-task-store.md` cho phần nối client.
 - Ranh giới: kit nói **cách làm**; TMS nói **cách dùng TMS** và giữ dữ liệu. Không chép nội dung bên này sang bên kia.
 
-**Factory Z — GĐ0 đến GĐ3 (pilot).** Luồng mở rộng chạy trước và xuyên chuỗi GĐ1–GĐ5: **ORI** tư vấn GĐ0 (ý định thô → `direction.md` → người làm duyệt hướng/route), rồi **chỉ ORI** mở phiên giai đoạn khi người làm nhắc và giữ `factory-state.md`. **ORI** soát bằng chứng GĐ3 ở chế độ chỉ đọc trước khi ghi hàng `Gates`. Chủ cửa là dữ liệu trong state. Chi tiết + hợp đồng: `references/factory-workflow.md`; tên/ranh giới GĐ vẫn ở `references/workflow-stages.md`; schema handoff ở `skills/factory-handoff`. GĐ4/GĐ5 và gardener chưa mở trong lớp này.
+**Factory Z — GĐ0 đến GĐ3 (pilot).** Luồng mở rộng chạy trước và xuyên chuỗi GĐ1–GĐ5: **ORI** tư vấn GĐ0 (ý định thô → `direction.md` → người làm duyệt hướng/route), rồi **chỉ ORI** mở phiên giai đoạn khi người làm nhắc và giữ `factory-state.md`. **ORI** soát bằng chứng GĐ3 ở chế độ chỉ đọc trước khi ghi hàng `Approvals`. Người duyệt là dữ liệu trong state. Chi tiết + hợp đồng: `factory/factory-references/factory-workflow.md`; tên/ranh giới GĐ vẫn ở `references/workflow-stages.md`; schema handoff ở `factory/factory-skills/factory-handoff`. GĐ4/GĐ5 và gardener chưa mở trong lớp này.
 
-Pilot CỬA 1/2/3 dùng `assurance: self-attested`: agent chỉ ghi nhận lời duyệt trực tiếp, **không** phải independent verification; người làm đã chấp nhận rủi ro cho pilot. GĐ3/`direct` giữ assurance riêng, không trộn.
+Pilot duyệt định hướng, duyệt UI, duyệt scenario dùng `assurance: self-attested`: agent chỉ ghi nhận lời duyệt trực tiếp, **không** phải independent verification; người làm đã chấp nhận rủi ro cho pilot. GĐ3/`direct` giữ assurance riêng, không trộn.
 
 ---
 

@@ -5,7 +5,7 @@ Chỉ dùng Python 3 stdlib. Không network. Chỉ ghi dưới `artifact_root`.
 
     factory-store.py direction init --artifact-root <abs> --name <slug> \
         --route <GĐ1→GĐ2→GĐ3|direct> [--task-thread <text>] \
-        [--gate-owner <gate=owner> ...]
+        [--approver <approval=owner> ...]
     factory-store.py direction approve --artifact-root <abs> \
         --decision approved-do|approved-no-do --approved-by <who> \
         --quote <text> --at <ISO8601> --channel <label> [--expected-sha256 <hex>]
@@ -18,15 +18,15 @@ Chỉ dùng Python 3 stdlib. Không network. Chỉ ghi dưới `artifact_root`.
         --stage <GĐ1|GĐ2|GĐ3|direct> --session <ses_...> --workspace <abs> \
         --dispatch-ref <d-NN-token-xxxxxxxx> --dispatch-mode cli|manual \
         --at <ISO8601> --expect-revision <n>
-    factory-store.py state gate --artifact-root <abs> --order <id> \
-        --stage <stage> --gate <ui|scenario|tech|direct> \
+    factory-store.py state approve --artifact-root <abs> --order <id> \
+        --stage <stage> --approval <ui|scenario|tech|direct> \
         --result approved|rejected --evidence <abs> [--evidence <abs> ...] \
         --at <ISO8601> --expect-revision <n>
     factory-store.py state block --artifact-root <abs> --order <id> \
         --stage <stage> --reason <code> --owner <who> --next-check <text> \
         --at <ISO8601> --expect-revision <n>
     factory-store.py state change --artifact-root <abs> --order <id> \
-        --scope <text> --route-delta <text> --invalidated-gates <text> \
+        --scope <text> --route-delta <text> --invalidated-approvals <text> \
         --decision-source <text> --new-order <id> --status <text> \
         --at <ISO8601> --expect-revision <n>
     factory-store.py state order-transition --artifact-root <abs> --order <id> \
@@ -57,15 +57,15 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
 
-DIRECTION_SCHEMA = "factory-direction/v1"
+DIRECTION_SCHEMA = "factory-direction/v2"
 ORDER_SCHEMA = "factory-order/v1"
-STATE_SCHEMA = "factory-state/v2"
-EVIDENCE_SCHEMA = "factory-evidence/v1"
+STATE_SCHEMA = "factory-state/v3"
+EVIDENCE_SCHEMA = "factory-evidence/v2"
 
 STAGES = ("GĐ1", "GĐ2", "GĐ3", "direct")
-STAGE_GATE = {"GĐ1": "ui", "GĐ2": "scenario", "GĐ3": "tech", "direct": "direct"}
-GATES = ("ui", "scenario", "tech", "direct")
-DEFAULT_GATE_OWNERS = {
+STAGE_APPROVAL = {"GĐ1": "ui", "GĐ2": "scenario", "GĐ3": "tech", "direct": "direct"}
+APPROVALS = ("ui", "scenario", "tech", "direct")
+DEFAULT_APPROVERS = {
     "ui": "người làm",
     "scenario": "người làm",
     "tech": "factory-ori",
@@ -85,16 +85,16 @@ DIRECTION_STATUS = {"draft", "awaiting-user", "approved-do", "approved-no-do"}
 APPROVED = {"approved-do", "approved-no-do"}
 DIRECTION_LIVE = {"ordered", "closed"}
 ORDER_STATUSES = {
-    "draft", "queued", "handed-off", "in-progress", "gate-waiting",
+    "draft", "queued", "handed-off", "in-progress", "waiting-approval",
     "blocked", "done", "cancelled",
 }
-STAGE_STATUSES = {"pending", "in-progress", "gate-waiting", "approved", "rejected", "blocked"}
+STAGE_STATUSES = {"pending", "in-progress", "waiting-approval", "approved", "rejected", "blocked"}
 ORDER_TRANSITIONS = {
     "draft": {"queued", "cancelled"},
     "queued": {"handed-off", "in-progress", "cancelled"},
     "handed-off": {"in-progress", "cancelled"},
-    "in-progress": {"gate-waiting", "blocked", "cancelled"},
-    "gate-waiting": {"in-progress", "blocked", "done", "cancelled"},
+    "in-progress": {"waiting-approval", "blocked", "cancelled"},
+    "waiting-approval": {"in-progress", "blocked", "done", "cancelled"},
     "blocked": {"in-progress", "cancelled"},
     "done": set(),
     "cancelled": set(),
@@ -102,16 +102,16 @@ ORDER_TRANSITIONS = {
 BLOCKED_REASONS = {
     "missing-info", "dependency", "dependency-cancelled", "permission",
     "agent-not-allowed", "directory-not-allowed", "unverified-report",
-    "wrong-owner", "missing-evidence", "gate-not-ready", "stale-evidence",
+    "wrong-owner", "missing-evidence", "approval-not-ready", "stale-evidence",
     "state-evidence-mismatch", "duplicate-trigger", "duplicate-dispatch",
     "dispatch-ambiguous", "session-unverified", "dispatch-failed",
     "session-not-ready", "scope-change-rejected", "manual-required",
 }
-GATE_EVIDENCE_KIND = {"ui": "single", "scenario": "bundle", "tech": "bundle", "direct": "single"}
-GATE_ASSURANCE = {
+APPROVAL_EVIDENCE_KIND = {"ui": "single", "scenario": "bundle", "tech": "bundle", "direct": "single"}
+APPROVAL_ASSURANCE = {
     "ui": {"self-attested"},
     "scenario": {"self-attested"},
-    "tech": {"lifecycle-gates", "evidence-audit"},
+    "tech": {"lifecycle-approvals", "evidence-audit"},
     "direct": {"human-direct"},
 }
 ORDER_RE = re.compile(r"^order-([0-9]{2})-[a-z0-9-]+$")
@@ -120,7 +120,7 @@ DISPATCH_RE = re.compile(r"^d-([0-9]{2})-(gd1|gd2|gd3|direct)-([a-z0-9]{8})$")
 AC_RE = re.compile(r"^AC[0-9]+$")
 PLACEHOLDER_RE = re.compile(r"<[^>]+>")
 CHANNEL_RE = re.compile(r"[^\x00-\x1f\x7f]{1,128}")
-GATE_STAGE = {gate: stage for stage, gate in STAGE_GATE.items()}
+APPROVAL_STAGE = {approval: stage for stage, approval in STAGE_APPROVAL.items()}
 ROUTES = {"GĐ1→GĐ2→GĐ3", "GĐ2→GĐ3", "GĐ1", "GĐ2", "GĐ3", "direct"}
 
 
@@ -373,15 +373,15 @@ def is_contiguous_subsequence(part: list, whole: list) -> bool:
     return any(whole[index:index + size] == part for index in range(len(whole) - size + 1))
 
 
-def validate_gate_owners(value, required: bool) -> dict:
-    require(isinstance(value, dict), "schema-invalid", "gate_owners phải là object")
+def validate_approvers(value, required: bool) -> dict:
+    require(isinstance(value, dict), "schema-invalid", "approvers phải là object")
     if required:
-        require(set(value) == set(GATES), "schema-invalid", f"gate_owners phải có đủ {sorted(GATES)}")
-    for gate, owner in value.items():
-        require(gate in GATES, "schema-invalid", f"gate_owners có gate lạ: {gate}")
-        require_text(owner, "schema-invalid", f"gate_owners.{gate}")
+        require(set(value) == set(APPROVALS), "schema-invalid", f"approvers phải có đủ {sorted(APPROVALS)}")
+    for approval, approver in value.items():
+        require(approval in APPROVALS, "schema-invalid", f"approvers có approval lạ: {approval}")
+        require_text(approver, "schema-invalid", f"approvers.{approval}")
     if required:
-        require(value["tech"] == "factory-ori", "schema-invalid", "gate_owners.tech phải là factory-ori")
+        require(value["tech"] == "factory-ori", "schema-invalid", "approvers.tech phải là factory-ori")
     return value
 
 
@@ -399,7 +399,7 @@ def validate_direction(data: dict) -> dict:
     require(status in DIRECTION_STATUS, "direction-status", f"direction.status không hợp lệ: {status!r}")
     route = parse_route(data.get("route"))
     require_text(data.get("name"), "schema-invalid", "direction.name")
-    validate_gate_owners(data.get("gate_owners", {}), required=status == "approved-do")
+    validate_approvers(data.get("approvers", {}), required=status == "approved-do")
     require_text(data.get("created_by", ""), "schema-invalid", "direction.created_by")
     require("task_thread" in data, "schema-invalid", "direction thiếu task_thread")
     require(isinstance(data.get("task_thread"), str), "schema-invalid", "direction.task_thread phải là string")
@@ -448,20 +448,20 @@ def cmd_direction_init(args) -> int:
     try:
         root = absolute_dir(args.artifact_root, "artifact-root")
         route = "→".join(parse_route(args.route))
-        owners = dict(DEFAULT_GATE_OWNERS)
-        for item in args.gate_owner or []:
-            gate, sep, owner = item.partition("=")
-            require(bool(sep), "schema-invalid", f"--gate-owner phải dạng gate=owner: {item}")
-            require(gate.strip() in GATES, "schema-invalid", f"gate lạ: {gate}")
-            require_text(owner.strip(), "schema-invalid", f"gate_owners.{gate}")
-            owners[gate.strip()] = owner.strip()
+        approvers = dict(DEFAULT_APPROVERS)
+        for item in args.approver or []:
+            approval, sep, approver = item.partition("=")
+            require(bool(sep), "schema-invalid", f"--approver phải dạng <approval>=<người duyệt>: {item}")
+            require(approval.strip() in APPROVALS, "schema-invalid", f"approval lạ: {approval}")
+            require_text(approver.strip(), "schema-invalid", f"approvers.{approval}")
+            approvers[approval.strip()] = approver.strip()
         data = {
             "schema": DIRECTION_SCHEMA,
             "name": args.name.strip(),
             "status": args.status,
             "created_by": args.created_by,
             "route": route,
-            "gate_owners": owners,
+            "approvers": approvers,
             "task_thread": args.task_thread.strip(),
             "approval": None,
             "updated_at": now_iso(),
@@ -506,7 +506,7 @@ def cmd_direction_approve(args) -> int:
         require_text(args.approved_by, "approval-invalid", "approved-by")
         channel = require_channel(args.channel)
         at = iso_at(args.at, "--at")
-        validate_gate_owners(data.get("gate_owners", {}), required=args.decision == "approved-do")
+        validate_approvers(data.get("approvers", {}), required=args.decision == "approved-do")
         data["status"] = args.decision
         data["approval"] = {
             "decision": args.decision,
@@ -542,7 +542,7 @@ def cmd_direction_show(args) -> int:
 # ---------------------------------------------------------------------------
 
 
-ORDER_FORBIDDEN_FIELDS = ("status", "gates", "agent_map", "stages", "evidence", "payload_digest")
+ORDER_FORBIDDEN_FIELDS = ("status", "approvals", "agent_map", "stages", "evidence", "payload_digest")
 
 
 def validate_order(data: dict, direction: dict, root: Path) -> dict:
@@ -744,12 +744,16 @@ def load_state(root: Path) -> dict:
         raise StoreError("missing-canonical", f"thiếu {path.name} trong artifact_root")
     path = absolute_file(str(path), "factory-state.json", [root])
     data = read_json(path, "factory-state.json", STATE_SCHEMA)
+    return validate_state(data)
+
+
+def validate_state(data: dict) -> dict:
     require(isinstance(data.get("revision"), int) and data["revision"] >= 1,
             "schema-invalid", "state.revision phải là số >= 1")
-    for key in ("orders", "stages", "handover", "blocked", "gates", "changes"):
+    for key in ("orders", "stages", "handover", "blocked", "approvals", "changes"):
         require(isinstance(data.get(key), list), "schema-invalid", f"state.{key} phải là mảng")
     require(isinstance(data.get("agent_map"), dict), "schema-invalid", "state.agent_map phải là object")
-    validate_gate_owners(data.get("gate_owners", {}), required=True)
+    validate_approvers(data.get("approvers", {}), required=True)
     if "channels" in data:
         validate_channels(data["channels"])
     require(data.get("direction_status") in DIRECTION_LIVE, "schema-invalid",
@@ -859,7 +863,7 @@ def cmd_state_init(args) -> int:
                 "updated_at": at,
             })
             for stage in parse_route(data["route"]):
-                gate = STAGE_GATE[stage]
+                approval = STAGE_APPROVAL[stage]
                 stages.append({
                     "order": data["order"],
                     "stage": stage,
@@ -870,8 +874,8 @@ def cmd_state_init(args) -> int:
                     "dispatch_ref": "",
                     "dispatch_mode": "",
                     "session_verified": False,
-                    "gate": gate,
-                    "gate_owner": direction["gate_owners"][gate],
+                    "approval": approval,
+                    "approver": direction["approvers"][approval],
                     "waiting_on": "",
                     "updated_at": at,
                 })
@@ -882,7 +886,7 @@ def cmd_state_init(args) -> int:
             "direction_metadata": os.path.realpath(root / "direction.json"),
             "direction_status": "ordered",
             "agent_map": dict(DEFAULT_AGENT_MAP),
-            "gate_owners": dict(direction["gate_owners"]),
+            "approvers": dict(direction["approvers"]),
             "channels": dict(DEFAULT_CHANNELS),
             "revision": 1,
             "updated_at": at,
@@ -890,7 +894,7 @@ def cmd_state_init(args) -> int:
             "stages": stages,
             "handover": [],
             "blocked": [],
-            "gates": [],
+            "approvals": [],
             "changes": [],
         }
         with file_lock(state_path(root)):
@@ -939,7 +943,7 @@ def cmd_state_handover(args) -> int:
             require(
                 stage.get("status") != "approved",
                 "duplicate-trigger",
-                f"stage {args.stage} đã approved; mở lại cần order mới và invalidated_gates",
+                f"stage {args.stage} đã approved; mở lại cần order mới và invalidated_approvals",
             )
             require(
                 order.get("status") != "blocked",
@@ -994,38 +998,38 @@ def cmd_state_handover(args) -> int:
     return 0
 
 
-def gate_evidence_row(root: Path, order: str, gate: str, result: str, evidence: list) -> dict:
+def approval_evidence_row(root: Path, order: str, approval: str, result: str, evidence: list) -> dict:
     path = root / "factory-evidence.json"
     if not path.exists():
-        raise StoreError("missing-evidence", f"thiếu {path.name} cho gate {gate}")
+        raise StoreError("missing-evidence", f"thiếu {path.name} cho approval {approval}")
     path = absolute_file(str(path), "factory-evidence.json", [root])
     data = read_json(path, "factory-evidence.json", EVIDENCE_SCHEMA)
     require(data.get("order") == order, "state-evidence-mismatch",
             f"evidence.order={data.get('order')!r} không khớp {order}")
     matches = []
-    for row in data.get("gates", []):
-        if row.get("gate") != gate or row.get("result") != result:
+    for row in data.get("approvals", []):
+        if row.get("approval") != approval or row.get("result") != result:
             continue
         values = [os.path.realpath(item) for item in row.get("evidence", [])]
         if values == evidence:
             matches.append(row)
     if len(matches) != 1:
         raise StoreError("missing-evidence",
-                         f"không thấy đúng một hàng evidence cho gate {gate} result {result}")
+                         f"không thấy đúng một hàng evidence cho approval {approval} result {result}")
     return matches[0]
 
 
-def cmd_state_gate(args) -> int:
+def cmd_state_approve(args) -> int:
     try:
         root = absolute_dir(args.artifact_root, "artifact-root")
         at = iso_at(args.at, "--at")
         require(args.result in ("approved", "rejected"), "schema-invalid",
                 f"result lạ: {args.result}")
-        require(args.gate in GATES, "gate-invalid", f"gate lạ: {args.gate}")
-        expected_gate = STAGE_GATE.get(args.stage)
-        require(expected_gate is not None, "stage-invalid", f"stage lạ: {args.stage}")
-        require(args.gate == expected_gate, "gate-invalid",
-                f"stage {args.stage} dùng gate {expected_gate}, không phải {args.gate}")
+        require(args.approval in APPROVALS, "approval-invalid", f"approval lạ: {args.approval}")
+        expected_approval = STAGE_APPROVAL.get(args.stage)
+        require(expected_approval is not None, "stage-invalid", f"stage lạ: {args.stage}")
+        require(args.approval == expected_approval, "approval-invalid",
+                f"stage {args.stage} dùng approval {expected_approval}, không phải {args.approval}")
         path = state_path(root)
         with file_lock(path):
             data = load_state(root)
@@ -1047,17 +1051,17 @@ def cmd_state_gate(args) -> int:
             for item in evidence:
                 require(inside(Path(item), [root, repo_root]), "missing-evidence",
                         f"evidence ngoài trusted root: {item}")
-            row = gate_evidence_row(root, args.order, args.gate, args.result, evidence)
+            row = approval_evidence_row(root, args.order, args.approval, args.result, evidence)
             digest = row.get("payload_digest")
             require(isinstance(digest, str) and digest.startswith("sha256:"),
                     "missing-evidence", "evidence thiếu payload_digest")
-            require(row.get("approved_by") == data["gate_owners"][args.gate], "wrong-owner",
-                    f"approved_by={row.get('approved_by')!r} không khớp gate_owners[{args.gate}]")
+            require(row.get("approved_by") == data["approvers"][args.approval], "wrong-owner",
+                    f"approved_by={row.get('approved_by')!r} không khớp approvers[{args.approval}]")
             require(row.get("session") == stage.get("session"), "session-unverified",
                     "evidence.session không khớp stage.session")
             assurance = row.get("assurance")
-            require(assurance in GATE_ASSURANCE[args.gate], "assurance-invalid",
-                    f"assurance {assurance!r} không hợp lệ cho gate {args.gate}")
+            require(assurance in APPROVAL_ASSURANCE[args.approval], "assurance-invalid",
+                    f"assurance {assurance!r} không hợp lệ cho approval {args.approval}")
             evidence_revision = expect_int(row.get("revision", 0), "evidence.revision")
             require(evidence_revision <= data["revision"], "state-evidence-mismatch",
                     "evidence.revision cao hơn state.revision")
@@ -1071,39 +1075,39 @@ def cmd_state_gate(args) -> int:
                 evidence_at = datetime.fromisoformat(evidence_at_raw)
             except ValueError as exc:
                 raise StoreError("schema-invalid", "evidence.at không phải ISO8601") from exc
-            gate_at = datetime.fromisoformat(at)
-            require(gate_at >= evidence_at, "stale-evidence",
+            approval_at = datetime.fromisoformat(at)
+            require(approval_at >= evidence_at, "stale-evidence",
                     "--at sớm hơn evidence.at")
-            require(gate_at <= now_dt() + timedelta(minutes=5), "stale-evidence",
+            require(approval_at <= now_dt() + timedelta(minutes=5), "stale-evidence",
                     "--at vượt hiện tại quá 5 phút")
 
             existing = [
-                item for item in data["gates"]
+                item for item in data["approvals"]
                 if item.get("order") == args.order and item.get("stage") == args.stage
             ]
             for item in existing:
                 same_identity = (
-                    item.get("gate") == args.gate
+                    item.get("approval") == args.approval
                     and item.get("result") == args.result
                     and item.get("evidence") == evidence
                     and item.get("payload_digest") == digest
                 )
                 if same_identity:
-                    gate_revision = expect_int(item.get("revision", -1), "gate.revision")
-                    if gate_revision in (data["revision"], evidence_revision):
+                    approval_revision = expect_int(item.get("revision", -1), "approval.revision")
+                    if approval_revision in (data["revision"], evidence_revision):
                         return 0
                     raise StoreError(
                         "state-evidence-mismatch",
-                        f"hàng gate revision {gate_revision} không tham chiếu evidence "
+                        f"hàng approval revision {approval_revision} không tham chiếu evidence "
                         f"revision {evidence_revision} hay state revision {data['revision']}",
                     )
-                if item.get("gate") == args.gate and item.get("result") == "approved":
-                    raise StoreError("duplicate-gate",
-                                     f"gate {args.gate} của {args.order}/{args.stage} đã approved")
-            data["gates"].append({
+                if item.get("approval") == args.approval and item.get("result") == "approved":
+                    raise StoreError("duplicate-approval",
+                                     f"approval {args.approval} của {args.order}/{args.stage} đã approved")
+            data["approvals"].append({
                 "order": args.order,
                 "stage": args.stage,
-                "gate": args.gate,
+                "approval": args.approval,
                 "result": args.result,
                 "evidence": evidence,
                 "payload_digest": digest,
@@ -1115,9 +1119,9 @@ def cmd_state_gate(args) -> int:
             # `done` chỉ do `state order-transition` đặt, sau khi soát lại evidence.
             if args.result == "approved":
                 if order.get("status") != "done":
-                    order["status"] = "gate-waiting"
+                    order["status"] = "waiting-approval"
             else:
-                if order.get("status") in ("done", "gate-waiting", "blocked"):
+                if order.get("status") in ("done", "waiting-approval", "blocked"):
                     order["status"] = "in-progress"
             order["blocked_reason"] = None
             apply_progress(order, stage, args.next_value, args.waiting_on)
@@ -1180,7 +1184,7 @@ def cmd_state_change(args) -> int:
                 "order": args.order,
                 "scope": args.scope,
                 "route_delta": args.route_delta,
-                "invalidated_gates": args.invalidated_gates,
+                "invalidated_approvals": args.invalidated_approvals,
                 "decision_source": args.decision_source,
                 "new_order": args.new_order,
                 "status": args.status,
@@ -1194,27 +1198,28 @@ def cmd_state_change(args) -> int:
 
 def order_done_check(root: Path, data: dict, order: dict) -> None:
     rows = [item for item in data["stages"] if item.get("order") == order["order"]]
-    require(bool(rows), "gate-not-ready", "order không có stage")
+    require(bool(rows), "approval-not-ready", "order không có stage")
     for row in rows:
-        require(row.get("status") == "approved", "gate-not-ready",
+        require(row.get("status") == "approved", "approval-not-ready",
                 f"stage {row.get('stage')} chưa approved")
         approved = [
-            item for item in data["gates"]
+            item for item in data["approvals"]
             if item.get("order") == order["order"] and item.get("stage") == row.get("stage")
             and item.get("result") == "approved"
         ]
-        require(len(approved) == 1, "gate-not-ready",
-                f"stage {row.get('stage')} thiếu đúng một hàng gate approved")
-        gate_row = approved[0]
-        evidence = gate_evidence_row(root, order["order"], gate_row["gate"], "approved",
-                                     [os.path.realpath(item) for item in gate_row["evidence"]])
-        require(evidence.get("payload_digest") == gate_row.get("payload_digest"),
+        require(len(approved) == 1, "approval-not-ready",
+                f"stage {row.get('stage')} thiếu đúng một hàng approval approved")
+        approval_row = approved[0]
+        evidence = approval_evidence_row(
+            root, order["order"], approval_row["approval"], "approved",
+            [os.path.realpath(item) for item in approval_row["evidence"]])
+        require(evidence.get("payload_digest") == approval_row.get("payload_digest"),
                 "state-evidence-mismatch", "digest evidence và state lệch")
-        require(evidence.get("approved_by") == data["gate_owners"][gate_row["gate"]],
-                "wrong-owner", "evidence.approved_by lệch gate_owners")
+        require(evidence.get("approved_by") == data["approvers"][approval_row["approval"]],
+                "wrong-owner", "evidence.approved_by lệch approvers")
         require(evidence.get("session") == row.get("session"), "session-unverified",
                 "evidence.session lệch stage.session")
-        require(evidence.get("assurance") in GATE_ASSURANCE[gate_row["gate"]],
+        require(evidence.get("assurance") in APPROVAL_ASSURANCE[approval_row["approval"]],
                 "assurance-invalid", "assurance evidence không hợp lệ")
 
 
@@ -1241,7 +1246,7 @@ def cmd_state_order_transition(args) -> int:
             order["status"] = args.to
             order["updated_at"] = at
             if args.to == "blocked":
-                order["blocked_reason"] = order.get("blocked_reason") or "gate-not-ready"
+                order["blocked_reason"] = order.get("blocked_reason") or "approval-not-ready"
             else:
                 order["blocked_reason"] = None
             if args.to in ("done", "cancelled"):
@@ -1298,16 +1303,16 @@ def render_state(root: Path, data: dict | None = None) -> Path:
     ]
     for row in data["orders"]:
         lines.append(f"| {row['order']} | {row['status']} | {row['owner']} | {row['file']} |")
-    lines += ["", "## Stages", "", "| order | stage | status | owner | gate |", "|---|---|---|---|---|"]
+    lines += ["", "## Stages", "", "| order | stage | status | owner | approval |", "|---|---|---|---|---|"]
     for row in data["stages"]:
         lines.append(
-            f"| {row['order']} | {row['stage']} | {row['status']} | {row['owner']} | {row['gate']} |"
+            f"| {row['order']} | {row['stage']} | {row['status']} | {row['owner']} | {row['approval']} |"
         )
-    lines += ["", "## Gates", "", "| order | stage | gate | result | payload_digest | revision |",
+    lines += ["", "## Approvals", "", "| order | stage | approval | result | payload_digest | revision |",
               "|---|---|---|---|---|---|"]
-    for row in data["gates"]:
+    for row in data["approvals"]:
         lines.append(
-            f"| {row['order']} | {row['stage']} | {row['gate']} | {row['result']} | "
+            f"| {row['order']} | {row['stage']} | {row['approval']} | {row['result']} | "
             f"{row['payload_digest']} | {row['revision']} |"
         )
     path = root / "factory-state.md"
@@ -1353,7 +1358,7 @@ def build_parser() -> argparse.ArgumentParser:
     init.add_argument("--status", default="awaiting-user")
     init.add_argument("--created-by", default="factory-ori")
     init.add_argument("--task-thread", default="")
-    init.add_argument("--gate-owner", action="append")
+    init.add_argument("--approver", action="append")
     init.set_defaults(func=cmd_direction_init)
     approve = dsub.add_parser("approve")
     approve.add_argument("--artifact-root", required=True)
@@ -1403,18 +1408,18 @@ def build_parser() -> argparse.ArgumentParser:
     sh.add_argument("--expect-revision", required=True)
     sh.set_defaults(func=cmd_state_handover)
 
-    sg = ssub.add_parser("gate")
-    sg.add_argument("--artifact-root", required=True)
-    sg.add_argument("--order", required=True)
-    sg.add_argument("--stage", required=True, choices=list(STAGES))
-    sg.add_argument("--gate", required=True)
-    sg.add_argument("--result", required=True)
-    sg.add_argument("--evidence", action="append", required=True)
-    sg.add_argument("--next", dest="next_value")
-    sg.add_argument("--waiting-on")
-    sg.add_argument("--at", required=True)
-    sg.add_argument("--expect-revision", required=True)
-    sg.set_defaults(func=cmd_state_gate)
+    sa = ssub.add_parser("approve")
+    sa.add_argument("--artifact-root", required=True)
+    sa.add_argument("--order", required=True)
+    sa.add_argument("--stage", required=True, choices=list(STAGES))
+    sa.add_argument("--approval", required=True)
+    sa.add_argument("--result", required=True)
+    sa.add_argument("--evidence", action="append", required=True)
+    sa.add_argument("--next", dest="next_value")
+    sa.add_argument("--waiting-on")
+    sa.add_argument("--at", required=True)
+    sa.add_argument("--expect-revision", required=True)
+    sa.set_defaults(func=cmd_state_approve)
 
     sb = ssub.add_parser("block")
     sb.add_argument("--artifact-root", required=True)
@@ -1434,7 +1439,7 @@ def build_parser() -> argparse.ArgumentParser:
     sc.add_argument("--order", required=True)
     sc.add_argument("--scope", required=True)
     sc.add_argument("--route-delta", required=True)
-    sc.add_argument("--invalidated-gates", required=True)
+    sc.add_argument("--invalidated-approvals", required=True)
     sc.add_argument("--decision-source", required=True)
     sc.add_argument("--new-order", required=True)
     sc.add_argument("--status", required=True)

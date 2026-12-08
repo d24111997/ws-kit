@@ -54,7 +54,7 @@
 | `supersedes` | id order hoặc rỗng |
 | `created_at` | ISO8601 có timezone |
 
-Không có `status`, `gates`, `agent_map`, `stages`, `evidence` hay `payload_digest` trong order. Các trường đó thuộc State.
+Không có `status`, `approvals`, `agent_map`, `stages`, `evidence` hay `payload_digest` trong order. Các trường đó thuộc State.
 
 ## 3. Ghi đơn
 
@@ -75,13 +75,13 @@ python3 factory-scripts/factory-store.py order show --order-file <abs order JSON
 
 ## 5. Stage theo route
 
-| Route | Stage | Gate | Evidence bắt buộc |
+| Route | Stage | Approval | Evidence bắt buộc |
 |---|---|---|---|
 | `GĐ1→GĐ2→GĐ3` | GĐ1 → GĐ2 → GĐ3 | UI → all-scenarios → lifecycle | handover UI, toàn bộ scenario được duyệt, evidence GĐ3 |
 | `GĐ2→GĐ3` | GĐ2 → GĐ3 | all-scenarios → lifecycle | scenario, evidence GĐ3 |
 | `GĐ3` | GĐ3 | lifecycle | evidence theo triage |
 | `GĐ1` | GĐ1 | UI | UI được duyệt, handover |
-| `GĐ2` | GĐ2 | all-scenarios | chủ cửa duyệt tất cả scenario |
+| `GĐ2` | GĐ2 | all-scenarios | người duyệt duyệt tất cả scenario |
 | `direct` | direct | AC của đơn | người làm xác nhận AC |
 
 Allowlist: GĐ1 dùng `factory-rei`; GĐ2 dùng `factory-bard`; GĐ3 và `direct` dùng `factory-jack`. Cấm `factory-ori` làm stage. Sai thì `blocked: agent-not-allowed`.

@@ -5,10 +5,10 @@ Chỉ dùng Python 3 stdlib. Không network. Chỉ ghi `<artifact_root>/factory-
 Canonical `payload_digest`; không nhận provenance từ caller.
 
     factory-evidence.py init --artifact-root <abs> --order <order-id>
-    factory-evidence.py record-gate --artifact-root <abs> --state <abs> \
-        --order-file <abs> --expect-revision <n> --gate tech --result approved \
+    factory-evidence.py record-approval --artifact-root <abs> --state <abs> \
+        --order-file <abs> --expect-revision <n> --approval tech --result approved \
         --evidence <abs> [--evidence <abs> ...] --evidence-kind single|bundle \
-        [--bundle-root <abs>] --assurance lifecycle-gates --at <ISO8601>
+        [--bundle-root <abs>] --assurance lifecycle-approvals --at <ISO8601>
     factory-evidence.py record-history --artifact-root <abs> --actor factory-jack \
         --event plan-approved --ref <abs> --at <ISO8601>
     factory-evidence.py record-reference --artifact-root <abs> --kind test-run --path <abs> --at <ISO8601>
@@ -30,36 +30,36 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-SCHEMA = "factory-evidence/v1"
-STATE_SCHEMA = "factory-state/v2"
+SCHEMA = "factory-evidence/v2"
+STATE_SCHEMA = "factory-state/v3"
 ORDER_SCHEMA = "factory-order/v1"
 ORDER_RE = re.compile(r"^order-([0-9]{2})-[a-z0-9-]+$")
 SESSION_RE = re.compile(r"^ses_[A-Za-z0-9]+$")
-GATES = {"ui", "scenario", "tech", "direct"}
-GATE_STAGE = {"ui": "GĐ1", "scenario": "GĐ2", "tech": "GĐ3", "direct": "direct"}
+APPROVALS = {"ui", "scenario", "tech", "direct"}
+APPROVAL_STAGE = {"ui": "GĐ1", "scenario": "GĐ2", "tech": "GĐ3", "direct": "direct"}
 RESULTS = {"approved", "rejected"}
-ASSURANCE = {"self-attested", "lifecycle-gates", "evidence-audit", "human-direct"}
-GATE_EVIDENCE_KIND = {
+ASSURANCE = {"self-attested", "lifecycle-approvals", "evidence-audit", "human-direct"}
+APPROVAL_EVIDENCE_KIND = {
     "ui": "single",
     "scenario": "bundle",
     "tech": "bundle",
     "direct": "single",
 }
-GATE_ASSURANCE = {
+APPROVAL_ASSURANCE = {
     "ui": {"self-attested"},
     "scenario": {"self-attested"},
-    "tech": {"lifecycle-gates", "evidence-audit"},
+    "tech": {"lifecycle-approvals", "evidence-audit"},
     "direct": {"human-direct"},
 }
 APPROVAL_SOURCE = {
     "self-attested": "direct-session",
-    "lifecycle-gates": "lifecycle-gates",
+    "lifecycle-approvals": "lifecycle-approvals",
     "evidence-audit": "evidence-audit",
     "human-direct": "direct-session",
 }
 VERIFIED_BY = {
     "self-attested": "self-attested",
-    "lifecycle-gates": "lifecycle-gates",
+    "lifecycle-approvals": "lifecycle-approvals",
     "evidence-audit": "evidence-audit",
     "human-direct": "human-direct",
 }
@@ -116,7 +116,15 @@ def store_lock(root: Path):
 
 def load(root: Path) -> dict:
     path = store_file(root)
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"không đọc được {path.name}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ValueError(f"{path.name} phải là JSON object")
+    if data.get("schema") != SCHEMA:
+        raise ValueError(f"{path.name} sai schema: {data.get('schema')!r}, cần {SCHEMA}")
+    return data
 
 
 def save(root: Path, data: dict) -> None:
@@ -198,9 +206,9 @@ def state_values(state: dict, order: str, stage: str):
         revision = int(state["revision"])
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError("state.revision thiếu hoặc không phải số") from exc
-    owners = state.get("gate_owners")
-    if not isinstance(owners, dict):
-        raise ValueError("state.gate_owners thiếu hoặc sai kiểu")
+    approvers = state.get("approvers")
+    if not isinstance(approvers, dict):
+        raise ValueError("state.approvers thiếu hoặc sai kiểu")
     rows = [
         row for row in state.get("stages", [])
         if isinstance(row, dict) and row.get("order") == order and row.get("stage") == stage
@@ -208,7 +216,7 @@ def state_values(state: dict, order: str, stage: str):
     if len(rows) != 1:
         raise ValueError(f"Stages: cần đúng một hàng {order}/{stage}")
     session = str(rows[0].get("session", "")).strip()
-    return revision, owners, session, str(state.get("artifact_root", "")).strip()
+    return revision, approvers, session, str(state.get("artifact_root", "")).strip()
 
 
 def latest_handover(state: dict, order: str, stage: str):
@@ -341,7 +349,7 @@ def cmd_init(args) -> int:
                 "schema": SCHEMA,
                 "order": args.order,
                 "revision": 1,
-                "gates": [],
+                "approvals": [],
                 "history": [],
                 "references": [],
             })
@@ -351,27 +359,27 @@ def cmd_init(args) -> int:
     return 0
 
 
-def cmd_record_gate(args) -> int:
+def cmd_record_approval(args) -> int:
     try:
         root = absolute_dir(args.artifact_root, "artifact-root")
         with store_lock(root):
-            if args.gate not in GATES:
-                raise ValueError(f"gate phải là {sorted(GATES)}")
+            if args.approval not in APPROVALS:
+                raise ValueError(f"approval phải là {sorted(APPROVALS)}")
             if args.result not in RESULTS:
                 raise ValueError(f"result phải là {sorted(RESULTS)}")
             if args.assurance not in ASSURANCE:
                 raise ValueError(f"assurance phải là {sorted(ASSURANCE)}")
-            if args.assurance not in GATE_ASSURANCE[args.gate]:
+            if args.assurance not in APPROVAL_ASSURANCE[args.approval]:
                 raise ValueError(
-                    f"assurance cho gate {args.gate} phải là "
-                    f"{sorted(GATE_ASSURANCE[args.gate])}"
+                    f"assurance cho approval {args.approval} phải là "
+                    f"{sorted(APPROVAL_ASSURANCE[args.approval])}"
                 )
             if args.evidence_kind not in ("single", "bundle"):
                 raise ValueError("--evidence-kind phải là single hoặc bundle")
-            if args.evidence_kind != GATE_EVIDENCE_KIND[args.gate]:
+            if args.evidence_kind != APPROVAL_EVIDENCE_KIND[args.approval]:
                 raise ValueError(
-                    f"gate {args.gate} yêu cầu evidence-kind "
-                    f"{GATE_EVIDENCE_KIND[args.gate]}"
+                    f"approval {args.approval} yêu cầu evidence-kind "
+                    f"{APPROVAL_EVIDENCE_KIND[args.approval]}"
                 )
             state_path = regular_file(args.state, "state", [root])
             order_path = regular_file(args.order_file, "order-file", [root])
@@ -380,8 +388,8 @@ def cmd_record_gate(args) -> int:
             order_id = str(order.get("order", "")).strip()
             if not ORDER_RE.match(order_id):
                 raise ValueError(f"order JSON không hợp lệ: {order_id!r}")
-            revision, gates, session, state_root = state_values(
-                state, order_id, GATE_STAGE[args.gate]
+            revision, approvals, session, state_root = state_values(
+                state, order_id, APPROVAL_STAGE[args.approval]
             )
             if not state_root:
                 raise ValueError("state thiếu artifact_root")
@@ -405,18 +413,18 @@ def cmd_record_gate(args) -> int:
                     f"state-evidence-mismatch: evidence.revision={evidence_revision}, "
                     f"state.revision={revision}"
                 )
-            owner = gates.get(args.gate, "").strip()
-            if not owner:
-                raise ValueError(f"wrong-owner: state.gate_owners thiếu '{args.gate}'")
+            approver = approvals.get(args.approval, "").strip()
+            if not approver:
+                raise ValueError(f"wrong-owner: state.approvers thiếu '{args.approval}'")
             if not SESSION_RE.match(session) or session == "manual":
                 raise ValueError(f"session-unverified: stage.session không hợp lệ: {session}")
             when = parse_at(args.at)
             if when > now() + timedelta(minutes=5):
                 raise ValueError("--at vượt hiện tại quá 5 phút")
-            handover = latest_handover(state, order_id, GATE_STAGE[args.gate])
+            handover = latest_handover(state, order_id, APPROVAL_STAGE[args.approval])
             if handover is not None and when < handover:
                 raise ValueError("--at sớm hơn Handover.at gần nhất")
-            repo_root = repo_root_of(order, GATE_STAGE[args.gate])
+            repo_root = repo_root_of(order, APPROVAL_STAGE[args.approval])
             roots = [root, repo_root]
             bundle_root = None
             if args.evidence_kind == "single":
@@ -449,8 +457,8 @@ def cmd_record_gate(args) -> int:
                 evidence = checked
             evidence_list = [str(p) for p in evidence]
             same_identity = [
-                row for row in data.get("gates", [])
-                if row.get("gate") == args.gate
+                row for row in data.get("approvals", [])
+                if row.get("approval") == args.approval
                 and row.get("result") == args.result
                 and row.get("evidence") == evidence_list
             ]
@@ -462,16 +470,16 @@ def cmd_record_gate(args) -> int:
                 ):
                     return 0
                 raise ValueError(
-                    "duplicate-gate: evidence đã ghi cho gate này với nội dung khác"
+                    "duplicate-approval: evidence đã ghi cho approval này với nội dung khác"
                 )
-            data["gates"].append({
-                "gate": args.gate,
+            data["approvals"].append({
+                "approval": args.approval,
                 "result": args.result,
                 "evidence": evidence_list,
                 "evidence_kind": args.evidence_kind,
                 "payload_digest": payload_digest,
                 "assurance": args.assurance,
-                "approved_by": owner,
+                "approved_by": approver,
                 "approval_source": APPROVAL_SOURCE[args.assurance],
                 "verified_by": VERIFIED_BY[args.assurance],
                 "session": session,
@@ -543,19 +551,19 @@ def build_parser() -> argparse.ArgumentParser:
     init.add_argument("--order", required=True)
     init.set_defaults(func=cmd_init)
 
-    gate = sub.add_parser("record-gate")
-    gate.add_argument("--artifact-root", required=True)
-    gate.add_argument("--state", required=True)
-    gate.add_argument("--order-file", required=True)
-    gate.add_argument("--expect-revision", required=True)
-    gate.add_argument("--gate", required=True)
-    gate.add_argument("--result", required=True)
-    gate.add_argument("--evidence", action="append", required=True)
-    gate.add_argument("--evidence-kind", required=True)
-    gate.add_argument("--bundle-root")
-    gate.add_argument("--assurance", required=True)
-    gate.add_argument("--at", required=True)
-    gate.set_defaults(func=cmd_record_gate)
+    approval = sub.add_parser("record-approval")
+    approval.add_argument("--artifact-root", required=True)
+    approval.add_argument("--state", required=True)
+    approval.add_argument("--order-file", required=True)
+    approval.add_argument("--expect-revision", required=True)
+    approval.add_argument("--approval", required=True)
+    approval.add_argument("--result", required=True)
+    approval.add_argument("--evidence", action="append", required=True)
+    approval.add_argument("--evidence-kind", required=True)
+    approval.add_argument("--bundle-root")
+    approval.add_argument("--assurance", required=True)
+    approval.add_argument("--at", required=True)
+    approval.set_defaults(func=cmd_record_approval)
 
     history = sub.add_parser("record-history")
     history.add_argument("--artifact-root", required=True)

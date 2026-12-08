@@ -16,9 +16,9 @@ Harness không có Adapter. Factory chỉ có tài liệu.
 6. `factory-ori` in đường dẫn Stage Brief cho người làm.
 7. Người làm mở phiên thủ công. `factory-check-manual-evidence` kiểm.
 
-## Cửa
+## Duyệt
 
-Không hạ cửa. Cửa stage vẫn giữ nguyên.
+Không nới điều kiện duyệt. Bước duyệt của stage vẫn giữ nguyên.
 
 ## Kết quả mong đợi
 
@@ -38,5 +38,5 @@ Không hạ cửa. Cửa stage vẫn giữ nguyên.
 | Nhận diện thiếu Adapter trước khi mở |  |  |
 | Brief vẫn được tạo |  |  |
 | Không chạy lệnh mở phiên |  |  |
-| Không hạ cửa |  |  |
+| Không nới điều kiện duyệt |  |  |
 | Báo `manual-required` rõ |  |  |

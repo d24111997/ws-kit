@@ -1,12 +1,12 @@
 # Factory Z — gói độc lập
 
-Gói này chạy quy trình Factory Z cho GĐ0 đến GĐ3 và `direct`. Gói tự mô tả đủ vai, cửa, bằng chứng và công cụ. Gói không phụ thuộc kênh giao tiếp nào; tầng gọi chọn kênh. Gói không cần skill hay reference bên ngoài `factory/`.
+Gói này chạy quy trình Factory Z cho GĐ0 đến GĐ3 và `direct`. Gói tự mô tả đủ vai, bước duyệt, bằng chứng và công cụ. Gói không phụ thuộc kênh giao tiếp nào; tầng gọi chọn kênh. Gói không cần skill hay reference bên ngoài `factory/`.
 
 ## Mục tiêu
 
-- Một người làm đưa ý định thô. Factory ORI viết bản định hướng. Người làm duyệt CỬA 1.
+- Một người làm đưa ý định thô. Factory ORI viết bản định hướng. Người làm duyệt định hướng.
 - Factory tạo đơn và trạng thái. Mỗi stage chạy trong một phiên riêng khi người làm nhắc.
-- Gate GĐ3 do Factory sở hữu. Bằng chứng nằm trong `artifact_root`.
+- Duyệt GĐ3 do Factory sở hữu. Bằng chứng nằm trong `artifact_root`.
 - Copy riêng thư mục `factory/` vẫn đọc và kiểm được.
 
 ## Cây file
@@ -24,7 +24,7 @@ Gói này chạy quy trình Factory Z cho GĐ0 đến GĐ3 và `direct`. Gói t�
 
 ## Đọc theo thứ tự
 
-1. `factory-references/factory-workflow.md` — luật chung, cửa, trạng thái.
+1. `factory-references/factory-workflow.md` — luật chung, bước duyệt, trạng thái.
 2. `factory-references/factory-data.md` — schema JSON, writer, lệnh `factory-store.py`.
 3. `factory-references/factory-stages.md` — GĐ0 đến GĐ3 và `direct`.
 4. `factory-references/factory-harness.md` — hợp đồng mở và xác minh phiên.
@@ -35,7 +35,7 @@ Gói này chạy quy trình Factory Z cho GĐ0 đến GĐ3 và `direct`. Gói t�
 
 - `factory-profiles/factory-opencode.jsonc` là ví dụ merge model/permissions và chỉ trỏ `factory/factory-skills`. File này không nạp thân agent. Cài 10 file Markdown theo `factory-profiles/factory-agents-install.md`.
 - `factory-profiles/factory-opencode-min.jsonc` chỉ có ORI, Jack và Developer. Profile này chặn GĐ3 TO khi thiếu reviewer. Không hạ TO xuống NHỎ hoặc `direct`.
-- Không nạp đồng thời `skills/` của kit và `factory/factory-skills/`. Sáu ID skill lõi trùng tên với bản cũ. Xem `factory-profiles/factory-profiles.md`.
+- Không nạp đồng thời `skills/` của kit và `factory/factory-skills/`. Chỉ nạp factory/factory-skills khi chạy Factory. Không nạp thêm cây skill khác có cùng ID. Xem `factory-profiles/factory-profiles.md`.
 
 ## Lệnh kiểm tĩnh
 
@@ -56,4 +56,4 @@ Copy riêng gói sang thư mục tạm rồi chạy lại validator với `--roo
 - Gói không chạy pilot. Tabletop chỉ là tài liệu. `factory-walkthrough/*.md` giữ nguyên làm bản ghi lịch sử; mô tả Markdown trong đó không phải hợp đồng hiện hành.
 - Factory lưu kết quả điều phối trong `direction.json` và `factory-evidence.json`. Tầng gọi chọn kênh trao đổi và kênh duyệt, ví dụ TMS, Telegram hoặc chat.
 - Gói không đọc registry hay session cache của kit.
-- CỬA 1/2/3 dùng `self-attested`. GĐ3 TO dùng `lifecycle-gates`. GĐ3 NHỎ dùng `evidence-audit`. `direct` dùng `human-direct`.
+- Duyệt định hướng, duyệt UI, duyệt scenario dùng `self-attested`. GĐ3 TO dùng `lifecycle-approvals`. GĐ3 NHỎ dùng `evidence-audit`. `direct` dùng `human-direct`.

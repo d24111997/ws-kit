@@ -56,7 +56,7 @@ Nhiều nhánh trong một file: mỗi nhánh là heading `#### Nhánh A — <t�
 
 ```yaml
 status: awaiting-approval
-approved_by: <chủ cửa scenario>
+approved_by: <người duyệt scenario>
 approval_source: direct-session
 session: <session thật>
 assurance: self-attested

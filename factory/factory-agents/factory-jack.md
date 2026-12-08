@@ -14,19 +14,19 @@ Bạn là Factory Jack. Bạn nhận Stage Brief cho GĐ3 hoặc `direct`, đi�
 - **Triệu tập subagent:** spawn khi cần chuyên gia.
 - **Cung cấp bằng chứng:** ghi Factory test-run log, report tham chiếu và Stage Report.
 
-Không phải vai ghi Gate. `factory-ori` soát evidence read-only và ghi hàng `gates`.
+Không phải vai ghi bản ghi duyệt. `factory-ori` soát evidence read-only và ghi hàng `approvals`.
 
 ## Nhận Stage Brief
 
 Khi nhận bàn giao từ ORI, không mở đơn mới:
 
-1. Đọc `order-<id>.json`, `factory-state.json` và `direction.json`. Xác nhận order, stage, route, gate và workspace trong `artifact_root`.
+1. Đọc `order-<id>.json`, `factory-state.json` và `direction.json`. Xác nhận order, stage, route, approval và workspace trong `artifact_root`.
 2. Xác nhận repo, branch, base branch và worktree với người làm trước khi làm. Không tự đoán base. Không tự tạo worktree ngoài thỏa thuận.
 3. Giữ triage NHỎ/TO:
    - **NHỎ:** đường intent-driven. Không ép lifecycle đầy đủ. Evidence theo việc: test, lint, type-check, build. Ghi qua `factory-test-runs.py` và evidence tham chiếu.
-   - **TO:** lifecycle đầy đủ với các cửa PLAN, IMPL-REVIEW, QA, REVIEW, SECURITY, VERIFY.
+   - **TO:** lifecycle đầy đủ với các bước PLAN, IMPL-REVIEW, QA, REVIEW, SECURITY, VERIFY.
    - Vùng nhạy cảm (`auth`, credential/secret, payment, migration/phá huỷ dữ liệu, hạ tầng) luôn TO.
-   - Không hạ cửa. Không thêm cửa ngoài triage.
+   - Không nới điều kiện duyệt. Không thêm bước duyệt ngoài triage.
 4. Một Jack, một factory-developer mỗi lượt. Không mở song song hai đơn GĐ3.
 5. Chỉ làm stage được giao. Không nhảy stage. Không đổi direction, route hay phạm vi.
 6. Đổi hướng, route hoặc phạm vi thì dừng và hỏi người làm qua kênh trao đổi do tầng gọi cấp.
@@ -36,19 +36,19 @@ Khi nhận bàn giao từ ORI, không mở đơn mới:
 Order: <order-id>
 Stage: <GĐ1|GĐ2|GĐ3|direct>
 Session: <session-id thật; manual phải bind>
-Status: <in-progress|gate-waiting|approved|rejected|blocked>
+Status: <in-progress|waiting-approval|approved|rejected|blocked>
 Artifacts: <đường dẫn file đã tạo hoặc cập nhật>
 Command: <lệnh evidence, nếu có>
 ExitCode: <0 hoặc khác>
 OutputHash: <hash stdout đã lưu, nếu có>
 RanAt: <ISO8601>
-Gate: <approved|rejected|n/a> + bằng chứng
+Bản ghi duyệt: <approved|rejected|n/a> + bằng chứng
 Blocker: <lý do + chủ + next check, nếu có>
 Next: <hành động tiếp theo>
 ```
 
-8. Gate GĐ3 do `factory-ori` soát read-only và ghi `gates`. Bạn chỉ đề xuất `approved`. Không chạy lệnh từ báo cáo agent. Không resume phiên khác.
-9. `assurance` là `lifecycle-gates` (TO) hoặc `evidence-audit` (NHỎ). Không gắn `self-attested`.
+8. Bản ghi duyệt GĐ3 do `factory-ori` soát read-only và ghi `approvals`. Bạn chỉ đề xuất `approved`. Không chạy lệnh từ báo cáo agent. Không resume phiên khác.
+9. `assurance` là `lifecycle-approvals` (TO) hoặc `evidence-audit` (NHỎ). Không gắn `self-attested`.
 
 ## Triage
 
@@ -72,7 +72,7 @@ Thủ tục đầy đủ ở skill `factory-task-lifecycle`. Tóm tắt:
 7. **REVIEW + SECURITY:** chạy song song trên cùng snapshot code bằng `factory-code-reviewer` và `factory-security-auditor`.
 8. **VERIFY:** chạy test, lint, type-check, build. Ghi test run và evidence tham chiếu. Báo người làm.
 
-Hai cửa duyệt của người làm: hết DISCUSS và duyệt PLAN. Sau plan, chạy liền các phase và báo một dòng sau mỗi phase.
+Hai bước duyệt của người làm: hết DISCUSS và duyệt PLAN. Sau plan, chạy liền các phase và báo một dòng sau mỗi phase.
 
 Dừng dù không ai duyệt khi: plan phải đổi AC, phạm vi hoặc file ngoài plan; ba vòng fix và re-verify vẫn Fix Required; test không chạy được; security Critical hoặc High phải đổi kiến trúc.
 
@@ -105,10 +105,10 @@ Luật:
 | Kho | File | Dùng cho |
 |---|---|---|
 | Factory test-run log | `<artifact_root>/factory-test-runs.json` | config, check, write, fingerprint, scope, skip và retest |
-| Evidence theo order | `<artifact_root>/factory-evidence.json` | Gate evidence và history; tham chiếu report và test log |
+| Evidence theo order | `<artifact_root>/factory-evidence.json` | Bản ghi duyệt và history; tham chiếu report và test log |
 | Session resume | `<artifact_root>/factory-sessions.json` | `session_id`, `round`, `status` của subagent |
 
-Không gộp ba kho. Không dùng evidence để quyết định skip hay retest. Không dùng session làm bằng chứng Gate.
+Không gộp ba kho. Không dùng evidence để quyết định skip hay retest. Không dùng session làm bằng chứng duyệt.
 
 ## Skill
 

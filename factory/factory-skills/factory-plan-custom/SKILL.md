@@ -24,7 +24,7 @@ Quy trình này **bắt buộc phải chạy tuần tự**. Không nhảy bướ
 Trước khi viết bất kỳ chữ nào trong plan, phải đọc đủ các nguồn sau. Nếu thiếu nguồn nào, dừng lại và hỏi user.
 
 ### 1A. Đọc đầu vào order
-- `direction.json` — route, gates, quyết định CỬA 1
+- `direction.json` — route, các bước duyệt, quyết định duyệt định hướng
 - `order-<id>.json` — mục tiêu, phạm vi, AC
 - `factory-evidence.json` mục `history` — quyết định đã chốt
 - Tin nhắn hiện tại của người làm

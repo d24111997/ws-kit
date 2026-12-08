@@ -1,6 +1,6 @@
 # Handover GĐ1 sang GĐ2 — `[Tên tính năng]`
 
-> Factory Rei ghi file này trong `artifact_root` sau khi chủ cửa `ui` duyệt.
+> Factory Rei ghi file này trong `artifact_root` sau khi người duyệt `ui` duyệt.
 > Tên file: `ui-handover-{feature}.md`.
 
 ## 1. Tính năng
@@ -51,7 +51,7 @@
 
 ```yaml
 status: awaiting-approval
-approved_by: <chủ cửa ui>
+approved_by: <người duyệt ui>
 approval_source: direct-session
 session: <session thật>
 assurance: self-attested

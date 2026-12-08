@@ -17,7 +17,7 @@ python3 factory-skills/factory-handoff/factory-scripts/factory-opencode-dispatch
 - `--workspace`: đường dẫn tuyệt đối của `stages[].workspace`, hoặc `repo_map[stage].expected_workspace` trong order JSON.
 - `--agent`: agent của stage trong `agent_map`, ví dụ `factory-jack`.
 - `--title`: tiêu đề phiên, phải chứa `dispatch_ref`.
-- `--handoff`: đường dẫn tuyệt đối của Stage Brief. File phải là regular file, không symlink, không quá 2048 byte.
+- `--handoff`: đường dẫn tuyệt đối của Stage Brief. File phải là regular file, không symlink. Không có trần kích thước.
 
 Adapter từ chối workspace không phải directory, handoff không hợp lệ, hoặc agent hay title rỗng. Khi đó Adapter không mở phiên.
 

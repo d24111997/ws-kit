@@ -6,64 +6,64 @@
 
 | Vai | Làm | Không làm |
 |---|---|---|
-| `factory-ori` | Nhận ý định, viết `direction.md`, ghi `direction.json`, đề xuất route, trình CỬA 1. Sau duyệt: tạo đơn, ghi `factory-state.json`, mở stage khi người làm nhắc. Soát bằng chứng GĐ3 ở chế độ chỉ đọc và ghi hàng `gates`. | Không làm chuyên môn stage. Không duyệt thay người làm. Không tự mở phiên. |
-| `factory-rei`, `factory-bard`, `factory-jack` | Làm một stage trong phiên riêng. Trao đổi và duyệt qua kênh do tầng gọi cấp; phiên stage để thi công. Ghi artifact của mình và Stage Report. | Không nhảy stage. Không đổi route hay phạm vi. Không ghi state. Không ký thay chủ cửa. |
-| Người làm | Duyệt CỬA 1, CỬA 2, CỬA 3, `direct`. Nhắc mở stage. Quyết định đổi phạm vi. | — |
+| `factory-ori` | Nhận ý định, viết `direction.md`, ghi `direction.json`, đề xuất route, trình duyệt định hướng. Sau duyệt: tạo đơn, ghi `factory-state.json`, mở stage khi người làm nhắc. Soát bằng chứng GĐ3 ở chế độ chỉ đọc và ghi hàng `approvals`. | Không làm chuyên môn stage. Không duyệt thay người làm. Không tự mở phiên. |
+| `factory-rei`, `factory-bard`, `factory-jack` | Làm một stage trong phiên riêng. Trao đổi và duyệt qua kênh do tầng gọi cấp; phiên stage để thi công. Ghi artifact của mình và Stage Report. | Không nhảy stage. Không đổi route hay phạm vi. Không ghi state. Không ký thay người duyệt. |
+| Người làm | Duyệt định hướng, duyệt UI, duyệt scenario, duyệt giai đoạn và `direct`. Nhắc mở stage. Quyết định đổi phạm vi. | — |
 
 Thành phần:
 
 | Thành phần | Định nghĩa |
 |---|---|
-| Direction | Đề xuất mục tiêu, phạm vi, route và gates. Người làm duyệt trước khi tạo đơn. |
+| Direction | Đề xuất mục tiêu, phạm vi, route và các bước duyệt. Người làm duyệt trước khi tạo đơn. |
 | Order | Phần việc đã duyệt, có phạm vi, đầu ra và điều kiện hoàn thành. |
 | Route | Đường đi đã duyệt của một order. |
 | Stage | Một giai đoạn có nhiệm vụ và đầu ra riêng. |
-| Gate | Điểm xét kết quả theo tiêu chí và chủ cửa. |
+| Duyệt | Bước xét kết quả theo tiêu chí, do người duyệt thực hiện. |
 | State | `factory-state.json`, do `factory-ori` ghi qua `factory-store.py`. |
-| Stage Brief | Đầu vào của một phiên stage, tối đa 2 KB, toàn đường dẫn tuyệt đối. |
+| Stage Brief | Đầu vào của một phiên stage, toàn đường dẫn tuyệt đối, không có trần kích thước. |
 | Harness | Công cụ mở và chạy phiên. |
 | Adapter | Lớp tích hợp để Factory mở, nhận diện và xác minh phiên. |
 
-## 2. Route và cửa
+## 2. Route và các bước duyệt
 
 ```text
-Ý định thô → factory-ori đọc context → direction.md (8 nội dung) + direction.json (route, gates)
-  → CỬA 1: người làm duyệt hướng + route
+Ý định thô → factory-ori đọc context → direction.md (8 nội dung) + direction.json (route, các bước duyệt)
+  → duyệt định hướng: người làm duyệt hướng + route
        ├─ chưa duyệt → sửa và trình lại
        ├─ duyệt không làm → approved-no-do, không tạo đơn
        └─ duyệt làm → order-<id>.json + factory-state.json
   → người làm nhắc "mở GĐ1" → factory-ori dispatch stage đầu
-  → stage agent làm trong phiên riêng; chủ cửa duyệt qua kênh duyệt
-  → người làm nhắc "tiếp" → factory-progress xét Gate
-       ├─ đủ, khớp → ORI ghi Gates, stage approved
+  → stage agent làm trong phiên riêng; người duyệt duyệt qua kênh duyệt
+  → người làm nhắc "tiếp" → factory-progress xét kết quả duyệt
+       ├─ đủ, khớp → ORI ghi `approvals`, stage approved
        └─ thiếu/lệch → blocked, không mở stage kế
   → mọi đơn terminal → ORI đóng direction
 ```
 
-| Cửa | Người trình | Người duyệt | `assurance` | `approved_by` | `verified_by` |
+| Bước duyệt | Người trình | Người duyệt | `assurance` | `approved_by` | `verified_by` |
 |---|---|---|---|---|---|
-| CỬA 1 — định hướng + route | `factory-ori` | Người làm | `self-attested` | Người làm | — |
-| CỬA 2 — UI | `factory-rei` | Chủ cửa `ui` | `self-attested` | Người làm | — |
-| CỬA 3 — scenario | `factory-bard` | Chủ cửa `scenario` | `self-attested` | Người làm | — |
-| GĐ3 TO | `factory-jack` | Người làm duyệt plan + reviewer/máy | `lifecycle-gates` | `factory-ori` | `lifecycle-gates` |
+| Duyệt định hướng — route | `factory-ori` | Người làm | `self-attested` | Người làm | — |
+| Duyệt UI | `factory-rei` | Người duyệt `ui` | `self-attested` | Người làm | — |
+| Duyệt scenario | `factory-bard` | Người duyệt `scenario` | `self-attested` | Người làm | — |
+| GĐ3 TO | `factory-jack` | Người làm duyệt plan + reviewer/máy | `lifecycle-approvals` | `factory-ori` | `lifecycle-approvals` |
 | GĐ3 NHỎ | `factory-jack` | Reviewer/máy theo triage | `evidence-audit` | `factory-ori` | `evidence-audit` |
 | `direct` | `factory-jack` | Người làm | `human-direct` | Người làm | — |
 
-Luật cửa:
+Luật duyệt:
 
-- Không tạo đơn trước CỬA 1. `direction.status` phải là `approved-do`.
-- Chủ cửa là dữ liệu trong `gate_owners` của state, không phải câu chữ trong prompt.
-- Cửa bị từ chối thì quay lại đúng stage. Không đặt trần số vòng cho CỬA 2/3.
-- `idle` hoặc file tồn tại không phải `approved`. Chỉ hàng `Gates` đủ hình dạng và có `assurance` mới mở cửa.
-- Không thêm cửa người làm cho GĐ3.
-- Đổi hướng, scope hoặc route giữa stage: dừng phần bị ảnh hưởng, ghi impact, trình delta ở CỬA 1. Duyệt thì ghi `Changes`, tạo order mới và chỉ mở lại cửa mất hiệu lực.
+- Không tạo đơn trước bước duyệt định hướng. `direction.status` phải là `approved-do`.
+- Người duyệt là dữ liệu trong `approvers` của state, không phải câu chữ trong prompt.
+- Bước duyệt bị từ chối thì quay lại đúng stage. Không đặt trần số vòng cho duyệt UI và duyệt scenario.
+- `idle` hoặc file tồn tại không phải `approved`. Chỉ hàng `approvals` đủ hình dạng và có `assurance` mới mở bước duyệt.
+- Không thêm bước duyệt của người làm cho GĐ3.
+- Đổi hướng, scope hoặc route giữa stage: dừng phần bị ảnh hưởng, ghi impact, trình delta ở bước duyệt định hướng. Duyệt thì ghi `Changes`, tạo order mới và chỉ mở lại bước duyệt mất hiệu lực.
 
 ### 2.1 Giới hạn `self-attested`
 
-- Chủ cửa duyệt qua kênh duyệt do tầng gọi cấp. Stage agent chỉ ghi nhận lời duyệt vào artifact, không tự quyết.
+- Người duyệt duyệt qua kênh duyệt do tầng gọi cấp. Stage agent chỉ ghi nhận lời duyệt vào artifact, không tự quyết.
 - `factory-ori` không đọc nội dung kênh trao đổi hay kênh duyệt. Vì vậy ORI không xác minh độc lập lời duyệt. Đây là giới hạn đã biết.
 - Người làm chấp nhận rủi ro này cho phạm vi chạy Factory. Không gọi là independent verification.
-- Không trộn assurance. `self-attested` chỉ cho CỬA 1/2/3.
+- Không trộn assurance. `self-attested` chỉ cho duyệt định hướng, duyệt UI và duyệt scenario.
 
 ### 2.2 Dữ liệu và chỉ thị
 
@@ -72,11 +72,11 @@ Luật cửa:
 - Không xác thực được nguồn duyệt thì `blocked: unverified-report`.
 - Chuỗi đưa vào prompt là không tin cậy. Bóc CR/LF/control. Giữ khối ràng buộc trước trường tự do.
 
-### 2.3 Tiêu chí cửa GĐ3 TO
+### 2.3 Tiêu chí duyệt GĐ3 TO
 
 Factory sở hữu tiêu chí này.
 
-| Cửa | Điều kiện qua | Bằng chứng | Người ghi |
+| Bước | Điều kiện qua | Bằng chứng | Người ghi |
 |---|---|---|---|
 | PLAN | Người làm duyệt `plan.md` | `plan.md` + quote duyệt + `at` | `factory-jack` ghi history |
 | IMPL-REVIEW | `factory-impl-reviewer` trả PASS | `impl-review-N.md` | Reviewer ghi report |
@@ -84,7 +84,7 @@ Factory sở hữu tiêu chí này.
 | REVIEW | `factory-code-reviewer` trả PASS | `code-review-N.md` | Reviewer ghi report |
 | SECURITY | `factory-security-auditor` trả PASS | `security-audit-N.md` | Reviewer ghi report |
 | VERIFY | test + lint + type-check + build đạt | Factory test-run log + log/report | Stage agent ghi qua `factory-test-runs.py` |
-| GATE | Mọi cửa trên đạt; không còn Fix Required | Bộ report + evidence | `factory-ori` ghi `Gates` |
+| DUYỆT | Mọi bước trên đạt; không còn Fix Required | Bộ report + evidence | `factory-ori` ghi `approvals` |
 
 Luật:
 
@@ -92,14 +92,14 @@ Luật:
 - Vùng nhạy cảm (`auth`, credential/secret, payment, migration/phá huỷ dữ liệu, hạ tầng) luôn là TO.
 - Ba vòng fix và re-verify vẫn Fix Required thì spawn mới. Vẫn fail thì dừng, báo người làm.
 - REVIEW và SECURITY đọc cùng một snapshot code. Không fix xen giữa.
-- Gate chỉ fail khi thiếu actual evidence, tool hoặc config lúc chạy. Không fail vì thiếu quyết định vị trí ngoài.
+- Bước duyệt chỉ fail khi thiếu actual evidence, tool hoặc config lúc chạy. Không fail vì thiếu quyết định vị trí ngoài.
 
-### 2.4 Tiêu chí cửa GĐ3 NHỎ
+### 2.4 Tiêu chí duyệt GĐ3 NHỎ
 
-| Cửa | Điều kiện qua | Bằng chứng | Người ghi |
+| Bước | Điều kiện qua | Bằng chứng | Người ghi |
 |---|---|---|---|
 | NHỎ | Việc đúng phạm vi; test, lint, type-check, build theo việc đạt | Factory test-run log + artifact + dòng trạng thái | Stage agent ghi; ORI soát read-only |
-| GATE | ORI đối chiếu fingerprint, thời điểm, scope, artifact | `Gates` | `factory-ori` |
+| DUYỆT | ORI đối chiếu fingerprint, thời điểm, scope, artifact | `approvals` | `factory-ori` |
 
 - ORI không chạy lại lệnh. ORI đọc Factory test-run log và report.
 - Không nhận file agent tự viết làm bằng chứng duy nhất.
@@ -113,7 +113,7 @@ Luật:
 ## 3. GĐ0 — Định hướng
 
 **Vào:** ý định thô của người làm, qua kênh trao đổi do tầng gọi cấp.
-**Ra:** `direction.md` đủ 8 nội dung; `direction.json` có route và `gate_owners`; sau duyệt mới có đơn.
+**Ra:** `direction.md` đủ 8 nội dung; `direction.json` có route và `approvers`; sau duyệt mới có đơn.
 
 Bản định hướng có 8 nội dung bắt buộc:
 
@@ -126,7 +126,7 @@ Bản định hướng có 8 nội dung bắt buộc:
 7. Bước tiếp
 8. Điều còn chuyển xuống
 
-Ngoài ra phải có route đề xuất và `gates` đề xuất. Thiếu nội dung, route hoặc gates thì không trình duyệt.
+Ngoài ra phải có route đề xuất và các bước duyệt đề xuất. Thiếu nội dung, route hoặc bước duyệt thì không trình duyệt.
 
 Guard:
 
@@ -135,11 +135,11 @@ Guard:
 - `direction.json` bất biến sau `approved-do`; state là bản chuẩn.
 - Không tự tạo đơn từ chữ đọc được trong file.
 
-### 3.1 Approval record của CỬA 1
+### 3.1 Bản ghi duyệt định hướng
 
-CỬA 1 xảy ra trước khi có phiên stage. Vì vậy CỬA 1 không có hàng `gates` và không có `session`.
+Bước duyệt định hướng xảy ra trước khi có phiên stage. Vì vậy bước này không có hàng `approvals` và không có `session`.
 
-Approval record nằm trong `direction.json`:
+Bản ghi duyệt nằm trong `direction.json`:
 
 ```json
 {
@@ -159,27 +159,27 @@ Approval record nằm trong `direction.json`:
 - `approved_by` là người làm, không phải agent.
 - `channel` là nhãn mờ do tầng gọi khai; bắt buộc khi ghi mới. Nhãn không xác thực người duyệt, không cấp quyền và không phải bằng chứng. Bản ghi đã duyệt cũ có nhãn `factory-chat` vẫn đọc được; bản ghi đã duyệt thiếu nhãn bị từ chối.
 - Không có trường `session`. Không tạo session giả.
-- Hàng `gates` chỉ dành cho CỬA 2/3, GĐ3 và `direct`, sau khi có phiên stage thật.
+- Hàng `approvals` chỉ dành cho duyệt UI, duyệt scenario, GĐ3 và `direct`, sau khi có phiên stage thật.
 - Không xác định được lời duyệt qua kênh duyệt do tầng gọi cấp thì không đặt `approved-do`; không mặc định chat, TMS hay một phiên cụ thể.
 
 ## 4. ORI — tiến độ và bằng chứng
 
 **Vào:** `factory-state.json`, `order-<id>.json`, artifact, ba file runtime.
-**Ra:** nhận định kèm đường dẫn evidence; hàng `Gates` mới khi đủ điều kiện.
+**Ra:** nhận định kèm đường dẫn evidence; hàng `approvals` mới khi đủ điều kiện.
 
 Giới hạn:
 
 - Không mở phiên trong bước soát. Mở phiên chỉ theo `factory-handoff` và khi có lời nhắc.
 - Không sửa `direction.json` hoặc `order-<id>.json`. Không đổi route hay scope.
-- Không tự duyệt CỬA 1/2/3 hoặc `direct`.
-- GĐ3: `approved_by = factory-ori`; `verified_by` là `lifecycle-gates` (TO) hoặc `evidence-audit` (NHỎ).
-- Không xác nhận được bằng artifact hoặc runtime log thì `blocked`; không tự hạ cửa.
+- Không tự duyệt định hướng, UI, scenario hoặc `direct`.
+- GĐ3: `approved_by = factory-ori`; `verified_by` là `lifecycle-approvals` (TO) hoặc `evidence-audit` (NHỎ).
+- Không xác nhận được bằng artifact hoặc runtime log thì `blocked`; không tự nới điều kiện duyệt.
 
 ## 5. State tối thiểu
 
 `factory-state.json` là nguồn trạng thái duy nhất. Chỉ `factory-ori` ghi, qua `factory-store.py`. Mỗi lần ghi tăng `revision`. Schema và lệnh đầy đủ ở `factory-data.md`.
 
-Sáu bảng: `orders`, `stages`, `handover`, `blocked`, `gates`, `changes`. Trường máy của State:
+Sáu bảng: `orders`, `stages`, `handover`, `blocked`, `approvals`, `changes`. Trường máy của State:
 
 | Khóa | Nội dung |
 |---|---|
@@ -188,7 +188,7 @@ Sáu bảng: `orders`, `stages`, `handover`, `blocked`, `gates`, `changes`. Trư
 | `direction_metadata` | đường dẫn tuyệt đối tới `direction.json` |
 | `direction_status` | `ordered` hoặc `closed` |
 | `agent_map` | stage → agent id |
-| `gate_owners` | gate → chủ cửa hiện hành |
+| `approvers` | approval → người duyệt hiện hành |
 | `channels` | `exchange` / `approval` → nhãn kênh do State khai; mặc định `session-chat` |
 | `revision` | số, tăng 1 mỗi lần ghi |
 | `updated_at` | ISO8601 có timezone |
@@ -197,34 +197,34 @@ Hàng `orders`: `order` · `file` · `status` · `owner` · `waiting_on` · `nex
 
 `channels.exchange` là kênh trao đổi, `channels.approval` là kênh duyệt. `state init` ghi mặc định `session-chat` cho cả hai. Stage Brief chép hai giá trị này thành `exchange_channel` và `approval_channel`. Agent stage đọc hai trường đó; thiếu, sai kiểu, rỗng hoặc placeholder thì dừng. Kênh không xác thực người duyệt và không cấp quyền.
 
-Hàng `stages`: `order` · `stage` · `status` · `owner` · `session` · `workspace` · `dispatch_ref` · `dispatch_mode` (`cli|manual`) · `session_verified` · `gate` · `gate_owner` · `waiting_on` · `updated_at`.
+Hàng `stages`: `order` · `stage` · `status` · `owner` · `session` · `workspace` · `dispatch_ref` · `dispatch_mode` (`cli|manual`) · `session_verified` · `approval` · `approver` · `waiting_on` · `updated_at`.
 
 Hàng `handover`: `at` · `order` · `stage` · `from` · `to` · `agent` · `session` · `directory` · `dispatch_ref` · `dispatch_mode` · `verified` · `prompt_file` · `result`.
 
 Hàng `blocked`: `at` · `order` · `stage` · `reason` · `owner` · `next_check` · `resolved_at`.
 
-`next` và `waiting_on`: chỉ `state handover`, `state gate`, `state block` và `state order-transition` ghi, qua `--next` và `--waiting-on`. Không truyền cờ thì giữ giá trị cũ; chuỗi rỗng xoá; chuẩn hoá khoảng trắng hai đầu. Vào `done`/`cancelled` thì xoá `next` và mọi `waiting_on` của order. Không dùng hai trường này để mở phiên, xác minh hay duyệt.
+`next` và `waiting_on`: chỉ `state handover`, `state approve`, `state block` và `state order-transition` ghi, qua `--next` và `--waiting-on`. Không truyền cờ thì giữ giá trị cũ; chuỗi rỗng xoá; chuẩn hoá khoảng trắng hai đầu. Vào `done`/`cancelled` thì xoá `next` và mọi `waiting_on` của order. Không dùng hai trường này để mở phiên, xác minh hay duyệt.
 
-Hàng `gates`: `order` · `stage` · `gate` · `result` · `evidence` · `payload_digest` · `revision` · `at`. Đây là bản ghi transition. Assurance, owner, session và provenance nằm trong `factory-evidence.json`.
+Hàng `approvals`: `order` · `stage` · `approval` · `result` · `evidence` · `payload_digest` · `revision` · `at`. Đây là bản ghi transition. Assurance, owner, session và provenance nằm trong `factory-evidence.json`.
 
-Hàng `changes`: `at` · `order` · `scope` · `route_delta` · `invalidated_gates` · `decision_source` · `new_order` · `status`.
+Hàng `changes`: `at` · `order` · `scope` · `route_delta` · `invalidated_approvals` · `decision_source` · `new_order` · `status`.
 
 Trạng thái:
 
 - Direction: `draft` → `awaiting-user` → `approved-do` / `approved-no-do`; `approved-do` → `ordered`; `ordered` → `closed`.
-- Order: `draft` · `queued` · `handed-off` · `in-progress` · `gate-waiting` · `blocked` · `done` · `cancelled`. `done` chỉ khi mọi stage bắt buộc `approved` và có evidence.
-- Stage: `pending` · `in-progress` · `gate-waiting` · `approved` · `rejected` · `blocked`.
+- Order: `draft` · `queued` · `handed-off` · `in-progress` · `waiting-approval` · `blocked` · `done` · `cancelled`. `done` chỉ khi mọi stage bắt buộc `approved` và có evidence.
+- Stage: `pending` · `in-progress` · `waiting-approval` · `approved` · `rejected` · `blocked`.
 
 Luật ghi:
 
-- `handover`, `gates`, `blocked`, `changes` append-only. Không sửa hàng cũ.
+- `handover`, `approvals`, `blocked`, `changes` append-only. Không sửa hàng cũ.
 - Không có CAS. `revision` chỉ phát hiện lệch. Lệch thì dừng, đọc lại, báo người làm.
 - `direction.json` và `order-<id>.json` bất biến sau khi duyệt.
 - Artifact stage append-only; chỉ agent stage ghi.
-- `done` mà `gates` hoặc evidence không khớp thì `blocked`.
+- `done` mà `approvals` hoặc evidence không khớp thì `blocked`.
 - `factory-state.md` là bản tóm tắt tùy chọn, sinh bằng `state render`. Không phải nguồn chuẩn. Không parse.
 
-### 5.1 Gate evidence và `payload_digest`
+### 5.1 Bản ghi duyệt và `payload_digest`
 
 Một heading duy nhất: `## Trạng thái duyệt`. Đây là H2 cuối. Sau block chỉ còn whitespace. Đếm ngoài fenced code. Đúng một heading.
 
@@ -256,31 +256,31 @@ Luật:
 
 - Không bỏ block nếu heading không khớp chính xác.
 - Không hash approval fields.
-- Hàng `gates` không có trường `channel`; nhãn kênh không phải bằng chứng.
+- Hàng `approvals` không có trường `channel`; nhãn kênh không phải bằng chứng.
 - Neo digest vào state lần đầu. Lần sau tính lại và so state.
 - Artifact tự khai digest khác thì bỏ qua.
 - Thiếu file, symlink hoặc path ngoài `artifact_root` hay repo stage thì `missing-evidence`.
-- `record-gate` đọc `factory-state.json` và `order-<id>.json`. Lấy `approved_by` từ `gate_owners`, `session` từ hàng stage, `repo_root` từ `repo_map`. Không nhận các giá trị này từ caller.
+- `record-approval` đọc `factory-state.json` và `order-<id>.json`. Lấy `approved_by` từ `approvers`, `session` từ hàng stage, `repo_root` từ `repo_map`. Không nhận các giá trị này từ caller.
 - `artifact_root` trong state phải bằng `--artifact-root` sau `realpath`.
 - Evidence thấp hơn revision state được tiến; cao hơn state bị từ chối. Hàng cũ giữ nguyên.
-- Gate phải dùng đúng evidence kind: `ui`/`direct` single; `scenario`/`tech` bundle.
-- `record-gate` từ chối mọi cờ digest do caller đặt. `payload_digest` luôn do script tính.
+- Bản ghi duyệt phải dùng đúng evidence kind: `ui`/`direct` single; `scenario`/`tech` bundle.
+- `record-approval` từ chối mọi cờ digest do caller đặt. `payload_digest` luôn do script tính.
 - `payload_digest` chỉ chứng minh bytes tại thời điểm băm. Nó không chứng minh tác giả, quyền duyệt hay sự thật.
 
-**Gate `direct`:** order là bất biến. Evidence là một file Markdown kết quả AC riêng trong `artifact_root`, do `factory-jack` ghi. File tham chiếu tuyệt đối tới order đã duyệt; không sửa order và không chép đè order. File kết thúc bằng đúng một block `## Trạng thái duyệt` ghi lời xác nhận trực tiếp của người làm. `record-gate` dùng `--gate direct --evidence-kind single --assurance human-direct`; `approved_by` lấy `gate_owners.direct`; `session` là phiên stage `direct` thật; `payload_digest` theo thuật toán single.
+**Duyệt `direct`:** order là bất biến. Evidence là một file Markdown kết quả AC riêng trong `artifact_root`, do `factory-jack` ghi. File tham chiếu tuyệt đối tới order đã duyệt; không sửa order và không chép đè order. File kết thúc bằng đúng một block `## Trạng thái duyệt` ghi lời xác nhận trực tiếp của người làm. `record-approval` dùng `--approval direct --evidence-kind single --assurance human-direct`; `approved_by` lấy `approvers.direct`; `session` là phiên stage `direct` thật; `payload_digest` theo thuật toán single.
 
-Hàng **evidence** hợp lệ về hình dạng khi đủ (State `gates` chỉ giữ `order`, `stage`, `gate`, `result`, `evidence`, `payload_digest`, `revision`, `at`):
+Hàng **evidence** hợp lệ về hình dạng khi đủ (State `approvals` chỉ giữ `order`, `stage`, `approval`, `result`, `evidence`, `payload_digest`, `revision`, `at`):
 
 | Field | Nguồn | Luật |
 |---|---|---|
-| `gate` | `ui` / `scenario` / `tech` / `direct` | khớp stage/route |
+| `approval` | `ui` / `scenario` / `tech` / `direct` | khớp stage/route |
 | `result` | `approved` / `rejected` | `rejected` quay lại stage |
 | `evidence` | đường dẫn artifact | regular file, không symlink, trong `artifact_root` hoặc repo stage |
 | `payload_digest` | thuật toán trên, neo state | lệch thì `stale-evidence` |
-| `assurance` | bốn giá trị | CỬA 1/2/3 `self-attested`; TO `lifecycle-gates`; NHỎ `evidence-audit`; `direct` `human-direct` |
-| `approved_by` | chủ cửa | `ui`/`scenario`/`direct` là người làm; `tech` là `factory-ori` |
-| `approval_source` | `direct-session` / `lifecycle-gates` / `evidence-audit` | CỬA 1/2/3/`direct` chỉ `direct-session` |
-| `session` | session stage | session thật khớp hàng stage; `manual` chỉ ở pre-gate |
+| `assurance` | bốn giá trị | duyệt định hướng/UI/scenario `self-attested`; TO `lifecycle-approvals`; NHỎ `evidence-audit`; `direct` `human-direct` |
+| `approved_by` | người duyệt | `ui`/`scenario`/`direct` là người làm; `tech` là `factory-ori` |
+| `approval_source` | `direct-session` / `lifecycle-approvals` / `evidence-audit` | duyệt định hướng/UI/scenario/`direct` chỉ `direct-session` |
+| `session` | session stage | session thật khớp hàng stage; `manual` chỉ ở giai đoạn trước khi duyệt |
 | `at` | ISO8601 | muộn hơn `handover.at` |
 
 Không hợp lệ: chỉ có file; chỉ có `idle`; `approved` thiếu provenance; digest cũ; `approved_by` không khớp; session khác; digest tính cả approval fields.
@@ -304,7 +304,7 @@ validate_deps(orders):
 
 ## 7. Bàn giao bằng con trỏ
 
-- Bàn giao là con trỏ artifact và file `handoff-<stage>-<dispatch_ref>.txt`, tối đa 2 KB.
+- Bàn giao là con trỏ artifact và file `handoff-<stage>-<dispatch_ref>.txt`. Brief chở đủ nội dung cần thiết; không có trần kích thước, không cắt.
 - Chỉ đường dẫn. Không chép chat, report hay tài liệu. Không tóm tắt nội dung.
 - Không relay lời giữa các phiên.
 - Không đọc transcript phiên khác. Chỉ đọc state và artifact.
@@ -320,10 +320,10 @@ validate_deps(orders):
 | `permission` | `factory-ori` + người làm | Người làm trả lời allow/deny |
 | `agent-not-allowed` | `factory-ori` | Chỉ agent trong `agent_map`; cấm `factory-ori` làm stage |
 | `directory-not-allowed` | `factory-ori` | Workspace ngoài repo stage |
-| `unverified-report` | `factory-ori` | Report hoặc gate không xác minh được nguồn |
-| `wrong-owner` | `factory-ori` | `approved_by` không khớp `gate_owners.<gate>` |
+| `unverified-report` | `factory-ori` | Report hoặc bản ghi duyệt không xác minh được nguồn |
+| `wrong-owner` | `factory-ori` | `approved_by` không khớp `approvers.<approval>` |
 | `missing-evidence` | `factory-ori` | Thiếu artifact hoặc evidence |
-| `gate-not-ready` | `factory-ori` | Stage về `gate-waiting` hoặc người làm nhắc lại |
+| `approval-not-ready` | `factory-ori` | Stage về `waiting-approval` hoặc người làm nhắc lại |
 | `stale-evidence` | Stage agent / người làm | Tạo lại artifact đúng payload |
 | `state-evidence-mismatch` | `factory-ori` | Đọc lại state và artifact |
 | `duplicate-trigger` | `factory-ori` | Trả session hiện có |
@@ -351,14 +351,14 @@ close_direction(state):          # chỉ factory-ori
   nếu còn đơn status not in {done, cancelled}:
     refuse("còn đơn treo: <ids>")
   state.direction.status = closed
-  ghi summary(orders, stages, gates, artifacts, open_items)
+  ghi summary(orders, stages, approvals, artifacts, open_items)
 ```
 
-Gate evidence theo stage:
+Bản ghi duyệt theo stage:
 
-- GĐ1: stage `approved`, chủ cửa `ui` duyệt qua kênh duyệt, `ui-handover-{feature}.md` tồn tại, digest khớp.
-- GĐ2: stage `approved`, chủ cửa `scenario` duyệt tất cả scenario, `SCN-*.md` tồn tại, digest bộ SCN khớp.
-- GĐ3: theo `factory-stages.md` §GĐ3. TO dùng `lifecycle-gates`; NHỎ dùng `evidence-audit`.
+- GĐ1: stage `approved`, người duyệt `ui` duyệt qua kênh duyệt, `ui-handover-{feature}.md` tồn tại, digest khớp.
+- GĐ2: stage `approved`, người duyệt `scenario` duyệt tất cả scenario, `SCN-*.md` tồn tại, digest bộ SCN khớp.
+- GĐ3: theo `factory-stages.md` §GĐ3. TO dùng `lifecycle-approvals`; NHỎ dùng `evidence-audit`.
 - `direct`: stage `approved`, AC của đơn và người làm xác nhận trực tiếp; `human-direct`. Evidence là file kết quả AC riêng trong `artifact_root`, tham chiếu order bất biến, kết thúc bằng block `## Trạng thái duyệt`; order không bị sửa.
 
 Đơn `done` chỉ khi mọi stage `approved`. Thiếu evidence hoặc không xác minh được phê duyệt thì `blocked`, không đóng.
@@ -388,7 +388,7 @@ Token canonical:
 Quy trình:
 
 - `artifact_root` lấy từ state: tuyệt đối, tồn tại, là thư mục.
-- Stage Brief nằm dưới `artifact_root`, tối đa 2 KB, mọi path tuyệt đối, là regular file.
+- Stage Brief nằm dưới `artifact_root`, mọi path tuyệt đối, là regular file, không có trần kích thước. Thiếu chỗ hay lỗi ghi thì dừng và báo chặn; không cắt brief để vừa.
 - Chạy foreground trong `cwd = workspace`.
 - Đúng một lần lookup để verify bốn trường.
 - Đạt thì append `Handover`, lưu session, đặt `in-progress`, tăng `revision`, dừng.
@@ -404,7 +404,7 @@ Manual fallback:
 - ORI in đường dẫn tuyệt đối của Stage Brief và báo người làm cần thao tác. Không ghi Handover, `in-progress` hay `waiting_on` trước khi xác minh phiên.
 - Người làm tự mở phiên và dán prompt.
 - Manual chỉ hợp lệ khi bind session thật: id do người làm đọc, workspace verify, người làm xác nhận prompt khớp Stage Brief và hiển thị `dispatch_ref`.
-- Không bind được thì `manual-required`; không ghi `Gates`, không tạo ref mới.
+- Không bind được thì `manual-required`; không ghi `approvals`, không tạo ref mới.
 
 Chuẩn hoá input:
 
@@ -416,7 +416,7 @@ Chuẩn hoá input:
 | `workspace` | tuyệt đối, bỏ `/` cuối, realpath, trong repo stage | `directory-not-allowed` |
 | `dispatch_ref` | exact regex, duy nhất trong state | `duplicate-dispatch` |
 | `session` | đúng một ID từ NDJSON, regex, verify một lần | `session-unverified` |
-| `gate_owner` | exact trong `gate_owners` | `wrong-owner` |
+| `approver` | exact trong `approvers` | `wrong-owner` |
 | `payload_digest` | thuật toán §5.1, SCN sort path | `stale-evidence` |
 
 Async: snapshot `revision` trước dispatch. Ghi Handover sau verify. Không ghi `in-progress` trước verify. Kết quả không rõ thì dừng.
@@ -445,7 +445,7 @@ Checker không kiểm: hành vi agent, transition trạng thái, CAS, CLI thật
 | Lớp | Cưỡng chế bởi | Thực tế |
 |---|---|---|
 | File, frontmatter, link, ID, schema | `factory-check.py` | Cưỡng chế thật, exit 1 |
-| Cửa, provenance, allowlist, một người ghi | không có gì | Prose; agent phải tuân |
+| Bước duyệt, provenance, allowlist, một người ghi | không có gì | Prose; agent phải tuân |
 | `factory-state.json` không CAS | `revision` chỉ phát hiện lệch | Prose |
 
 Residual risk: GĐ3 NHỎ không có bên duyệt độc lập. Bù bằng `evidence-audit` và chuyển TO cho vùng nhạy cảm.
@@ -459,7 +459,7 @@ Giới hạn Factory test-run log: `runs` tự khai, không có danh tính tác 
 - Factory: khai báo kết quả cần có; xử lý kết quả; ghi state/evidence.
 - Bên thực hiện: giao tiếp, thu thập quyết định, điều phối reviewer/check, trả kết quả + bằng chứng.
 - Kênh trao đổi: do tầng gọi cấp; dùng để làm rõ yêu cầu và nhận phản hồi. Không yêu cầu trao đổi trong phiên stage.
-- Kênh duyệt: do tầng gọi cấp; dùng để gửi đúng đối tượng cần duyệt và nhận kết quả từ đúng chủ cửa. Kênh duyệt có thể khác kênh trao đổi.
+- Kênh duyệt: do tầng gọi cấp; dùng để gửi đúng đối tượng cần duyệt và nhận kết quả từ đúng người duyệt. Kênh duyệt có thể khác kênh trao đổi.
 - Kênh: vận chuyển. Không cấp quyền, không xác thực actor, không phải bằng chứng.
 - Runtime: mở/chạy phiên stage để thi công. `session` gắn bằng chứng với phiên thi công; nó không chỉ ra nơi trao đổi hoặc duyệt. Runtime không quyết định duyệt.
 
@@ -467,11 +467,11 @@ Giới hạn Factory test-run log: `runs` tự khai, không có danh tính tác 
 
 | Loại | Đối tượng | Kết quả | Bằng chứng | Assurance |
 |---|---|---|---|---|
-| approve | direction/route; UI handover; bộ SCN; file AC direct; plan GĐ3 | approved-do/approved-no-do; approved/rejected; PASS | approval JSON; block `## Trạng thái duyệt`; plan + quote | self-attested; human-direct; lifecycle-gates |
-| review | code snapshot của stage | PASS / Fix Required | impl-review-N.md; test-coverage-N.md; code-review-N.md; security-audit-N.md | lifecycle-gates; evidence-audit |
-| check | code snapshot của stage | pass / fail | factory-test-runs.json + log/report | evidence-audit; lifecycle-gates |
+| approve | direction/route; UI handover; bộ SCN; file AC direct; plan GĐ3 | approved-do/approved-no-do; approved/rejected; PASS | approval JSON; block `## Trạng thái duyệt`; plan + quote | self-attested; human-direct; lifecycle-approvals |
+| review | code snapshot của stage | PASS / Fix Required | impl-review-N.md; test-coverage-N.md; code-review-N.md; security-audit-N.md | lifecycle-approvals; evidence-audit |
+| check | code snapshot của stage | pass / fail | factory-test-runs.json + log/report | evidence-audit; lifecycle-approvals |
 
-### 13.3 Approval record CỬA 1
+### 13.3 Bản ghi duyệt định hướng
 
 | Trường | Luật |
 |---|---|
@@ -484,45 +484,45 @@ Giới hạn Factory test-run log: `runs` tự khai, không có danh tính tác 
 | at | ISO8601 có timezone |
 | session | không có |
 
-### 13.4 Gate evidence
+### 13.4 Bản ghi duyệt
 
 | Trường | Nguồn |
 |---|---|
-| gate | ui/scenario/tech/direct |
+| approval | ui/scenario/tech/direct |
 | result | approved/rejected |
 | evidence | artifact trong trusted root |
 | payload_digest | factory-evidence.py tính |
-| assurance | theo bảng cửa |
-| approved_by | state.gate_owners |
-| approval_source | direct-session / lifecycle-gates / evidence-audit |
+| assurance | theo bảng duyệt |
+| approved_by | state.approvers |
+| approval_source | direct-session / lifecycle-approvals / evidence-audit |
 | verified_by | theo assurance; do script đặt |
 | session | state.stages.session |
 | revision, at | state/evidence |
 
-Luật: caller không cấp owner/session/digest; `channel` không có trong gate evidence.
+Luật: caller không cấp owner/session/digest; `channel` không có trong bản ghi duyệt.
 
 ### 13.5 Xử lý kết quả
 
 | Tình huống | Hành động |
 |---|---|
-| Chưa có kết quả | Chờ; không mở stage kế; không ghi gate |
-| rejected / Fix Required | Quay lại stage; không mở cửa |
+| Chưa có kết quả | Chờ; không mở stage kế; không ghi bản ghi duyệt |
+| rejected / Fix Required | Quay lại stage; không mở bước duyệt |
 | Không xác minh được nguồn/actor/session | blocked: unverified-report / session-unverified / wrong-owner |
 | Digest/version/at lệch | blocked: stale-evidence |
 | Thiếu bằng chứng | blocked: missing-evidence |
 | Thiếu kênh duyệt/sai nhãn khi approve | approval-invalid; không ghi |
 
-### 13.6 Mapping cửa luồng 03
+### 13.6 Mapping bước duyệt luồng 03
 
-| Cửa | Loại | Chủ trì | Factory thấy | Giữ trong Jack |
+| Bước duyệt | Loại | Chủ trì | Factory thấy | Giữ trong Jack |
 |---|---|---|---|---|
-| CỬA 1 | approve | ORI + người làm | direction.json approval | — |
-| CỬA 2 | approve | Rei + chủ cửa ui | ui-handover block | — |
-| CỬA 3 | approve | Bard + chủ cửa scenario | SCN bundle block | — |
+| Duyệt định hướng | approve | ORI + người làm | direction.json approval | — |
+| Duyệt UI | approve | Rei + người duyệt ui | ui-handover block | — |
+| Duyệt scenario | approve | Bard + người duyệt scenario | SCN bundle block | — |
 | PLAN GĐ3 | approve | Jack + người làm | history plan-approved | Jack ghi history |
 | IMPL-REVIEW/QA/REVIEW/SECURITY | review | Jack + reviewer | report + Stage Report | Jack điều phối, chỉ trả kết quả tổng hợp |
 | VERIFY | check | stage agent | test-run log | Jack ghi log |
-| GATE | aggregate | ORI | gates row | — |
+| DUYỆT | aggregate | ORI | hàng approvals | — |
 | direct | approve | Jack + người làm | file AC + block | — |
 
 ### 13.7 Giới hạn

@@ -9,7 +9,8 @@ Chỉ dùng Python 3 stdlib. Không network, không gọi harness nào.
 Mã lỗi in ra stdout/stderr và exit != 0:
     2  order-invalid / stage-invalid / ref-invalid / duplicate-dispatch
     3  artifact-root-invalid / prompt-invalid / handoff-exists
-    4  handoff-too-large
+
+Stage Brief không có trần kích thước. Không cắt, không từ chối vì độ dài.
 """
 
 from __future__ import annotations
@@ -30,7 +31,6 @@ REF_RE = re.compile(r"^d-([0-9]{2})-(gd1|gd2|gd3|direct)-([a-z0-9]{8})$")
 STAGE_TOKENS = {"GĐ1": "gd1", "GĐ2": "gd2", "GĐ3": "gd3", "direct": "direct"}
 TOKEN_STAGES = {v: k for k, v in STAGE_TOKENS.items()}
 ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
-MAX_BYTES = 2 * 1024
 
 
 def fail(code: str, message: str, status: int) -> "NoReturn":  # type: ignore[name-defined]
@@ -68,7 +68,7 @@ def cmd_ref(args: argparse.Namespace) -> None:
             fail("state-invalid", f"state không phải JSON hợp lệ: {exc}", 3)
         if not isinstance(data, dict):
             fail("state-invalid", "state phải là JSON object", 3)
-        if data.get("schema") != "factory-state/v2":
+        if data.get("schema") != "factory-state/v3":
             fail("state-invalid", "state sai schema", 3)
 
         def collect(node) -> None:
@@ -116,8 +116,6 @@ def cmd_write(args: argparse.Namespace) -> None:
         fail("prompt-invalid", f"không đọc được prompt_file: {exc}", 3)
     if not stat.S_ISREG(info.st_mode):
         fail("prompt-invalid", "prompt_file phải là regular file, không symlink", 3)
-    if info.st_size > MAX_BYTES:
-        fail("handoff-too-large", f"prompt_file {info.st_size} byte > {MAX_BYTES} byte", 4)
 
     target = root / f"handoff-{args.stage}-{args.dispatch_ref}.txt"
     payload = prompt_path.read_bytes()
@@ -142,8 +140,6 @@ def cmd_write(args: argparse.Namespace) -> None:
     check = target.lstat()
     if not stat.S_ISREG(check.st_mode):
         fail("handoff-exists", "handoff sau khi ghi không phải regular file", 3)
-    if check.st_size > MAX_BYTES:
-        fail("handoff-too-large", f"handoff {check.st_size} byte > {MAX_BYTES} byte", 4)
     print(target)
 
 

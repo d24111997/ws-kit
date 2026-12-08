@@ -162,7 +162,7 @@ class StoreCase(unittest.TestCase):
 
     def evidence_row(self, **over):
         row = {
-            "gate": "ui",
+            "approval": "ui",
             "result": "approved",
             "evidence": [str(self.root / "ui-handover-main.md")],
             "evidence_kind": "single",
@@ -177,35 +177,35 @@ class StoreCase(unittest.TestCase):
         }
         row.update(over)
         path = self.root / "factory-evidence.json"
-        data = {"schema": "factory-evidence/v1", "order": "order-01-khoi-tao",
-                "revision": row["revision"], "gates": [row], "history": [],
+        data = {"schema": "factory-evidence/v2", "order": "order-01-khoi-tao",
+                "revision": row["revision"], "approvals": [row], "history": [],
                 "references": []}
         path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         return row
 
-    def gate(self, gate="ui", result="approved", evidence=None, expect="2", at=AT2, **over):
-        if gate == "ui" and evidence is None:
+    def record_approval(self, approval="ui", result="approved", evidence=None, expect="2", at=AT2, **over):
+        if approval == "ui" and evidence is None:
             evidence = self.root / "ui-handover-main.md"
         return run(
-            "state", "gate", "--artifact-root", self.root,
+            "state", "approve", "--artifact-root", self.root,
             "--order", "order-01-khoi-tao", "--stage", "GĐ1",
-            "--gate", gate, "--result", result,
+            "--approval", approval, "--result", result,
             "--evidence", evidence, "--at", at,
             "--expect-revision", expect, *over,
         )
 
 
 class DirectionTest(StoreCase):
-    def test_init_writes_schema_route_and_default_gate_owners(self):
+    def test_init_writes_schema_route_and_default_approvers(self):
         data = self.init_direction()
-        self.assertEqual(data["schema"], "factory-direction/v1")
+        self.assertEqual(data["schema"], "factory-direction/v2")
         self.assertEqual(data["status"], "awaiting-user")
         self.assertEqual(data["route"], "GĐ1→GĐ2→GĐ3")
         self.assertEqual(data["task_thread"], "T-237 / TH-82")
         self.assertIsNone(data["approval"])
-        self.assertEqual(data["gate_owners"]["tech"], "factory-ori")
-        self.assertEqual(data["gate_owners"]["ui"], "người làm")
-        self.assertEqual(set(data["gate_owners"]), {"ui", "scenario", "tech", "direct"})
+        self.assertEqual(data["approvers"]["tech"], "factory-ori")
+        self.assertEqual(data["approvers"]["ui"], "người làm")
+        self.assertEqual(set(data["approvers"]), {"ui", "scenario", "tech", "direct"})
 
     def test_init_rejects_duplicate_route_stage(self):
         proc = run(
@@ -372,7 +372,7 @@ class DirectionTest(StoreCase):
         self.init_direction()
         proc = run("direction", "show", "--artifact-root", self.root)
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(json.loads(proc.stdout)["schema"], "factory-direction/v1")
+        self.assertEqual(json.loads(proc.stdout)["schema"], "factory-direction/v2")
 
     def test_write_is_atomic_and_leaves_single_file(self):
         self.init_direction()
@@ -522,10 +522,10 @@ class StateTest(StoreCase):
         proc = self.init_state()
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = self.state()
-        self.assertEqual(data["schema"], "factory-state/v2")
+        self.assertEqual(data["schema"], "factory-state/v3")
         self.assertEqual(data["revision"], 1)
         self.assertEqual(data["direction_status"], "ordered")
-        self.assertEqual(data["gate_owners"]["tech"], "factory-ori")
+        self.assertEqual(data["approvers"]["tech"], "factory-ori")
         self.assertEqual(len(data["orders"]), 1)
         self.assertEqual(data["orders"][0]["status"], "queued")
         self.assertEqual(len(data["stages"]), 3)
@@ -641,7 +641,7 @@ class StateTest(StoreCase):
         self.assertIn("trùng", proc.stderr)
         self.assertFalse((self.root / "factory-state.json").exists())
 
-    def test_gate_rejects_evidence_row_of_other_order(self):
+    def test_approve_rejects_evidence_row_of_other_order(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover().returncode, 0)
         (self.root / "ui-handover-main.md").write_text("# Handover\n", encoding="utf-8")
@@ -649,18 +649,18 @@ class StateTest(StoreCase):
         data = json.loads((self.root / "factory-evidence.json").read_text())
         data["order"] = "order-02-khac"
         (self.root / "factory-evidence.json").write_text(json.dumps(data), encoding="utf-8")
-        proc = self.gate(expect="2")
+        proc = self.record_approval(expect="2")
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("state-evidence-mismatch", proc.stderr)
-        self.assertEqual(self.state()["gates"], [])
+        self.assertEqual(self.state()["approvals"], [])
 
-    def test_gate_rejects_cancelled_order(self):
+    def test_approve_rejects_cancelled_order(self):
         self.assertEqual(self.init_state().returncode, 0)
         data = self.state()
         data["orders"][0]["status"] = "cancelled"
         (self.root / "factory-state.json").write_text(json.dumps(data), encoding="utf-8")
         before = (self.root / "factory-state.json").read_bytes()
-        proc = self.gate(expect="1")
+        proc = self.record_approval(expect="1")
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("scope-change-rejected", proc.stderr)
         self.assertEqual((self.root / "factory-state.json").read_bytes(), before)
@@ -696,7 +696,7 @@ class StateTest(StoreCase):
         self.assertIn("scope-change-rejected", proc.stderr)
         self.assertEqual((self.root / "factory-state.json").read_bytes(), before)
 
-    def test_gate_clears_stale_blocked_reason(self):
+    def test_approve_clears_stale_blocked_reason(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover().returncode, 0)
         (self.root / "ui-handover-main.md").write_text("# Handover\n", encoding="utf-8")
@@ -708,10 +708,10 @@ class StateTest(StoreCase):
             "--next-check", "x", "--at", AT2, "--expect-revision", "2",
         )
         self.assertEqual(block.returncode, 0, block.stderr)
-        proc = self.gate(expect="3")
+        proc = self.record_approval(expect="3")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = self.state()
-        self.assertEqual(data["orders"][0]["status"], "gate-waiting")
+        self.assertEqual(data["orders"][0]["status"], "waiting-approval")
         self.assertIsNone(data["orders"][0]["blocked_reason"])
 
     def test_handover_rejects_blocked_order(self):
@@ -761,16 +761,16 @@ class StateTest(StoreCase):
         self.assertEqual(data["orders"][0]["waiting_on"], "human")
         self.assertEqual(data["stages"][0]["waiting_on"], "human")
 
-    def test_gate_empty_flag_clears_progress_fields(self):
+    def test_approve_empty_flag_clears_progress_fields(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover(
             **{"--next": "x", "--waiting-on": "human"}).returncode, 0)
         (self.root / "ui-handover-main.md").write_text("# Handover\n", encoding="utf-8")
         self.evidence_row()
         proc = run(
-            "state", "gate", "--artifact-root", self.root,
+            "state", "approve", "--artifact-root", self.root,
             "--order", "order-01-khoi-tao", "--stage", "GĐ1",
-            "--gate", "ui", "--result", "approved",
+            "--approval", "ui", "--result", "approved",
             "--evidence", self.root / "ui-handover-main.md",
             "--next", "", "--waiting-on", "", "--at", AT2,
             "--expect-revision", "2",
@@ -788,25 +788,25 @@ class StateTest(StoreCase):
         self.assertNotEqual(proc.returncode, 0)
         self.assertEqual((self.root / "factory-state.json").read_bytes(), before)
 
-    def test_gate_at_before_evidence_at_is_rejected(self):
+    def test_approve_at_before_evidence_at_is_rejected(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover().returncode, 0)
         (self.root / "ui-handover-main.md").write_text("# Handover\n", encoding="utf-8")
         self.evidence_row(at=AT2)
-        proc = self.gate(expect="2", at="2026-12-01T10:30:00+07:00")
+        proc = self.record_approval(expect="2", at="2026-12-01T10:30:00+07:00")
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("evidence.at", proc.stderr)
-        self.assertEqual(self.state()["gates"], [])
+        self.assertEqual(self.state()["approvals"], [])
 
-    def test_gate_at_in_future_is_rejected(self):
+    def test_approve_at_in_future_is_rejected(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover().returncode, 0)
         (self.root / "ui-handover-main.md").write_text("# Handover\n", encoding="utf-8")
         self.evidence_row()
-        proc = self.gate(expect="2", at="2099-01-01T00:00:00+07:00")
+        proc = self.record_approval(expect="2", at="2099-01-01T00:00:00+07:00")
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("vượt hiện tại", proc.stderr)
-        self.assertEqual(self.state()["gates"], [])
+        self.assertEqual(self.state()["approvals"], [])
 
     def test_state_symlink_is_rejected(self):
         self.assertEqual(self.init_state().returncode, 0)
@@ -872,7 +872,7 @@ class StateTest(StoreCase):
         self.assertEqual(self.handover().returncode, 0)
         (self.root / "ui-handover-main.md").write_text("# Handover\n", encoding="utf-8")
         self.evidence_row()
-        self.assertEqual(self.gate(expect="2").returncode, 0)
+        self.assertEqual(self.record_approval(expect="2").returncode, 0)
         before = (self.root / "factory-state.json").read_bytes()
         proc = self.handover(expect="3")
         self.assertNotEqual(proc.returncode, 0)
@@ -890,135 +890,135 @@ class StateTest(StoreCase):
         self.assertIn("scope-change-rejected", proc.stderr)
         self.assertEqual((self.root / "factory-state.json").read_bytes(), before)
 
-    def test_gate_retry_after_revision_advance_is_noop(self):
+    def test_approve_retry_after_revision_advance_is_noop(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover().returncode, 0)
         (self.root / "ui-handover-main.md").write_text("# Handover\n", encoding="utf-8")
         self.evidence_row()
-        self.assertEqual(self.gate(expect="2").returncode, 0)
+        self.assertEqual(self.record_approval(expect="2").returncode, 0)
         change = run(
             "state", "change", "--artifact-root", self.root,
             "--order", "order-01-khoi-tao", "--scope", "x", "--route-delta", "x",
-            "--invalidated-gates", "", "--decision-source", "x", "--new-order", "",
+            "--invalidated-approvals", "", "--decision-source", "x", "--new-order", "",
             "--status", "recorded", "--at", AT2, "--expect-revision", "3",
         )
         self.assertEqual(change.returncode, 0, change.stderr)
         before = (self.root / "factory-state.json").read_bytes()
-        again = self.gate(expect="4")
+        again = self.record_approval(expect="4")
         self.assertEqual(again.returncode, 0, again.stderr)
         self.assertEqual((self.root / "factory-state.json").read_bytes(), before)
 
-    def test_gate_identity_without_committed_reference_is_rejected(self):
+    def test_approve_identity_without_committed_reference_is_rejected(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover().returncode, 0)
         (self.root / "ui-handover-main.md").write_text("# Handover\n", encoding="utf-8")
         self.evidence_row()
-        self.assertEqual(self.gate(expect="2").returncode, 0)
+        self.assertEqual(self.record_approval(expect="2").returncode, 0)
         data = self.state()
-        data["gates"][0]["revision"] = 1
+        data["approvals"][0]["revision"] = 1
         (self.root / "factory-state.json").write_text(json.dumps(data), encoding="utf-8")
         before = (self.root / "factory-state.json").read_bytes()
-        proc = self.gate(expect="3")
+        proc = self.record_approval(expect="3")
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("state-evidence-mismatch", proc.stderr)
         self.assertEqual((self.root / "factory-state.json").read_bytes(), before)
 
-    def test_gate_requires_matching_evidence_row(self):
+    def test_approve_requires_matching_evidence_row(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover().returncode, 0)
         (self.root / "ui-handover-main.md").write_text("# Handover\n", encoding="utf-8")
-        proc = self.gate()
+        proc = self.record_approval()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("missing-evidence", proc.stderr)
-        self.assertEqual(self.state()["gates"], [])
+        self.assertEqual(self.state()["approvals"], [])
 
-    def test_gate_records_reference_and_approves_stage(self):
+    def test_approve_records_reference_and_approves_stage(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover().returncode, 0)
         evidence = self.root / "ui-handover-main.md"
         evidence.write_text("# Handover\n", encoding="utf-8")
         row = self.evidence_row()
-        proc = self.gate()
+        proc = self.record_approval()
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = self.state()
         self.assertEqual(data["revision"], 3)
-        self.assertEqual(len(data["gates"]), 1)
-        gate = data["gates"][0]
-        self.assertEqual(gate["gate"], "ui")
-        self.assertEqual(gate["stage"], "GĐ1")
-        self.assertEqual(gate["result"], "approved")
-        self.assertEqual(gate["payload_digest"], row["payload_digest"])
-        self.assertEqual(gate["revision"], 2)
-        self.assertNotIn("assurance", gate)
-        self.assertNotIn("session", gate)
+        self.assertEqual(len(data["approvals"]), 1)
+        approval = data["approvals"][0]
+        self.assertEqual(approval["approval"], "ui")
+        self.assertEqual(approval["stage"], "GĐ1")
+        self.assertEqual(approval["result"], "approved")
+        self.assertEqual(approval["payload_digest"], row["payload_digest"])
+        self.assertEqual(approval["revision"], 2)
+        self.assertNotIn("assurance", approval)
+        self.assertNotIn("session", approval)
         stage = data["stages"][0]
         self.assertEqual(stage["status"], "approved")
 
-    def test_gate_accepts_evidence_under_repo_root(self):
+    def test_approve_accepts_evidence_under_repo_root(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover().returncode, 0)
         artifact = self.fe / "impl-review-1.md"
         artifact.write_text("# Review\n", encoding="utf-8")
         self.evidence_row(evidence=[str(artifact)])
-        proc = self.gate(evidence=artifact)
+        proc = self.record_approval(evidence=artifact)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(self.state()["stages"][0]["status"], "approved")
 
-    def test_gate_verifies_owner_and_session(self):
+    def test_approve_verifies_approver_and_session(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover().returncode, 0)
         (self.root / "ui-handover-main.md").write_text("x\n", encoding="utf-8")
         self.evidence_row(approved_by="factory-ori")
-        proc = self.gate()
+        proc = self.record_approval()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("wrong-owner", proc.stderr)
 
         self.evidence_row(session="ses_other")
-        proc = self.gate()
+        proc = self.record_approval()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("session-unverified", proc.stderr)
 
-    def test_gate_is_idempotent(self):
+    def test_approve_is_idempotent(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover().returncode, 0)
         (self.root / "ui-handover-main.md").write_text("x\n", encoding="utf-8")
         self.evidence_row()
-        self.assertEqual(self.gate().returncode, 0)
+        self.assertEqual(self.record_approval().returncode, 0)
         after_first = self.state()
-        again = self.gate(expect="3")
+        again = self.record_approval(expect="3")
         self.assertEqual(again.returncode, 0, again.stderr)
         self.assertEqual(self.state(), after_first)
 
-    def test_duplicate_approved_gate_is_rejected(self):
+    def test_duplicate_approval_is_rejected(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover().returncode, 0)
         (self.root / "ui-handover-main.md").write_text("x\n", encoding="utf-8")
         self.evidence_row()
-        self.assertEqual(self.gate().returncode, 0)
+        self.assertEqual(self.record_approval().returncode, 0)
         self.evidence_row(payload_digest="sha256:" + "b" * 64)
-        proc = self.gate(expect="3")
+        proc = self.record_approval(expect="3")
         self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("duplicate-gate", proc.stderr)
+        self.assertIn("duplicate-approval", proc.stderr)
 
-    def test_rejected_gate_does_not_complete_stage(self):
+    def test_rejected_approval_does_not_complete_stage(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover().returncode, 0)
         (self.root / "ui-handover-main.md").write_text("x\n", encoding="utf-8")
         self.evidence_row(result="rejected")
-        proc = self.gate(result="rejected")
+        proc = self.record_approval(result="rejected")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         stage = self.state()["stages"][0]
         self.assertEqual(stage["status"], "rejected")
         self.assertNotEqual(self.state()["orders"][0]["status"], "done")
 
-    def test_rejected_gate_cannot_transition_order_to_done(self):
+    def test_rejected_approval_cannot_transition_order_to_done(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover().returncode, 0)
         (self.root / "ui-handover-main.md").write_text("x\n", encoding="utf-8")
         self.evidence_row(result="rejected")
-        self.assertEqual(self.gate(result="rejected").returncode, 0)
+        self.assertEqual(self.record_approval(result="rejected").returncode, 0)
         data = self.state()
-        data["orders"][0]["status"] = "gate-waiting"
+        data["orders"][0]["status"] = "waiting-approval"
         (self.root / "factory-state.json").write_text(json.dumps(data), encoding="utf-8")
         proc = run(
             "state", "order-transition", "--artifact-root", self.root,
@@ -1026,7 +1026,7 @@ class StateTest(StoreCase):
             "--at", AT2, "--expect-revision", "3",
         )
         self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("gate-not-ready", proc.stderr)
+        self.assertIn("approval-not-ready", proc.stderr)
         self.assertNotEqual(self.state()["orders"][0]["status"], "done")
 
     def test_revision_mismatch_does_not_write(self):
@@ -1035,18 +1035,18 @@ class StateTest(StoreCase):
         (self.root / "ui-handover-main.md").write_text("x\n", encoding="utf-8")
         self.evidence_row()
         before = (self.root / "factory-state.json").read_bytes()
-        proc = self.gate(expect="1")
+        proc = self.record_approval(expect="1")
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("revision-mismatch", proc.stderr)
         self.assertEqual((self.root / "factory-state.json").read_bytes(), before)
 
-    def test_gate_rejects_evidence_revision_ahead_of_state(self):
+    def test_approve_rejects_evidence_revision_ahead_of_state(self):
         self.assertEqual(self.init_state().returncode, 0)
         self.assertEqual(self.handover().returncode, 0)
         (self.root / "ui-handover-main.md").write_text("x\n", encoding="utf-8")
         self.evidence_row(revision=3)
         before = (self.root / "factory-state.json").read_bytes()
-        proc = self.gate(expect="2")
+        proc = self.record_approval(expect="2")
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("state-evidence-mismatch", proc.stderr)
         self.assertEqual((self.root / "factory-state.json").read_bytes(), before)
@@ -1090,7 +1090,7 @@ class StateTest(StoreCase):
         first = run(
             "state", "change", "--artifact-root", self.root,
             "--order", "order-01-khoi-tao", "--scope", "mở rộng A",
-            "--route-delta", "thêm GĐ3", "--invalidated-gates", "ui",
+            "--route-delta", "thêm GĐ3", "--invalidated-approvals", "ui",
             "--decision-source", "T-237/D-12", "--new-order", "",
             "--status", "recorded", "--at", AT, "--expect-revision", "1",
         )
@@ -1098,19 +1098,19 @@ class StateTest(StoreCase):
         second = run(
             "state", "change", "--artifact-root", self.root,
             "--order", "order-01-khoi-tao", "--scope", "mở rộng B",
-            "--route-delta", "thêm GĐ2", "--invalidated-gates", "scenario",
+            "--route-delta", "thêm GĐ2", "--invalidated-approvals", "scenario",
             "--decision-source", "T-237/D-13", "--new-order", "",
             "--status", "recorded", "--at", AT2, "--expect-revision", "2",
         )
         self.assertEqual(second.returncode, 0, second.stderr)
         changes = self.state()["changes"]
         self.assertEqual([row["scope"] for row in changes], ["mở rộng A", "mở rộng B"])
-        self.assertEqual([row["invalidated_gates"] for row in changes], ["ui", "scenario"])
+        self.assertEqual([row["invalidated_approvals"] for row in changes], ["ui", "scenario"])
 
     def test_order_transition_done_requires_all_stages_approved(self):
         self.assertEqual(self.init_state().returncode, 0)
         data = self.state()
-        data["orders"][0]["status"] = "gate-waiting"
+        data["orders"][0]["status"] = "waiting-approval"
         (self.root / "factory-state.json").write_text(json.dumps(data), encoding="utf-8")
         proc = run(
             "state", "order-transition", "--artifact-root", self.root,
@@ -1118,8 +1118,8 @@ class StateTest(StoreCase):
             "--at", AT2, "--expect-revision", "1",
         )
         self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("gate-not-ready", proc.stderr)
-        self.assertEqual(self.state()["orders"][0]["status"], "gate-waiting")
+        self.assertIn("approval-not-ready", proc.stderr)
+        self.assertEqual(self.state()["orders"][0]["status"], "waiting-approval")
 
     def test_render_writes_summary_without_touching_json(self):
         self.assertEqual(self.init_state().returncode, 0)
@@ -1181,8 +1181,8 @@ class StateTest(StoreCase):
         self.assertIn("supersedes", proc.stderr)
 
 
-class GateDoneTest(StoreCase):
-    """`state gate` never sets order done; `order-transition` is the only path."""
+class ApproveStageDoneTest(StoreCase):
+    """`state approval` never sets order done; `order-transition` is the only path."""
 
     def setUp(self):
         super().setUp()
@@ -1199,19 +1199,19 @@ class GateDoneTest(StoreCase):
         self.ui.write_text("# Handover\n", encoding="utf-8")
         self.evidence_row()
 
-    def approve_gate(self, expect="2"):
-        return self.gate(expect=expect)
+    def record_ui_approval(self, expect="2"):
+        return self.record_approval(expect=expect)
 
-    def test_gate_sets_gate_waiting_not_done(self):
-        proc = self.approve_gate()
+    def test_approve_sets_approval_waiting_not_done(self):
+        proc = self.record_ui_approval()
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = self.state()
         self.assertEqual(data["stages"][0]["status"], "approved")
-        self.assertEqual(data["orders"][0]["status"], "gate-waiting")
+        self.assertEqual(data["orders"][0]["status"], "waiting-approval")
         self.assertNotEqual(data["orders"][0]["status"], "done")
 
     def test_transition_is_the_only_done_path(self):
-        self.assertEqual(self.approve_gate().returncode, 0)
+        self.assertEqual(self.record_ui_approval().returncode, 0)
         proc = run(
             "state", "order-transition", "--artifact-root", self.root,
             "--order", "order-01-khoi-tao", "--to", "done",
@@ -1221,7 +1221,7 @@ class GateDoneTest(StoreCase):
         self.assertEqual(self.state()["orders"][0]["status"], "done")
 
     def test_transition_done_clears_progress_fields(self):
-        self.assertEqual(self.approve_gate().returncode, 0)
+        self.assertEqual(self.record_ui_approval().returncode, 0)
         state = self.state()
         state["orders"][0]["next"] = "x"
         state["orders"][0]["waiting_on"] = "human"
@@ -1239,9 +1239,9 @@ class GateDoneTest(StoreCase):
         self.assertEqual(data["stages"][0]["waiting_on"], "")
 
     def test_transition_rechecks_prior_stage_evidence(self):
-        self.assertEqual(self.approve_gate().returncode, 0)
+        self.assertEqual(self.record_ui_approval().returncode, 0)
         ev = json.loads((self.root / "factory-evidence.json").read_text())
-        ev["gates"][0]["payload_digest"] = "sha256:" + "c" * 64
+        ev["approvals"][0]["payload_digest"] = "sha256:" + "c" * 64
         (self.root / "factory-evidence.json").write_text(json.dumps(ev), encoding="utf-8")
         proc = run(
             "state", "order-transition", "--artifact-root", self.root,
@@ -1250,10 +1250,10 @@ class GateDoneTest(StoreCase):
         )
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("state-evidence-mismatch", proc.stderr)
-        self.assertEqual(self.state()["orders"][0]["status"], "gate-waiting")
+        self.assertEqual(self.state()["orders"][0]["status"], "waiting-approval")
 
-    def test_gate_at_equal_handover_is_rejected(self):
-        proc = self.gate(expect="2", at=AT)
+    def test_approve_at_equal_handover_is_rejected(self):
+        proc = self.record_approval(expect="2", at=AT)
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("Handover", proc.stderr)
         self.assertEqual(self.state()["stages"][0]["status"], "in-progress")

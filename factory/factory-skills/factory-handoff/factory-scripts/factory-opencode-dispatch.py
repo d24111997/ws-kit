@@ -26,7 +26,6 @@ import sys
 from pathlib import Path
 
 SESSION_RE = re.compile(r"^ses_[A-Za-z0-9]+$")
-MAX_BYTES = 2 * 1024
 MAX_LOG = 2000
 
 
@@ -92,8 +91,6 @@ def main(argv: list[str] | None = None) -> int:
         emit({"status": "dispatch-failed", "reason": f"không đọc được handoff: {exc}"}, 4)
     if not stat.S_ISREG(info.st_mode):
         emit({"status": "dispatch-failed", "reason": "handoff phải là regular file, không symlink"}, 4)
-    if info.st_size > MAX_BYTES:
-        emit({"status": "dispatch-failed", "reason": f"handoff {info.st_size} byte > {MAX_BYTES} byte"}, 4)
     if not args.agent.strip() or not args.title.strip():
         emit({"status": "blocked", "reason": "agent-not-allowed", "detail": "agent/title rỗng"}, 4)
 

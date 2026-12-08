@@ -11,7 +11,7 @@ Chỉ dùng khi người làm đã tự mở phiên ngoài bàn giao tự độn
 
 Không dùng cho phiên do Adapter mở. Không dùng khi Adapter đã trả `session-verified`.
 
-Skill chỉ kiểm bằng chứng và báo kết quả. Không mở, resume hoặc thử lại phiên. Không ghi `factory-state.json`, `handover` hoặc `gates`.
+Skill chỉ kiểm bằng chứng và báo kết quả. Không mở, resume hoặc thử lại phiên. Không ghi `factory-state.json`, `handover` hoặc `approvals`.
 
 ## Quy trình
 

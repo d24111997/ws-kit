@@ -50,15 +50,16 @@ class DispatchValidationTest(unittest.TestCase):
             self.assertNotEqual(proc.returncode, 0)
             self.assertEqual(json.loads(proc.stdout)["status"], "dispatch-failed")
 
-    def test_oversized_handoff_is_rejected(self):
+    def test_large_handoff_is_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:
-            handoff = brief(tmp, "x" * 2049)
+            handoff = brief(tmp, "dòng brief dài\n" * 8000)
+            self.assertGreater(handoff.stat().st_size, 64 * 1024)
             proc = run(
                 "--workspace", tmp, "--agent", "factory-jack",
                 "--title", "t", "--handoff", handoff, "--dry-run",
             )
-            self.assertNotEqual(proc.returncode, 0)
-            self.assertEqual(json.loads(proc.stdout)["status"], "dispatch-failed")
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(json.loads(proc.stdout)["status"], "dry-run")
 
     def test_empty_agent_is_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -9,8 +9,8 @@ Usage:
         --dispatch-ref <d-NN-token-xxxxxxxx> \
         --output-dir <abs existing dir>
 
-Reads canonical JSON only (`factory-order/v1`, `factory-state/v2`,
-`factory-direction/v1`). Markdown files are never parsed. On success creates a
+Reads canonical JSON only (`factory-order/v1`, `factory-state/v3`,
+`factory-direction/v2`). Markdown files are never parsed. On success creates a
 private unique JSON file and prints exactly ``{"brief_data_json": "<absolute
 path>"}``. It never opens sessions, writes state/canonical briefs, summarises,
 or invents values.
@@ -28,14 +28,14 @@ import tempfile
 from pathlib import Path
 
 STAGES = {"GĐ1": "gd1", "GĐ2": "gd2", "GĐ3": "gd3", "direct": "direct"}
-STAGE_GATE = {"GĐ1": "ui", "GĐ2": "scenario", "GĐ3": "tech", "direct": "direct"}
+STAGE_APPROVAL = {"GĐ1": "ui", "GĐ2": "scenario", "GĐ3": "tech", "direct": "direct"}
 DISPATCH_RE = re.compile(r"^d-([0-9]{2})-(gd1|gd2|gd3|direct)-([a-z0-9]{8})$")
 ORDER_RE = re.compile(r"^order-([0-9]{2})-[a-z0-9-]+$")
-GATE_VALUES = {"ui", "scenario", "tech", "direct"}
+APPROVAL_VALUES = {"ui", "scenario", "tech", "direct"}
 PLACEHOLDER_RE = re.compile(r"<[^>]+>")
 ORDER_SCHEMA = "factory-order/v1"
-STATE_SCHEMA = "factory-state/v2"
-DIRECTION_SCHEMA = "factory-direction/v1"
+STATE_SCHEMA = "factory-state/v3"
+DIRECTION_SCHEMA = "factory-direction/v2"
 
 
 def fail(message: str) -> int:
@@ -205,18 +205,18 @@ def build_data(args) -> dict[str, str]:
     owner = stage_row.get("owner", "")
     require(not owner or owner == agent, "Stages.owner không khớp agent_map")
 
-    gate = stage_row.get("gate") or STAGE_GATE[args.stage]
-    require(gate in GATE_VALUES, f"gate không hợp lệ: {gate}")
-    require(gate == STAGE_GATE[args.stage], f"gate {gate} không khớp stage {args.stage}")
-    gate_owners = state.get("gate_owners") if isinstance(state.get("gate_owners"), dict) else {}
-    stage_gate_owner = text(stage_row.get("gate_owner", ""), "Stages.gate_owner") \
-        if stage_row.get("gate_owner") else ""
-    state_gate_owner = gate_owners.get(gate, "")
-    if stage_gate_owner and state_gate_owner:
-        require(stage_gate_owner == state_gate_owner, "Stages.gate_owner không khớp state.gate_owners")
-    gate_owner = stage_gate_owner or state_gate_owner
-    require(bool(gate_owner), f"thiếu gate_owner cho gate {gate}")
-    text(gate_owner, "gate_owner")
+    approval = stage_row.get("approval") or STAGE_APPROVAL[args.stage]
+    require(approval in APPROVAL_VALUES, f"approval không hợp lệ: {approval}")
+    require(approval == STAGE_APPROVAL[args.stage], f"approval {approval} không khớp stage {args.stage}")
+    approvers = state.get("approvers") if isinstance(state.get("approvers"), dict) else {}
+    stage_approver = text(stage_row.get("approver", ""), "Stages.approver") \
+        if stage_row.get("approver") else ""
+    state_approver = approvers.get(approval, "")
+    if stage_approver and state_approver:
+        require(stage_approver == state_approver, "Stages.approver không khớp state.approvers")
+    approver = stage_approver or state_approver
+    require(bool(approver), f"thiếu approver cho approval {approval}")
+    text(approver, "approver")
 
     repo_map = order.get("repo_map")
     require(isinstance(repo_map, list), "order.repo_map phải là mảng")
@@ -289,8 +289,8 @@ def build_data(args) -> dict[str, str]:
         "stage": args.stage,
         "dispatch_ref": args.dispatch_ref,
         "route": order["route"],
-        "gate": gate,
-        "gate_owner": gate_owner,
+        "approval": approval,
+        "approver": approver,
         "exchange_channel": exchange_channel,
         "approval_channel": approval_channel,
         "agent": agent,

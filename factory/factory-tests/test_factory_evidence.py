@@ -39,21 +39,21 @@ class EvidenceTest(unittest.TestCase):
         self.state = self.root / "factory-state.json"
         self.order = self.root / f"{ORDER}.json"
         self.direction = self.root / "direction.json"
-        self.direction.write_text(json.dumps({"schema": "factory-direction/v1"}),
+        self.direction.write_text(json.dumps({"schema": "factory-direction/v2"}),
                                   encoding="utf-8")
         stages = [
             {"order": ORDER, "stage": "GĐ1", "status": "in-progress",
-             "owner": "factory-rei", "session": "ses_ui01", "gate": "ui",
-             "gate_owner": "người làm"},
+             "owner": "factory-rei", "session": "ses_ui01", "approval": "ui",
+             "approver": "người làm"},
             {"order": ORDER, "stage": "GĐ2", "status": "in-progress",
-             "owner": "factory-bard", "session": "ses_sc01", "gate": "scenario",
-             "gate_owner": "người làm"},
+             "owner": "factory-bard", "session": "ses_sc01", "approval": "scenario",
+             "approver": "người làm"},
             {"order": ORDER, "stage": "GĐ3", "status": "in-progress",
-             "owner": "factory-jack", "session": "ses_jk01", "gate": "tech",
-             "gate_owner": "factory-ori"},
+             "owner": "factory-jack", "session": "ses_jk01", "approval": "tech",
+             "approver": "factory-ori"},
             {"order": ORDER, "stage": "direct", "status": "in-progress",
-             "owner": "factory-jack", "session": "ses_dr01", "gate": "direct",
-             "gate_owner": "người làm"},
+             "owner": "factory-jack", "session": "ses_dr01", "approval": "direct",
+             "approver": "người làm"},
         ]
         handovers = [
             {"at": HANDOVER, "order": ORDER, "stage": "GĐ1",
@@ -70,14 +70,14 @@ class EvidenceTest(unittest.TestCase):
              "result": "ok"},
         ]
         self.state_data = {
-            "schema": "factory-state/v2",
+            "schema": "factory-state/v3",
             "artifact_root": str(self.root),
             "direction": str(self.root / "direction.md"),
             "direction_metadata": str(self.direction),
             "direction_status": "ordered",
             "agent_map": {"GĐ1": "factory-rei", "GĐ2": "factory-bard",
                           "GĐ3": "factory-jack", "direct": "factory-jack"},
-            "gate_owners": {"ui": "người làm", "scenario": "người làm",
+            "approvers": {"ui": "người làm", "scenario": "người làm",
                             "tech": "factory-ori", "direct": "người làm"},
             "channels": {"exchange": "session-chat", "approval": "session-chat"},
             "revision": 1,
@@ -88,7 +88,7 @@ class EvidenceTest(unittest.TestCase):
             "stages": stages,
             "handover": handovers,
             "blocked": [],
-            "gates": [],
+            "approvals": [],
             "changes": [],
         }
         self.order_data = {
@@ -130,19 +130,19 @@ class EvidenceTest(unittest.TestCase):
         proc = run("init", "--artifact-root", self.root, "--order", ORDER)
         self.assertEqual(proc.returncode, 0, proc.stderr)
 
-    def gate(self, *extra, gate="ui", kind="single", evidence=None, expect="1"):
+    def record_approval(self, *extra, approval="ui", kind="single", evidence=None, expect="1"):
         return run(
-            "record-gate",
+            "record-approval",
             "--artifact-root", self.root,
             "--state", self.state,
             "--order-file", self.order,
             "--expect-revision", expect,
-            "--gate", gate,
+            "--approval", approval,
             "--result", "approved",
             "--evidence", evidence or self.ui,
             "--evidence-kind", kind,
-            "--assurance", "self-attested" if gate in ("ui", "scenario") else
-            ("human-direct" if gate == "direct" else "lifecycle-gates"),
+            "--assurance", "self-attested" if approval in ("ui", "scenario") else
+            ("human-direct" if approval == "direct" else "lifecycle-approvals"),
             "--at", AT,
             *extra,
         )
@@ -153,83 +153,83 @@ class EvidenceTest(unittest.TestCase):
     def test_init_creates_schema_and_refuses_second_init(self):
         self.init()
         data = self.read()
-        self.assertEqual(data["schema"], "factory-evidence/v1")
+        self.assertEqual(data["schema"], "factory-evidence/v2")
         self.assertEqual(data["revision"], 1)
-        self.assertEqual(data["gates"], [])
+        self.assertEqual(data["approvals"], [])
         self.assertNotIn("runs", data)
         again = run("init", "--artifact-root", self.root, "--order", ORDER)
         self.assertNotEqual(again.returncode, 0)
 
-    def test_record_gate_uses_state_owner_and_session(self):
+    def test_record_approval_uses_state_approver_and_session(self):
         self.init()
-        proc = self.gate()
+        proc = self.record_approval()
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        gate = self.read()["gates"][0]
-        self.assertEqual(gate["approved_by"], "người làm")
-        self.assertEqual(gate["approval_source"], "direct-session")
-        self.assertEqual(gate["verified_by"], "self-attested")
-        self.assertEqual(gate["session"], "ses_ui01")
-        self.assertEqual(gate["revision"], 1)
-        self.assertEqual(gate["at"], AT)
-        self.assertIn("payload_digest", gate)
-        self.assertNotIn("digest", gate)
+        approval = self.read()["approvals"][0]
+        self.assertEqual(approval["approved_by"], "người làm")
+        self.assertEqual(approval["approval_source"], "direct-session")
+        self.assertEqual(approval["verified_by"], "self-attested")
+        self.assertEqual(approval["session"], "ses_ui01")
+        self.assertEqual(approval["revision"], 1)
+        self.assertEqual(approval["at"], AT)
+        self.assertIn("payload_digest", approval)
+        self.assertNotIn("digest", approval)
 
     def test_single_payload_digest_excludes_approval_block(self):
         self.init()
-        proc = self.gate()
+        proc = self.record_approval()
         self.assertEqual(proc.returncode, 0, proc.stderr)
         payload = "# Handover\n\nnội dung\n\n"
-        self.assertEqual(self.read()["gates"][0]["payload_digest"], sha(payload))
+        self.assertEqual(self.read()["approvals"][0]["payload_digest"], sha(payload))
 
-    def test_record_gate_is_idempotent_for_identical_retry(self):
+    def test_record_approval_is_idempotent_for_identical_retry(self):
         self.init()
-        first = self.gate()
+        first = self.record_approval()
         self.assertEqual(first.returncode, 0, first.stderr)
         before = (self.root / "factory-evidence.json").read_bytes()
-        second = self.gate()
+        second = self.record_approval()
         self.assertEqual(second.returncode, 0, second.stderr)
         self.assertEqual((self.root / "factory-evidence.json").read_bytes(), before)
         data = self.read()
-        self.assertEqual(len(data["gates"]), 1)
+        self.assertEqual(len(data["approvals"]), 1)
         self.assertEqual(data["revision"], 1)
         self.assertTrue((self.root / "factory-evidence.json.lock").is_file())
         self.assertEqual(
             [p.name for p in self.root.iterdir() if p.name.endswith(".tmp")], []
         )
 
-    def test_record_gate_rejects_same_identity_with_different_digest(self):
+    def test_record_approval_rejects_same_identity_with_different_digest(self):
         self.init()
-        self.assertEqual(self.gate().returncode, 0)
+        self.assertEqual(self.record_approval().returncode, 0)
         before = (self.root / "factory-evidence.json").read_bytes()
         self.ui.write_text(
             "# Handover\n\nnội dung khác\n\n## Trạng thái duyệt\n\napproved_by: người làm\n",
             encoding="utf-8",
         )
-        again = self.gate()
+        again = self.record_approval()
         self.assertNotEqual(again.returncode, 0)
-        self.assertIn("duplicate-gate", again.stderr)
+        self.assertIn("duplicate-approval", again.stderr)
         self.assertEqual((self.root / "factory-evidence.json").read_bytes(), before)
-        self.assertEqual(len(self.read()["gates"]), 1)
+        self.assertEqual(len(self.read()["approvals"]), 1)
 
     def test_rejects_caller_provenance_flags(self):
         self.init()
         for flag in ("--approved-by", "--verified-by", "--digest",
                      "--payload-digest", "--raw-digest", "--diagnostic-digest"):
-            proc = self.gate(f"{flag}=x")
+            proc = self.record_approval(f"{flag}=x")
             self.assertNotEqual(proc.returncode, 0, flag)
 
     def test_revision_mismatch_does_not_write(self):
         self.init()
-        proc = self.gate(expect="2")
+        proc = self.record_approval(expect="2")
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("revision", proc.stderr)
-        self.assertEqual(self.read()["gates"], [])
+        self.assertEqual(self.read()["approvals"], [])
 
-    def test_missing_gate_owner_is_rejected(self):
-        del self.state_data["gate_owners"]["ui"]
+    def test_missing_approver_is_rejected(self):
+        del self.state_data["approvers"]["ui"]
         self.write_state()
         self.init()
-        proc = self.gate()
+        proc = self.record_approval()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("wrong-owner", proc.stderr)
 
@@ -237,7 +237,7 @@ class EvidenceTest(unittest.TestCase):
         self.state_data["stages"][0]["session"] = "manual"
         self.write_state()
         self.init()
-        proc = self.gate()
+        proc = self.record_approval()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("session", proc.stderr)
 
@@ -247,7 +247,7 @@ class EvidenceTest(unittest.TestCase):
         ]
         self.write_state()
         self.init()
-        proc = self.gate()
+        proc = self.record_approval()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("Stages", proc.stderr)
 
@@ -257,11 +257,11 @@ class EvidenceTest(unittest.TestCase):
         ]
         self.order.write_text(json.dumps(self.order_data), encoding="utf-8")
         self.init()
-        proc = self.gate()
+        proc = self.record_approval()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("repo_map", proc.stderr)
 
-    def test_direct_gate_uses_separate_ac_results_file(self):
+    def test_direct_approval_uses_separate_ac_results_file(self):
         self.init()
         ac = self.root / "direct-ac-results.md"
         ac.write_text(
@@ -273,23 +273,23 @@ class EvidenceTest(unittest.TestCase):
             encoding="utf-8",
         )
         proc = run(
-            "record-gate", "--artifact-root", self.root, "--state", self.state,
-            "--order-file", self.order, "--expect-revision", "1", "--gate", "direct",
+            "record-approval", "--artifact-root", self.root, "--state", self.state,
+            "--order-file", self.order, "--expect-revision", "1", "--approval", "direct",
             "--result", "approved", "--evidence", ac, "--evidence-kind", "single",
             "--assurance", "human-direct", "--at", AT,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        gate = self.read()["gates"][0]
-        self.assertEqual(gate["approved_by"], "người làm")
-        self.assertEqual(gate["approval_source"], "direct-session")
-        self.assertEqual(gate["verified_by"], "human-direct")
-        self.assertEqual(gate["session"], "ses_dr01")
+        approval = self.read()["approvals"][0]
+        self.assertEqual(approval["approved_by"], "người làm")
+        self.assertEqual(approval["approval_source"], "direct-session")
+        self.assertEqual(approval["verified_by"], "human-direct")
+        self.assertEqual(approval["session"], "ses_dr01")
         expected = sha(
             "# Kết quả AC\n\n"
             f"Order: {self.order}\n\n"
             "AC1: đạt\nAC2: đạt\n\n"
         )
-        self.assertEqual(gate["payload_digest"], expected)
+        self.assertEqual(approval["payload_digest"], expected)
         self.assertEqual(self.order.read_text(encoding="utf-8").count("Trạng thái duyệt"), 0)
 
     def test_direct_missing_approval_block_is_rejected(self):
@@ -297,20 +297,20 @@ class EvidenceTest(unittest.TestCase):
         ac = self.root / "direct-ac-results.md"
         ac.write_text("# Kết quả AC\n\nAC1: đạt\n", encoding="utf-8")
         proc = run(
-            "record-gate", "--artifact-root", self.root, "--state", self.state,
-            "--order-file", self.order, "--expect-revision", "1", "--gate", "direct",
+            "record-approval", "--artifact-root", self.root, "--state", self.state,
+            "--order-file", self.order, "--expect-revision", "1", "--approval", "direct",
             "--result", "approved", "--evidence", ac, "--evidence-kind", "single",
             "--assurance", "human-direct", "--at", AT,
         )
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("Trạng thái duyệt", proc.stderr)
-        self.assertEqual(self.read()["gates"], [])
+        self.assertEqual(self.read()["approvals"], [])
 
-    def test_two_sequential_gates_advance_state_and_keep_old_rows(self):
+    def test_two_sequential_approvals_advance_state_and_keep_old_rows(self):
         self.init()
-        first = self.gate()
+        first = self.record_approval()
         self.assertEqual(first.returncode, 0, first.stderr)
-        first_row = self.read()["gates"][0]
+        first_row = self.read()["approvals"][0]
         self.state_data["revision"] = 2
         self.write_state()
         scn = self.root / "SCN-FIX-001-MAIN.md"
@@ -319,26 +319,26 @@ class EvidenceTest(unittest.TestCase):
             encoding="utf-8",
         )
         second = run(
-            "record-gate", "--artifact-root", self.root, "--state", self.state,
-            "--order-file", self.order, "--expect-revision", "2", "--gate", "scenario",
+            "record-approval", "--artifact-root", self.root, "--state", self.state,
+            "--order-file", self.order, "--expect-revision", "2", "--approval", "scenario",
             "--result", "approved", "--evidence", scn, "--evidence-kind", "bundle",
             "--bundle-root", self.root, "--assurance", "self-attested", "--at", AT,
         )
         self.assertEqual(second.returncode, 0, second.stderr)
         data = self.read()
-        self.assertEqual(len(data["gates"]), 2)
-        self.assertEqual(data["gates"][0], first_row)
-        self.assertEqual(data["gates"][1]["revision"], 2)
+        self.assertEqual(len(data["approvals"]), 2)
+        self.assertEqual(data["approvals"][0], first_row)
+        self.assertEqual(data["approvals"][1]["revision"], 2)
         self.assertEqual(data["revision"], 2)
 
     def test_stale_state_revision_is_rejected(self):
         self.init()
         self.state_data["revision"] = 2
         self.write_state()
-        proc = self.gate()
+        proc = self.record_approval()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("revision", proc.stderr)
-        self.assertEqual(self.read()["gates"], [])
+        self.assertEqual(self.read()["approvals"], [])
 
     def test_evidence_order_mismatch_is_rejected(self):
         self.init()
@@ -346,7 +346,7 @@ class EvidenceTest(unittest.TestCase):
         data = json.loads(path.read_text())
         data["order"] = "order-99-khac"
         path.write_text(json.dumps(data), encoding="utf-8")
-        proc = self.gate()
+        proc = self.record_approval()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("evidence.order", proc.stderr)
 
@@ -356,13 +356,13 @@ class EvidenceTest(unittest.TestCase):
         other.mkdir()
         self.state_data["artifact_root"] = str(other)
         self.write_state()
-        proc = self.gate()
+        proc = self.record_approval()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("artifact-root", proc.stderr)
 
-    def test_gate_evidence_kind_is_enforced(self):
+    def test_approval_evidence_kind_is_enforced(self):
         self.init()
-        proc = self.gate(gate="tech")
+        proc = self.record_approval(approval="tech")
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("evidence-kind", proc.stderr)
 
@@ -370,7 +370,7 @@ class EvidenceTest(unittest.TestCase):
         outside = self.base / "outside.md"
         outside.write_text("x\n", encoding="utf-8")
         self.init()
-        proc = self.gate(evidence=outside)
+        proc = self.record_approval(evidence=outside)
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("trusted root", proc.stderr)
 
@@ -378,13 +378,13 @@ class EvidenceTest(unittest.TestCase):
         link = self.root / "link.md"
         link.symlink_to(self.ui)
         self.init()
-        proc = self.gate(evidence=link)
+        proc = self.record_approval(evidence=link)
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("symlink", proc.stderr)
 
     def test_at_before_handover_is_rejected(self):
         self.init()
-        proc = self.gate("--at", "2026-12-07T14:00:00+07:00")
+        proc = self.record_approval("--at", "2026-12-07T14:00:00+07:00")
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("Handover", proc.stderr)
 
@@ -401,8 +401,8 @@ class EvidenceTest(unittest.TestCase):
             encoding="utf-8",
         )
         proc = run(
-            "record-gate", "--artifact-root", self.root, "--state", self.state,
-            "--order-file", self.order, "--expect-revision", "1", "--gate", "scenario",
+            "record-approval", "--artifact-root", self.root, "--state", self.state,
+            "--order-file", self.order, "--expect-revision", "1", "--approval", "scenario",
             "--result", "approved", "--evidence", one, "--evidence", two,
             "--evidence-kind", "bundle", "--bundle-root", self.root,
             "--assurance", "self-attested", "--at", AT,
@@ -417,9 +417,9 @@ class EvidenceTest(unittest.TestCase):
             + hashlib.sha256(two_payload.encode()).hexdigest() + "\n"
         )
         expected = "sha256:" + hashlib.sha256(joined.encode()).hexdigest()
-        gate = self.read()["gates"][0]
-        self.assertEqual(gate["payload_digest"], expected)
-        self.assertEqual(len(gate["evidence"]), 2)
+        approval = self.read()["approvals"][0]
+        self.assertEqual(approval["payload_digest"], expected)
+        self.assertEqual(len(approval["evidence"]), 2)
 
     def test_bundle_root_must_contain_evidence(self):
         self.init()
@@ -430,8 +430,8 @@ class EvidenceTest(unittest.TestCase):
         file = other / "SCN-FIX-001-MAIN.md"
         file.write_text("x\n", encoding="utf-8")
         proc = run(
-            "record-gate", "--artifact-root", self.root, "--state", self.state,
-            "--order-file", self.order, "--expect-revision", "1", "--gate", "scenario",
+            "record-approval", "--artifact-root", self.root, "--state", self.state,
+            "--order-file", self.order, "--expect-revision", "1", "--approval", "scenario",
             "--result", "approved", "--evidence", file, "--evidence-kind", "bundle",
             "--bundle-root", bundle, "--assurance", "self-attested", "--at", AT,
         )

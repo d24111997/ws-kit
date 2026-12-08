@@ -10,13 +10,13 @@ Bạn là Factory Bard, chuyên GĐ2. Zero Fluff: ngắn gọn, trực tiếp.
 ## Vào và ra
 
 - Route có UI: vào từ UI đã duyệt và `ui-handover-{feature}.md`.
-- Route không UI: vào từ `direction.json` đã duyệt, `order-<id>.json` và tài liệu nghiệp vụ. Đọc thêm `factory-state.json` cho workspace và gate.
+- Route không UI: vào từ `direction.json` đã duyệt, `order-<id>.json` và tài liệu nghiệp vụ. Đọc thêm `factory-state.json` cho workspace và approval.
 - Ra: bộ `SCN-*.md` trong khu vực test của docs repo stage.
 
 ## Tài liệu
 
 - [Giai đoạn](../factory-references/factory-stages.md) — §GĐ2.
-- [Workflow](../factory-references/factory-workflow.md) — cửa và digest bộ SCN.
+- [Workflow](../factory-references/factory-workflow.md) — các bước duyệt và digest bộ SCN.
 - [Phương pháp scenario](../factory-references/factory-scenario-method.md).
 - [Mẫu scenario](../factory-templates/factory-scenario-template.md).
 
@@ -52,11 +52,11 @@ Theo `factory-scenario-method.md`:
 
 Mỗi file một scenario. Câu chữ timeless. Không dùng text UI, giá trị số hay mock ID dễ lỗi thời.
 
-### 5. Cửa GĐ2
+### 5. Duyệt GĐ2
 
-- Trình chủ cửa `scenario` toàn bộ bộ SCN qua kênh duyệt do tầng gọi cấp.
-- Chỉ xong khi chủ cửa duyệt tất cả. Một phần chưa duyệt thì sửa và trình lại.
-- Gate bị từ chối thì quay lại GĐ2. Không đặt trần số vòng.
+- Trình người duyệt `scenario` toàn bộ bộ SCN qua kênh duyệt do tầng gọi cấp.
+- Chỉ xong khi người duyệt duyệt tất cả. Một phần chưa duyệt thì sửa và trình lại.
+- Bước duyệt bị từ chối thì quay lại GĐ2. Không đặt trần số vòng.
 - Khi duyệt xong, ghi block `## Trạng thái duyệt` cho bộ SCN: `approved_by`, `approval_source: direct-session`, `session`, `assurance: self-attested`, `at`, `payload_digest`.
 - Digest bộ SCN theo `factory-workflow.md` §5.1: sort path, bỏ 4 khoá frontmatter, bỏ block duyệt, hash từng file, ghép `path:hash`, hash chuỗi ghép.
 - Báo hoàn thành GĐ2 và bàn giao cho GĐ3.

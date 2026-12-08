@@ -10,22 +10,22 @@
 
 1. `factory-bard` dừng phần bị ảnh hưởng và ghi impact vào artifact.
 2. `factory-bard` báo người làm trong phiên stage.
-3. `factory-ori` đọc impact và trình delta ở CỬA 1.
-4. Người làm duyệt delta. `factory-ori` ghi `Changes`: scope, route delta, invalidated gates, decision source.
+3. `factory-ori` đọc impact và trình delta ở bước duyệt định hướng.
+4. Người làm duyệt delta. `factory-ori` ghi `Changes`: scope, route delta, invalidated approvals, decision source.
 5. `factory-ori` tạo order mới cho phần đổi.
 6. Order cũ đánh dấu `superseded` hoặc `cancelled`.
-7. Chỉ mở lại cửa mất hiệu lực. Cửa không ảnh hưởng giữ nguyên.
+7. Chỉ mở lại bước duyệt mất hiệu lực. Bước duyệt không ảnh hưởng giữ nguyên.
 8. Không sửa `direction.md` hay `order-*.md`.
 
-## Cửa
+## Duyệt
 
-CỬA 1 cho delta. Các cửa cũ mất hiệu lực phải duyệt lại.
+Bước duyệt định hướng cho delta. Các bước duyệt cũ mất hiệu lực phải duyệt lại.
 
 ## Kết quả mong đợi
 
 - Lịch sử được giữ.
 - Order mới có route là đoạn con của route đã duyệt.
-- Cửa không ảnh hưởng không bị mở lại.
+- Bước duyệt không ảnh hưởng không bị mở lại.
 
 ## Điểm dừng
 
@@ -38,8 +38,8 @@ CỬA 1 cho delta. Các cửa cũ mất hiệu lực phải duyệt lại.
 | Mục | Đạt | Không đạt |
 |---|---|---|
 | Ghi impact append-only |  |  |
-| Delta trình CỬA 1 |  |  |
+| Delta trình ở bước duyệt định hướng |  |  |
 | Ghi `Changes` đủ cột |  |  |
 | Order cũ `superseded` hoặc `cancelled` |  |  |
-| Chỉ mở lại cửa mất hiệu lực |  |  |
+| Chỉ mở lại bước duyệt mất hiệu lực |  |  |
 | Không sửa direction hoặc order cũ |  |  |

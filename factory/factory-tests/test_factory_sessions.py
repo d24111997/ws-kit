@@ -41,7 +41,7 @@ class SessionsTest(unittest.TestCase):
         data = self.read()
         self.assertEqual(data["schema"], "factory-sessions/v1")
         self.assertEqual(data["subagents"], {})
-        self.assertNotIn("gates", data)
+        self.assertNotIn("approvals", data)
         self.assertNotIn("runs", data)
 
     def test_record_upserts_subagent(self):

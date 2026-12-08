@@ -29,4 +29,4 @@
 
 ## Kiểm trước khi nộp
 
-Đọc lại bộ SCN. Tìm các từ dễ lỗi thời. Nếu còn, sửa. Chỉ trình chủ cửa khi bộ scenario đã sạch.
+Đọc lại bộ SCN. Tìm các từ dễ lỗi thời. Nếu còn, sửa. Chỉ trình người duyệt scenario khi bộ scenario đã sạch.
