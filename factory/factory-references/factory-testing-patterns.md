@@ -1,8 +1,8 @@
-# Testing Patterns Reference
+# Testing patterns — mẫu viết test theo stack
 
-Quick reference for common testing patterns across the stack. Use alongside the `test-driven-development` skill. Test strategy (layer, tooling, environment) ở `references/testing-strategy.md`.
+> Ví dụ code cho từng pattern. Đọc cùng [Factory testing](factory-testing.md) (layer, tooling) và skill factory-test-driven-development.
 
-## Table of Contents
+**Mục lục**
 
 - [Test Structure (Arrange-Act-Assert)](#test-structure-arrange-act-assert)
 - [Test Naming Conventions](#test-naming-conventions)
@@ -181,7 +181,7 @@ jest.mock('./database', () => ({
 }));
 ```
 
-### Python (pytest — use `mocker` fixture from pytest-mock)
+### Python (pytest — dùng fixture `mocker` của pytest-mock)
 
 ```python
 # Mock functions
@@ -215,7 +215,7 @@ repo = FakeRepository()
 service = MyService(repo)
 ```
 
-### Mock at Boundaries Only
+### Chỉ mock ở boundary
 
 ```
 Mock these:                    Don't mock these:
@@ -226,7 +226,7 @@ Mock these:                    Don't mock these:
 └── Time/Date (when needed)    └── Pure functions
 ```
 
-Classicist preferred: dùng Fake cho I/O (in-memory DB, fake HTTP server), chỉ mock khi không thể dùng real/fake (external API, time).
+Ưu tiên Classicist: dùng Fake cho I/O (in-memory DB, fake HTTP server). Chỉ mock khi không thể dùng real hoặc fake (external API, time).
 
 ## React/Component Testing
 
@@ -317,7 +317,7 @@ async def test_create_task_returns_401_without_auth():
     assert response.status_code == 401
 ```
 
-For synchronous FastAPI or Starlette test client:
+Với FastAPI hoặc Starlette client đồng bộ:
 ```python
 from fastapi.testclient import TestClient
 
@@ -334,7 +334,7 @@ def test_create_task_returns_201():
 
 ## E2E Testing (Playwright)
 
-Playwright uses the same API across Python and TypeScript. Below is the TypeScript version; Python uses `page` fixture from `pytest-playwright`.
+Playwright dùng cùng API cho Python và TypeScript. Dưới đây là bản TypeScript. Bản Python dùng fixture `page` của `pytest-playwright`.
 
 ### TypeScript
 ```typescript
@@ -388,16 +388,15 @@ def test_user_can_create_and_complete_task(page: Page):
 
 ## Test Anti-Patterns
 
-| Anti-Pattern | Problem | Better Approach |
+| Anti-pattern | Vấn đề | Cách tốt hơn |
 |---|---|---|
-| Testing implementation details | Breaks on refactor | Test inputs/outputs |
-| Snapshot everything | No one reviews snapshot diffs | Assert specific values |
-| Shared mutable state | Tests pollute each other | Setup/teardown per test |
-| Testing third-party code | Wastes time, not your bug | Mock the boundary |
-| Skipping tests to pass CI | Hides real bugs | Fix or delete the test |
-| Using `@pytest.mark.skip` permanently | Dead code | Remove or fix it |
-| Overly broad assertions | Doesn't catch regressions | Be specific |
-| No async error handling | Swallowed errors, false passes | Always `await` async tests |
-| Asserting on source text | Breaks on refactor, passes while behaviour is broken | Assert program output (return value, DOM, response) |
-| Filling an unobservable gap | Inventing text/snapshot assertions for media-query, layout or animation behaviour | Record it under "Not Testable"; do not invent an assertion |
-
+| Kiểm chi tiết triển khai | Gãy khi refactor | Kiểm input/output |
+| Snapshot mọi thứ | Không ai đọc diff snapshot | Assert giá trị cụ thể |
+| Trạng thái mutable dùng chung | Test làm bẩn nhau | Setup/teardown mỗi test |
+| Test code bên thứ ba | Tốn thời gian, không phải bug của bạn | Mock boundary |
+| Bỏ test để CI pass | Giấu bug thật | Sửa hoặc xoá test |
+| Dùng `@pytest.mark.skip` vĩnh viễn | Code chết | Xoá hoặc sửa |
+| Assertion quá rộng | Không bắt hồi quy | Cụ thể |
+| Không xử lý lỗi async | Lỗi bị nuốt, pass giả | Luôn `await` test async |
+| Assert trên text nguồn | Gãy khi refactor, pass khi hành vi sai | Assert output chương trình (giá trị trả về, DOM, response) |
+| Lấp khoảng không quan sát được | Bịa assertion text/snapshot cho media-query, layout, animation | Ghi vào "Not Testable"; không bịa assertion |

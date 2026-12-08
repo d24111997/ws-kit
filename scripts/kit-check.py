@@ -2,15 +2,22 @@
 """kit-check — kiểm cấu trúc và nội dung tối thiểu của kit.
 
 Chỉ dùng Python 3 stdlib, không network, deterministic.
-Lỗi in `[kit-check] ...` và exit 1.
+Lỗi in `[kit-check] ...` ra stderr và exit 1.
 
-Đây là content checker, KHÔNG phải state engine: không kiểm hành vi agent,
-transition trạng thái, API session hay quyền `ask`.
+Sáu nhóm kiểm:
+
+- `structure`: file bắt buộc tồn tại, mỗi `skills/*/` có `SKILL.md`.
+- `frontmatter`: agent và skill khai đúng field, không khai field cấm.
+- `refs`: link markdown phân giải được, không trỏ ra ngoài kit.
+- `docs`: README liệt kê đủ `docs/NN-*.md`, không còn số lượng cứng.
+- `legacy`: 29 đường dẫn cũ không tồn tại, không file nào còn trỏ đường dẫn cũ.
+- `factory`: gọi `factory/factory-scripts/factory-check.py --root factory`.
 """
 
 import argparse
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -19,152 +26,101 @@ from pathlib import Path
 # Rule registry
 # ---------------------------------------------------------------------------
 
-OPENCODE_REF = "skills/factory-handoff/references/opencode.md"
-VERIFY_SKILL = "skills/factory-verify-session/SKILL.md"
+GROUPS = ("structure", "frontmatter", "refs", "docs", "legacy", "factory")
 
-REQUIRED_FILES = {
-    "core": [
-        "references/factory-workflow.md",
-        "references/workflow-stages.md",
-    ],
-    "ori": [
-        "agents/ori.md",
-        "references/direction-template.md",
-        "references/order-template.md",
-    ],
-    "templates": [
-        "references/direction-template.md",
-        "references/order-template.md",
-        "references/ui-handover-template.md",
-        "references/scenario-template.md",
-    ],
-    "agents": [
-        "agents/ori.md",
-        "agents/bard.md",
-        "agents/rei.md",
-        "agents/jack.md",
-    ],
-    "handoff": [
-        "skills/factory-handoff/SKILL.md",
-        OPENCODE_REF,
-        VERIFY_SKILL,
-    ],
-    "docs": [
-        "README.md",
-        "docs/00-workspace-conventions.md",
-        "docs/03-opencode-config.md",
-        "docs-template/AGENTS.md",
-    ],
-}
+REQUIRED_FILES = [
+    "README.md", "LICENSE",
+    "docs/00-workspace-conventions.md", "docs/01-base-install.md",
+    "docs/02-headroom.md", "docs/03-opencode-config.md",
+    "docs/04-secrets.md", "docs/05-docs-repo-setup.md",
+    "docs/06-troubleshooting.md", "docs/07-task-store.md",
+    "docs/08-factory.md", "docs/09-new-machine.md",
+    "docs/examples/opencode.jsonc", "docs/examples/opencode-factory.jsonc",
+    "docs-template/AGENTS.md",
+    "agents/anna.md", "agents/liuliu.md",
+    "references/workflow-stages.md", "references/scenario-template.md",
+    "references/testing-strategy.md", "references/test-registry.md",
+    "references/context-loading.md", "references/subagent-registry.md",
+    "factory/factory-readme.md", "factory/factory-scripts/factory-check.py",
+]
 
-# group -> path -> [dangerous command constructs / forbidden flags]
-# Negative checks only: reject risky constructs when present; no prose requirements.
-FORBIDDEN_RULES = {
-    "core": {
-        "references/factory-workflow.md": [
-            "sleep 2",
-            "session list | head",
-            "2>&1 &",
-        ],
-    },
-    "handoff": {
-        "skills/factory-handoff/SKILL.md": [
-            "sleep 2",
-            "sleep 5",
-            "head -3",
-            "| head",
-            "tail -5",
-            "2>&1 &",
-        ],
-        OPENCODE_REF: [
-            "sleep 2",
-            "sleep 5",
-            "head -3",
-            "| head",
-            "tail -5",
-            "2>&1 &",
-        ],
-    },
-}
+FORBIDDEN_PATHS = [
+    # Agent (10)
+    "agents/ori.md", "agents/rei.md", "agents/bard.md", "agents/jack.md",
+    "agents/developer.md", "agents/planner.md", "agents/impl-reviewer.md",
+    "agents/test-engineer.md", "agents/code-reviewer.md",
+    "agents/security-auditor.md",
+    # Skill Factory lõi (6)
+    "skills/factory-direction", "skills/factory-create-orders",
+    "skills/factory-progress", "skills/factory-handoff",
+    "skills/factory-verify-session", "skills/factory-check-manual-evidence",
+    # Skill generic trùng (6)
+    "skills/task-lifecycle", "skills/re-verify-loop", "skills/plan-custom",
+    "skills/test-driven-development", "skills/incremental-implementation",
+    "skills/code-review-and-quality",
+    # Reference (6)
+    "references/factory-workflow.md", "references/factory-harness.md",
+    "references/direction-template.md", "references/order-template.md",
+    "references/ui-handover-template.md", "references/testing-patterns.md",
+    # Root (1)
+    "factory-readme.md",
+]
 
-# group -> files scanned for broken references
-REF_RULES = {
-    "core": [
-        "references/factory-workflow.md",
-        "references/workflow-stages.md",
-    ],
-    "ori": [
-        "references/direction-template.md",
-        "references/order-template.md",
-        "agents/ori.md",
-    ],
-    "templates": [
-        "references/direction-template.md",
-        "references/order-template.md",
-    ],
-    "agents": ["agents/bard.md", "agents/rei.md", "agents/jack.md"],
-    "handoff": [
-        "skills/factory-handoff/SKILL.md",
-        OPENCODE_REF,
-        VERIFY_SKILL,
-    ],
-    "docs": [
-        "README.md",
-        "docs/00-workspace-conventions.md",
-        "docs/03-opencode-config.md",
-        "docs-template/AGENTS.md",
-    ],
-}
-
-AGENT_RULES = {
-    "all": {
-        "agents/ori.md": {"mode": "primary"},
-    },
-    "ori": {"agents/ori.md": {"mode": "primary"}},
-    "agents": {
-        "agents/ori.md": {"mode": "primary"},
-        "agents/bard.md": {"mode": None},
-        "agents/rei.md": {"mode": None},
-        "agents/jack.md": {"mode": None},
-    },
-}
-
-RUN_FLAG_FILES = (
-    "references/factory-workflow.md",
-    "skills/factory-handoff/SKILL.md",
-    OPENCODE_REF,
-)
-API_LOOKUP_FILES = ("references/factory-workflow.md", OPENCODE_REF)
-RUN_FLAGS_FORBIDDEN = (
-    "--auto",
-    "--server",
-    "--standalone",
-    "--fork",
-    "--archived",
-    "-c",
-    "--continue",
-    "-w",
-    "--worktree",
-    "--file",
-    "--session",
-)
-RUN_FLAGS_ALLOWED = ("--agent", "--title", "--format")
-RUN_FLAG_PATTERN = re.compile(r"(?<!\S)(--?[A-Za-z][A-Za-z0-9-]*)")
-RUN_BLOCK_PATTERN = re.compile(r"opencode run(?P<body>.*?)(?:```|\Z)", re.S)
-
-README_PATTERN = re.compile(
-    r"`(agents|commands|references)/`\s*\((\d+)\)"
-)
-REF_PATTERN = re.compile(
-    r"(?:~/.config/opencode/)?(references|agents)/([A-Za-z0-9._-]+\.md)"
+LEGACY_TEXT_PATTERNS = (
+    r"(?<![\w\-])agents/(ori|rei|bard|jack|developer|planner|impl-reviewer"
+    r"|test-engineer|code-reviewer|security-auditor)\.md",
+    r"(?<![\w\-])skills/(factory-direction|factory-create-orders"
+    r"|factory-progress|factory-handoff|factory-verify-session"
+    r"|factory-check-manual-evidence|task-lifecycle|re-verify-loop|plan-custom"
+    r"|test-driven-development|incremental-implementation"
+    r"|code-review-and-quality)(?![\w-])",
+    r"(?<![\w\-])references/(factory-workflow|factory-harness"
+    r"|direction-template|order-template|ui-handover-template"
+    r"|testing-patterns)\.md",
+    r"(?<![\w\-])factory-readme\.md",
+    r"`(task-lifecycle|re-verify-loop|plan-custom|test-driven-development"
+    r"|incremental-implementation|code-review-and-quality)`",
 )
 
-ALL_GROUPS = ("core", "ori", "templates", "agents", "handoff", "docs")
+LEGACY_SCAN_GLOBS = (
+    "README.md",
+    "docs/**/*.md",
+    "docs-template/**/*.md",
+    "agents/*.md",
+    "references/*.md",
+    "skills/*/SKILL.md",
+    "commands/*.md",
+    "snippets/*.zsh",
+    "scripts/*.py",
+)
+
+FRONTMATTER_FORBIDDEN_FIELDS = (
+    "model", "temperature", "tools", "prompt", "maxSteps",
+)
+AGENT_MODES = {"primary", "subagent", "all"}
+
+REF_SCAN_GLOBS = (
+    "README.md",
+    "docs/**/*.md",
+    "docs-template/**/*.md",
+    "agents/*.md",
+    "references/*.md",
+    "skills/*/SKILL.md",
+    "commands/*.md",
+)
+
+COUNT_PATTERN = re.compile(r"`(agents|commands|references)/`\s*\((\d+)\)")
+DOC_LINK_PATTERN = re.compile(r"`?(docs/\d\d-[A-Za-z0-9._-]+\.md)`?")
+LINK_PATTERN = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+
+def read_text(path):
+    return path.read_text(encoding="utf-8", errors="replace")
 
 
 def parse_frontmatter(text):
@@ -182,197 +138,220 @@ def parse_frontmatter(text):
     return None
 
 
-def contains_ci(text, needle):
-    return needle.lower() in text.lower()
+def iter_scan(root, globs):
+    """Sinh (path, rel) cho file khớp glob, bỏ trùng."""
+    seen = set()
+    for pattern in globs:
+        for path in sorted(root.glob(pattern)):
+            if not path.is_file():
+                continue
+            resolved = path.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            yield path, path.relative_to(root).as_posix()
 
 
-def check_counts(root):
-    """So số trong README với số file thật; không hardcode kỳ vọng."""
+# ---------------------------------------------------------------------------
+# Group checks
+# ---------------------------------------------------------------------------
+
+
+def check_structure(root):
+    """File bắt buộc và SKILL.md cho mỗi thư mục skill."""
+    errors = []
+    for rel in REQUIRED_FILES:
+        if not (root / rel).exists():
+            errors.append(f"[kit-check] thiếu file bắt buộc: {rel}")
+    skills_dir = root / "skills"
+    if skills_dir.is_dir():
+        for child in sorted(skills_dir.iterdir()):
+            if child.is_dir() and not (child / "SKILL.md").exists():
+                errors.append(
+                    f"[kit-check] thiếu file bắt buộc: skills/{child.name}/SKILL.md"
+                )
+    return errors
+
+
+def _check_agent_frontmatter(root, path, rel):
+    errors = []
+    meta = parse_frontmatter(read_text(path))
+    if meta is None:
+        return [f"[kit-check] {rel} thiếu frontmatter"]
+    if not meta.get("description"):
+        errors.append(f"[kit-check] {rel} thiếu 'description'")
+    if meta.get("mode") not in AGENT_MODES:
+        errors.append(
+            f"[kit-check] {rel} mode phải thuộc {{primary, subagent, all}}"
+        )
+    for field in FRONTMATTER_FORBIDDEN_FIELDS:
+        if field in meta:
+            errors.append(f"[kit-check] {rel} không được khai '{field}'")
+    return errors
+
+
+def _check_skill_frontmatter(root, path, rel):
+    errors = []
+    meta = parse_frontmatter(read_text(path))
+    if meta is None:
+        return [f"[kit-check] {rel} thiếu frontmatter"]
+    if meta.get("name") != path.parent.name:
+        errors.append(f"[kit-check] {rel} name phải là '{path.parent.name}'")
+    if not meta.get("description"):
+        errors.append(f"[kit-check] {rel} thiếu 'description'")
+    return errors
+
+
+def check_frontmatter(root):
+    """Frontmatter agent và skill đúng field."""
+    errors = []
+    agents_dir = root / "agents"
+    if agents_dir.is_dir():
+        for path in sorted(agents_dir.glob("*.md")):
+            errors.extend(
+                _check_agent_frontmatter(root, path, f"agents/{path.name}")
+            )
+    skills_dir = root / "skills"
+    if skills_dir.is_dir():
+        for path in sorted(skills_dir.glob("*/SKILL.md")):
+            rel = f"skills/{path.parent.name}/SKILL.md"
+            errors.extend(_check_skill_frontmatter(root, path, rel))
+    return errors
+
+
+def _strip_code(text):
+    """Bỏ code fence và inline code để không quét link trong ví dụ."""
+    text = re.sub(r"```.*?```", "", text, flags=re.S)
+    return re.sub(r"`[^`\n]*`", "", text)
+
+
+def _is_within(resolved, base):
+    return resolved == base or base in resolved.parents
+
+
+def check_refs(root):
+    """Link markdown phân giải được, nằm trong kit."""
+    root = Path(root)
+    base = root.resolve()
+    errors = []
+    for path, rel in iter_scan(root, REF_SCAN_GLOBS):
+        text = _strip_code(read_text(path))
+        for raw in LINK_PATTERN.findall(text):
+            target = raw.strip()
+            if target.startswith("<") and target.endswith(">"):
+                target = target[1:-1].strip()
+            low = target.lower()
+            if not target or target.startswith("#"):
+                continue
+            if low.startswith(("http://", "https://", "mailto:")):
+                continue
+            path_part = target.split("#", 1)[0]
+            if not path_part:
+                continue
+            resolved = (path.parent / path_part).resolve()
+            if not _is_within(resolved, base):
+                errors.append(
+                    f"[kit-check] {rel} liên kết trỏ ra ngoài: {target}"
+                )
+            elif not resolved.exists():
+                errors.append(f"[kit-check] {rel} liên kết hỏng: {target}")
+    return errors
+
+
+def check_docs(root):
+    """README liệt kê đủ docs/NN, không count cứng."""
     errors = []
     readme = root / "README.md"
     if not readme.exists():
         return errors
-    text = readme.read_text(encoding="utf-8")
-    found = {kind: int(count) for kind, count in README_PATTERN.findall(text)}
-    for kind in ("agents", "commands", "references"):
-        if kind not in found:
-            errors.append(
-                f"[kit-check] README thiếu số lượng `{kind}/` (dạng `{kind}/` (N))"
-            )
-            continue
-        actual = len(list((root / kind).glob("*.md")))
-        if found[kind] != actual:
-            errors.append(
-                f"[kit-check] README ghi `{kind}/` ({found[kind]}) "
-                f"nhưng thực tế có {actual} file .md"
-            )
-    return errors
-
-
-def scan_refs(root, files):
-    errors = []
-    for rel in files:
-        path = root / rel
-        if not path.exists():
-            continue
-        text = path.read_text(encoding="utf-8")
-        for kind, name in REF_PATTERN.findall(text):
-            target = path.parent / kind / name
-            if not target.exists():
-                target = root / kind / name
-            if not target.exists():
-                errors.append(
-                    f"[kit-check] {rel} nhắc {kind}/{name} nhưng file không tồn tại"
-                )
-    return errors
-
-
-API_LOOKUP_FORBIDDEN = (
-    "opencode api post",
-    "/messages",
-    "--server",
-    "--standalone",
-)
-API_EXAMPLE_CANDIDATE = re.compile(
-    r'^\s*`?cd "\$WORKSPACE" && opencode api\b'
-)
-API_EXAMPLE_OK = re.compile(
-    r'^\s*`?cd "\$WORKSPACE" && opencode api get '
-    r'/api/session/<validated-session-id>`?\s*$'
-)
-
-
-def check_api_lookup(root):
-    """Chỉ kiểm các dòng API lookup có mặt; không bắt buộc phải có literal."""
-    errors = []
-    for rel in API_LOOKUP_FILES:
-        path = root / rel
-        if not path.exists():
-            continue
-        text = path.read_text(encoding="utf-8")
-        for line in text.splitlines():
-            if "opencode api" not in line:
+    text = read_text(readme)
+    docs_dir = root / "docs"
+    if docs_dir.is_dir():
+        for path in sorted(docs_dir.glob("*.md")):
+            rel = f"docs/{path.name}"
+            if not re.fullmatch(r"docs/\d\d-.+\.md", rel):
                 continue
-            if API_EXAMPLE_CANDIDATE.match(line) and not API_EXAMPLE_OK.match(line):
-                errors.append(f"[kit-check] {rel} executable API GET sai path/flags")
-            for bad in API_LOOKUP_FORBIDDEN:
-                if bad in line:
-                    errors.append(
-                        f"[kit-check] {rel} API lookup chứa cụm bị cấm: {bad}"
-                    )
+            if rel not in text:
+                errors.append(f"[kit-check] README thiếu: {rel}")
+    for match in COUNT_PATTERN.finditer(text):
+        errors.append(f"[kit-check] README còn count cứng: {match.group(0)}")
     return errors
 
 
-def check_run_flags(root):
-    """Chỉ cho lệnh `opencode run` dùng cờ đã duyệt; cấm cờ bypass."""
+def _under_forbidden(rel):
+    return any(rel == p or rel.startswith(p + "/") for p in FORBIDDEN_PATHS)
+
+
+def check_legacy(root):
+    """Đường dẫn cũ không tồn tại và không được nhắc tới."""
     errors = []
-    for rel in RUN_FLAG_FILES:
-        path = root / rel
-        if not path.exists():
+    for rel in FORBIDDEN_PATHS:
+        if (root / rel).exists():
+            errors.append(f"[kit-check] file cũ còn tồn tại: {rel}")
+    patterns = [re.compile(pattern) for pattern in LEGACY_TEXT_PATTERNS]
+    self_path = Path(__file__).resolve()
+    for path, rel in iter_scan(root, LEGACY_SCAN_GLOBS):
+        if path.resolve() == self_path or _under_forbidden(rel):
             continue
-        text = path.read_text(encoding="utf-8")
-        for match in RUN_BLOCK_PATTERN.finditer(text):
-            block = match.group("body")
-            flags = {m.group(1) for m in RUN_FLAG_PATTERN.finditer(block)}
-            for flag in sorted(flags & set(RUN_FLAGS_FORBIDDEN)):
+        for lineno, line in enumerate(read_text(path).splitlines(), 1):
+            hit = None
+            for pattern in patterns:
+                for match in pattern.finditer(line):
+                    if line[:match.start()].endswith("factory/"):
+                        continue
+                    hit = match.group(0)
+                    break
+                if hit:
+                    break
+            if hit:
                 errors.append(
-                    f"[kit-check] {rel} dùng cờ bị cấm trong lệnh "
-                    f"`opencode run`: {flag}"
-                )
-            for flag in sorted(flags - set(RUN_FLAGS_ALLOWED) - set(RUN_FLAGS_FORBIDDEN)):
-                errors.append(
-                    f"[kit-check] {rel} dùng cờ ngoài allowlist trong lệnh "
-                    f"`opencode run`: {flag}"
+                    f"[kit-check] {rel}:{lineno} còn trỏ '{hit}'"
                 )
     return errors
+
+
+def run_factory_check(root):
+    """Gọi factory-check cho gói factory/."""
+    script = root / "factory/factory-scripts/factory-check.py"
+    if not script.exists():
+        return [
+            "[kit-check] thiếu file bắt buộc: "
+            "factory/factory-scripts/factory-check.py"
+        ]
+    result = subprocess.run(
+        [sys.executable, str(script), "--root", str(root / "factory")],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode == 0:
+        return []
+    errors = [
+        line for line in result.stderr.splitlines()
+        if line.startswith("[factory-check]")
+    ]
+    if not errors:
+        errors = [f"[kit-check] factory-check lỗi: {result.stderr.strip()}"]
+    return errors
+
+
+GROUP_CHECKS = {
+    "structure": check_structure,
+    "frontmatter": check_frontmatter,
+    "refs": check_refs,
+    "docs": check_docs,
+    "legacy": check_legacy,
+    "factory": run_factory_check,
+}
 
 
 def check(root, group="all"):
     """Trả danh sách lỗi; rỗng nghĩa là pass."""
     root = Path(root)
+    names = GROUPS if group == "all" else (group,)
     errors = []
-    groups = ALL_GROUPS if group == "all" else (group,)
-
-    required = []
-    forbidden = {}
-    refs = []
-    for name in groups:
-        required.extend(REQUIRED_FILES.get(name, []))
-        for path, needles in FORBIDDEN_RULES.get(name, {}).items():
-            forbidden.setdefault(path, [])
-            for needle in needles:
-                if needle not in forbidden[path]:
-                    forbidden[path].append(needle)
-        refs.extend(REF_RULES.get(name, []))
-
-    for rel in dict.fromkeys(required):
-        if not (root / rel).exists():
-            errors.append(f"[kit-check] thiếu file bắt buộc: {rel}")
-
-    for rel, needles in forbidden.items():
-        path = root / rel
-        if not path.exists():
-            continue
-        text = path.read_text(encoding="utf-8")
-        for needle in needles:
-            if contains_ci(text, needle):
-                errors.append(f"[kit-check] {rel} chứa cụm cấm: '{needle}'")
-
-    if group in ("core", "handoff", "all"):
-        errors.extend(check_run_flags(root))
-        errors.extend(check_api_lookup(root))
-
-    errors.extend(scan_refs(root, list(dict.fromkeys(refs))))
-
-    agent_rule = AGENT_RULES.get(group, {})
-    if group == "all":
-        agent_rule = AGENT_RULES["all"]
-    for rel, rule in agent_rule.items():
-        path = root / rel
-        if not path.exists():
-            continue
-        text = path.read_text(encoding="utf-8")
-        meta = parse_frontmatter(text)
-        if meta is None:
-            errors.append(f"[kit-check] {rel} thiếu frontmatter")
-            continue
-        if not meta.get("description"):
-            errors.append(f"[kit-check] {rel} thiếu 'description'")
-        if "mode" not in meta:
-            errors.append(f"[kit-check] {rel} thiếu 'mode'")
-        if rule.get("mode") and meta.get("mode") != rule["mode"]:
-            errors.append(
-                f"[kit-check] {rel} mode phải là '{rule['mode']}', "
-                f"đang là '{meta.get('mode')}'"
-            )
-        if "model" in meta:
-            errors.append(f"[kit-check] {rel} không được khai 'model'")
-        for field in ("temperature", "tools", "prompt", "maxSteps"):
-            if field in meta:
-                errors.append(f"[kit-check] {rel} không được khai '{field}'")
-
-    if group == "all":
-        for path in sorted((root / "agents").glob("*.md")):
-            rel = f"agents/{path.name}"
-            if rel in agent_rule:
-                continue
-            meta = parse_frontmatter(path.read_text(encoding="utf-8"))
-            if meta is None:
-                errors.append(f"[kit-check] {rel} thiếu frontmatter")
-                continue
-            if not meta.get("description"):
-                errors.append(f"[kit-check] {rel} thiếu 'description'")
-            if "mode" not in meta:
-                errors.append(f"[kit-check] {rel} thiếu 'mode'")
-            if "model" in meta:
-                errors.append(f"[kit-check] {rel} không được khai 'model'")
-            for field in ("temperature", "tools", "prompt", "maxSteps"):
-                if field in meta:
-                    errors.append(f"[kit-check] {rel} không được khai '{field}'")
-
-    if group in ("docs", "all"):
-        errors.extend(check_counts(root))
-
+    for name in names:
+        errors.extend(GROUP_CHECKS[name](root))
     return errors
 
 
@@ -380,190 +359,262 @@ def check(root, group="all"):
 # Self-test — fixture tổng hợp, không đụng file thật
 # ---------------------------------------------------------------------------
 
-def _fixture_agent(mode="primary"):
+DOC_FILES = [
+    rel for rel in REQUIRED_FILES
+    if re.fullmatch(r"docs/\d\d-[A-Za-z0-9._-]+\.md", rel)
+]
+
+
+def _fixture_agent(mode):
     return (
         "---\n"
-        "description: fixture\n"
+        "description: fixture agent\n"
         f"mode: {mode}\n"
         "---\n\n"
-        "nội dung fixture.\n"
+        "Thân agent fixture.\n"
+    )
+
+
+def _fixture_skill(name):
+    return (
+        "---\n"
+        f"name: {name}\n"
+        "description: fixture skill\n"
+        "---\n\n"
+        "Thân skill fixture.\n"
     )
 
 
 def _write_fixture(root):
+    """Dựng cây fixture tối thiểu, đủ REQUIRED_FILES."""
     def put(rel, text):
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
-    put("agents/ori.md", _fixture_agent("primary"))
-    put("agents/bard.md", _fixture_agent("subagent"))
-    put("agents/rei.md", _fixture_agent("subagent"))
-    put("agents/jack.md", _fixture_agent("subagent"))
-
-    for rel in (
-        "references/factory-workflow.md",
-        "references/workflow-stages.md",
-        "references/direction-template.md",
-        "references/order-template.md",
-        "references/ui-handover-template.md",
-        "references/scenario-template.md",
-        "skills/factory-handoff/SKILL.md",
-        "skills/factory-verify-session/SKILL.md",
-        "docs/00-workspace-conventions.md",
-        "docs/03-opencode-config.md",
-        "docs-template/AGENTS.md",
-    ):
+    for rel in REQUIRED_FILES:
         put(rel, "nội dung fixture.\n")
 
-    put(
-        OPENCODE_REF,
-        "   `cd \"$WORKSPACE\" && opencode api get "
-        "/api/session/<validated-session-id>`\n"
-        "```bash\n"
-        "opencode run --agent rei --title t "
-        "--format json \"x\"\n"
-        "```\n",
+    put("LICENSE", "MIT\n")
+    put("agents/anna.md", _fixture_agent("primary"))
+    put("agents/liuliu.md", _fixture_agent("subagent"))
+    put("skills/demo/SKILL.md", _fixture_skill("demo"))
+    put("factory/factory-readme.md", "Thân gói fixture, không link.\n")
+
+    real_factory = (
+        Path(__file__).resolve().parent.parent
+        / "factory/factory-scripts/factory-check.py"
     )
-    put(
-        "README.md",
-        "# fixture\n\n"
-        "| `agents/` (4) · `commands/` (0) · `references/` (6) |\n",
-    )
-    (root / "commands").mkdir(exist_ok=True)
+    if real_factory.exists():
+        shutil.copyfile(real_factory, root / "factory/factory-scripts/factory-check.py")
+
+    readme = ["# Fixture kit", ""]
+    for rel in DOC_FILES:
+        readme.append(f"- {rel}")
+    readme += ["", "Văn xuôi mô tả kit fixture.", ""]
+    put("README.md", "\n".join(readme))
 
 
 def self_test():
-    """Tự kiểm checker bằng fixture xấu/tốt. Trả (ok, messages)."""
+    """Tự kiểm checker bằng fixture xấu/tốt. Trả danh sách vấn đề (list); rỗng nghĩa là pass."""
     problems = []
     base = Path(tempfile.mkdtemp(prefix="kit-check-selftest-"))
     try:
         _write_fixture(base)
-        errors = check(base, "all")
-        if errors:
-            problems.append(f"fixture tốt vẫn báo lỗi: {errors}")
 
-        def mutate(label, rel, transform, expected):
+        if check(base, "all"):
+            problems.append("ca 0 fixture tốt vẫn báo lỗi")
+
+        def case_edit(n, rel, transform, expected, label):
             target = base / rel
-            original = target.read_text(encoding="utf-8")
+            original = read_text(target)
             target.write_text(transform(original), encoding="utf-8")
             got = check(base, "all")
             target.write_text(original, encoding="utf-8")
             if not any(expected in err for err in got):
-                problems.append(
-                    f"{label}: không phát hiện lỗi chứa '{expected}' (got: {got})"
-                )
+                problems.append(f"ca {n} {label}")
 
-        def expect_pass(label, rel, replacement):
+        def case_delete(n, rel, expected, label):
             target = base / rel
-            original = target.read_text(encoding="utf-8")
-            target.write_text(replacement, encoding="utf-8")
+            original = read_text(target)
+            target.unlink()
+            got = check(base, "all")
+            target.write_text(original, encoding="utf-8")
+            if not any(expected in err for err in got):
+                problems.append(f"ca {n} {label}")
+
+        def case_write(n, rel, text, expected, label):
+            target = base / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+            got = check(base, "all")
+            target.unlink()
+            if not any(expected in err for err in got):
+                problems.append(f"ca {n} {label}")
+
+        def case_pass(n, rel, transform, label):
+            target = base / rel
+            original = read_text(target)
+            target.write_text(transform(original), encoding="utf-8")
             got = check(base, "all")
             target.write_text(original, encoding="utf-8")
             if got:
-                problems.append(f"{label}: văn xuôi thường vẫn bị báo lỗi: {got}")
+                problems.append(f"ca pass {n} {label}")
 
-        (base / "agents/ori.md").unlink()
-        if not any("thiếu file bắt buộc" in e for e in check(base, "all")):
-            problems.append("thiếu file: checker không báo thiếu file")
-        _write_fixture(base)
-
-        mutate(
-            "sai mode",
-            "agents/ori.md",
-            lambda text: text.replace("mode: primary", "mode: subagent"),
-            "mode phải là 'primary'",
+        case_delete(
+            1, "docs/09-new-machine.md", "thiếu file bắt buộc",
+            "xoá docs/09 không báo thiếu file",
         )
-        mutate(
-            "thiếu description",
-            "agents/ori.md",
-            lambda text: text.replace("description: fixture\n", ""),
-            "thiếu 'description'",
+        case_edit(
+            2, "agents/anna.md",
+            lambda t: t.replace("description: fixture agent\n", ""),
+            "thiếu 'description'", "xoá description không báo thiếu",
         )
-        mutate(
-            "field cấm temperature",
-            "agents/ori.md",
-            lambda text: text.replace(
-                "\n---\n\nnội dung", "\ntemperature: 0.2\n---\n\nnội dung"
+        case_edit(
+            3, "agents/anna.md",
+            lambda t: t.replace("mode: primary\n", "mode: primary\nmodel: x\n"),
+            "không được khai 'model'", "thêm model không báo cấm",
+        )
+        case_edit(
+            4, "skills/demo/SKILL.md",
+            lambda t: t.replace("name: demo\n", "name: khac\n"),
+            "name phải là 'demo'", "đổi name skill không báo",
+        )
+        case_edit(
+            5, "README.md",
+            lambda t: t + "\n[x](docs/khong-co.md)\n",
+            "liên kết hỏng", "link hỏng trong README không báo",
+        )
+        case_edit(
+            6, "docs/00-workspace-conventions.md",
+            lambda t: t + "\n[x](../../etc/passwd)\n",
+            "trỏ ra ngoài", "link thoát root không báo",
+        )
+        case_write(
+            7, "agents/jack.md", _fixture_agent("subagent"),
+            "file cũ còn tồn tại", "tạo lại agents/jack.md không báo",
+        )
+        case_edit(
+            8, "README.md",
+            lambda t: t + "\nNạp `skills/plan-custom/SKILL.md` khi cần.\n",
+            "còn trỏ", "README trỏ skills/plan-custom không báo",
+        )
+        case_edit(
+            9, "docs/00-workspace-conventions.md",
+            lambda t: t + "\nXem `references/testing-patterns.md`.\n",
+            "còn trỏ", "docs/00 trỏ references/testing-patterns.md không báo",
+        )
+        case_edit(
+            10, "README.md",
+            lambda t: t + "\n`agents/` (3)\n",
+            "count cứng", "count cứng trong README không báo",
+        )
+        case_edit(
+            11, "README.md",
+            lambda t: "\n".join(
+                line for line in t.splitlines()
+                if line.strip() != "- docs/08-factory.md"
             ),
-            "không được khai 'temperature'",
+            "README thiếu", "bỏ docs/08 khỏi README không báo",
         )
-        mutate(
-            "field cấm model",
-            "agents/ori.md",
-            lambda text: text.replace(
-                "\n---\n\nnội dung", "\nmodel: x\n---\n\nnội dung"
-            ),
-            "không được khai 'model'",
+        case_edit(
+            12, "factory/factory-readme.md",
+            lambda t: t + "\n[x](../agents/ori.md)\n",
+            "[factory-check]", "link ra ngoài factory/ không báo",
         )
-        mutate(
-            "ref gãy",
-            "references/factory-workflow.md",
-            lambda text: text + "\nreferences/khong-ton-tai.md\n",
-            "không tồn tại",
+        case_edit(
+            13, "factory/factory-readme.md",
+            lambda t: t + "\nChạy sleep 2 rồi kiểm.\n",
+            "[factory-check]", "cụm cấm trong factory/ không báo",
         )
-        mutate(
-            "count README lệch",
-            "README.md",
-            lambda text: text.replace("`agents/` (4)", "`agents/` (99)"),
-            "nhưng thực tế có",
+        case_edit(
+            14, "agents/anna.md",
+            lambda t: t.replace("mode: primary\n", "mode: wizard\n"),
+            "agents/anna.md mode phải thuộc", "mode agent sai không báo",
         )
-        mutate(
-            "cờ bị cấm",
-            OPENCODE_REF,
-            lambda text: text
-            + '\n```bash\nopencode run --auto --agent x --title t '
-            '--format json "x"\n```\n',
-            "cờ bị cấm",
-        )
-        mutate(
-            "cờ ngoài allowlist",
-            OPENCODE_REF,
-            lambda text: text
-            + '\n```bash\nopencode run --agent x --bogus y --title t '
-            '--format json "x"\n```\n',
-            "cờ ngoài allowlist",
-        )
-        mutate(
-            "API POST",
-            OPENCODE_REF,
-            lambda text: text.replace("opencode api get", "opencode api post"),
-            "sai path/flags",
-        )
-        mutate(
-            "API cờ cấm",
-            OPENCODE_REF,
-            lambda text: text + "\nopencode api get /api/session/x --server\n",
-            "API lookup chứa cụm bị cấm",
-        )
-        mutate(
-            "construct background",
-            "skills/factory-handoff/SKILL.md",
-            lambda text: text + '\n> "<log-path>" 2>&1 &\n',
-            "cụm cấm",
+        case_edit(
+            15, "skills/demo/SKILL.md",
+            lambda t: t.replace("description: fixture skill\n", ""),
+            "skills/demo/SKILL.md thiếu 'description'",
+            "xoá description của skill không báo",
         )
 
-        expect_pass(
-            "OpenCode ref đổi sang văn xuôi thường",
-            OPENCODE_REF,
-            "Mô tả tự do, không có lệnh hay heading cố định.\n",
+        orphan_skill = base / "skills" / "khong-co-skill"
+        orphan_skill.mkdir()
+        try:
+            got = check(base, "all")
+        finally:
+            orphan_skill.rmdir()
+        if not any(
+            "skills/khong-co-skill/SKILL.md" in err for err in got
+        ):
+            problems.append(
+                "ca 16 thư mục skill thiếu SKILL.md không báo"
+            )
+
+        case_edit(
+            17, "README.md",
+            lambda t: t + "\n`\n\n[x](docs/khong-co.md)\n\n`\n",
+            "liên kết hỏng",
+            "backtick lẻ nuốt link thật",
         )
-        expect_pass(
-            "factory-workflow đổi sang văn xuôi thường",
-            "references/factory-workflow.md",
-            "Văn xuôi tự do, không có ví dụ canned.\n",
+        case_edit(
+            18, "docs/00-workspace-conventions.md",
+            lambda t: t + "\nXem ./agents/jack.md.\n",
+            "còn trỏ", "đường dẫn ./agents/... không báo",
         )
-        expect_pass(
-            "handoff SKILL đổi sang văn xuôi thường",
-            "skills/factory-handoff/SKILL.md",
-            "Văn xuôi tự do, không có heading bắt buộc.\n",
+        case_edit(
+            19, "docs/00-workspace-conventions.md",
+            lambda t: t + "\nXem <clone-kit>/agents/ori.md.\n",
+            "còn trỏ", "đường dẫn <clone-kit>/agents/... không báo",
+        )
+        case_edit(
+            20, "README.md",
+            lambda t: t + "\nNạp `skills/plan-custom` khi cần.\n",
+            "còn trỏ", "`skills/plan-custom` không có / cuối không báo",
+        )
+
+        case_pass(
+            1, "README.md",
+            lambda t: t + "\nThêm một câu văn xuôi bình thường.\n",
+            "đổi văn xuôi README bị báo lỗi",
+        )
+        case_pass(
+            2, "docs/02-headroom.md",
+            lambda t: "Nội dung mới, không link.\n",
+            "đổi docs/02 bị báo lỗi",
+        )
+        case_pass(
+            3, "references/testing-strategy.md",
+            lambda t: "```bash\npytest -q\n```\n",
+            "đổi code block testing-strategy bị báo lỗi",
+        )
+        case_pass(
+            4, "skills/demo/SKILL.md",
+            lambda t: t + "\nĐoạn thân mới, không link.\n",
+            "đổi thân skill demo bị báo lỗi",
+        )
+        case_pass(
+            5, "README.md",
+            lambda t: t
+            + "\nNạp `factory/factory-skills/factory-handoff/` khi chạy Factory.\n",
+            "factory/factory-skills bị báo nhầm là skill cũ",
+        )
+        case_pass(
+            6, "README.md",
+            lambda t: t
+            + "\nNạp `factory/factory-references/factory-workflow.md` khi cần.\n",
+            "factory/factory-references bị báo nhầm là reference cũ",
+        )
+        case_pass(
+            7, "README.md",
+            lambda t: t + "\nTài liệu: `factory/agents/ori.md`.\n",
+            "factory/agents/... bị báo nhầm dù có hậu lọc factory/",
         )
     finally:
         shutil.rmtree(base, ignore_errors=True)
 
-    if problems:
-        return False, problems
-    return True, []
+    return problems
 
 
 # ---------------------------------------------------------------------------
@@ -573,28 +624,20 @@ def self_test():
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Kiểm cấu trúc tối thiểu của kit."
+        description="Kiểm cấu trúc và nội dung tối thiểu của kit."
+    )
+    parser.add_argument("--root", default=".", help="Gốc repo (mặc định: hiện tại).")
+    parser.add_argument(
+        "--only", choices=GROUPS + ("all",), help="Chỉ kiểm một nhóm (hoặc 'all')."
     )
     parser.add_argument(
-        "--root",
-        default=".",
-        help="Gốc repo để kiểm (mặc định: thư mục hiện tại).",
-    )
-    parser.add_argument(
-        "--only",
-        choices=ALL_GROUPS + ("all",),
-        help="Chỉ kiểm một nhóm (hoặc 'all').",
-    )
-    parser.add_argument(
-        "--self-test",
-        action="store_true",
-        help="Tự kiểm checker bằng fixture.",
+        "--self-test", action="store_true", help="Tự kiểm checker bằng fixture."
     )
     args = parser.parse_args(argv)
 
     if args.self_test:
-        ok, problems = self_test()
-        if not ok:
+        problems = self_test()
+        if problems:
             for problem in problems:
                 print(f"[kit-check] self-test: {problem}", file=sys.stderr)
             return 1

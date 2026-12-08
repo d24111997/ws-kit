@@ -1,6 +1,7 @@
 # Testing — chiến lược và pattern
 
 > Gộp chiến lược test và pattern viết test cho Factory. Không phụ thuộc tooling của kit.
+> Ví dụ code theo stack: [Factory testing patterns](factory-testing-patterns.md).
 
 ## Layer và thứ tự
 

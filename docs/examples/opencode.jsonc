@@ -12,7 +12,8 @@
 
   // Model + agent mặc định (đổi provider/model theo account bạn connect — docs/04-secrets.md)
   "model": "opencode-go/deepseek-v4.1-flash",
-  "default_agent": "jack",
+  // Ví dụ này dùng Factory. Không dùng Factory thì đổi sang agent khác.
+  "default_agent": "factory-ori",
 
   // ===== Providers =====
   "providers": {

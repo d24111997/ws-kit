@@ -20,7 +20,7 @@ Mục `agents` trong profile chỉ merge `model` và `permissions` theo ID. Prof
 ## Luật
 
 - Chỉ nạp `factory/factory-skills`. Không nạp thêm `skills/` của kit.
-- Sáu ID skill lõi giữ tên: `factory-direction`, `factory-create-orders`, `factory-progress`, `factory-handoff`, `factory-verify-session`, `factory-check-manual-evidence`. Bản cũ trong `skills/` dùng cùng tên. Nạp cả hai cây sẽ trùng ID.
+- Sáu ID skill lõi giữ tên: `factory-direction`, `factory-create-orders`, `factory-progress`, `factory-handoff`, `factory-verify-session`, `factory-check-manual-evidence`. Sáu ID skill lõi nằm trong factory/factory-skills. Không nạp cây skill khác có cùng ID.
 - Không khai MCP hay kênh ngoài trong profile.
 - Không có alias agent cũ.
 - Profile tối giản chỉ có ba agent. GĐ3 TO cần đủ `factory-planner`, `factory-impl-reviewer`, `factory-test-engineer`, `factory-code-reviewer` và `factory-security-auditor`. Thiếu role thì trả `blocked: agent-not-allowed`.

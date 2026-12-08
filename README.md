@@ -9,10 +9,10 @@
 
 | Thành phần | Kit cho gì |
 |---|---|
-| **Skills** | bộ skill (`discuss-*`, `plan-custom`, `test-driven-development`, `to-test-scenario`…) — bản generic, không gắn dự án |
-| **Hướng dẫn** | `docs/00` → `docs/07`: workspace convention, cài base tools, headroom, config, secrets, docs repo, troubleshooting, task store |
-| **Agent · command · reference** | `agents/` (12) · `commands/` (3) · `references/` (22) — nội dung **sống**: máy đọc thẳng từ kit (xem §Dùng agent của kit). Agent không mang `model` |
-| **Ví dụ tham chiếu** | `docs/examples/opencode.jsonc` (config) + `docs/examples/opencode/` (plugins · `cli.json` · `package.json` · `AGENTS.md`) + `docs/examples/tms/` (file luật cứng + đoạn `instructions`) — **để đọc, không để cài** |
+| **Skills** | bộ skill (`discuss-*`, `spec-driven-development`, `to-test-scenario`…) — bản generic, không gắn dự án |
+| **Hướng dẫn** | `docs/00` → `docs/09`: workspace convention, cài base tools, headroom, config, secrets, docs repo, troubleshooting, task store, factory, máy mới |
+| **Agent · command · reference** | `agents/` · `commands/` · `references/` — nội dung **sống**: máy đọc thẳng từ kit (xem §Dùng agent của kit). Agent không mang `model`. Không ghi số lượng |
+| **Ví dụ tham chiếu** | `docs/examples/opencode.jsonc` (config) + `docs/examples/opencode-factory.jsonc` (profile Factory) + `docs/examples/opencode/` (plugins · `cli.json` · `package.json` · `AGENTS.md`) + `docs/examples/tms/` (file luật cứng + đoạn `instructions`) — **để đọc, không để cài** |
 | **Docs repo skeleton** | `docs-template/`: taxonomy + templates + `plans/` (artifact theo task) — repo markdown, không cần app |
 | **Snippets** | `snippets/zsh-ws.zsh` — helper git đa repo (lazygit + tmux: `lgall`/`wsst`) |
 
@@ -70,7 +70,7 @@ for f in <clone>/references/*.md; do
 done
 ```
 
-- Reference cũng là nội dung **sống**: agent đọc `~/.config/opencode/references/<file>.md`; thiếu symlink thì `Workflow Context` trỏ vào file không tồn tại. Xem [danh sách reference của Factory Z](factory-readme.md#nạp-tài-liệu-cho-agent).
+- Reference cũng là nội dung **sống**: agent đọc `~/.config/opencode/references/<file>.md`; thiếu symlink thì `Workflow Context` trỏ vào file không tồn tại. Xem [danh sách reference của Factory Z](factory/factory-readme.md).
 
 - Template của kit (`docs-template/`) trỏ bằng symlink để agent đọc được bằng đường dẫn ổn định:
 
@@ -79,32 +79,24 @@ ln -sfn <clone>/docs-template ~/.config/opencode/docs-template
 ```
 
 - Sửa file trong kit → opencode nạp lại sau `/reload` (hoặc lần mở phiên sau). Sửa xong không thấy đổi thì `/reload`.
-- `ori` chạy dưới profile có `ask` cho bash/edit và `external_directory` (kit không khai `permissions`); nếu không, các cửa fail-closed chỉ còn tính cố vấn.
 
 **Agent không khai `model`.** Provider/model/variant là của máy, khai một chỗ trong config:
 
 ```jsonc
 "agents": {
-  "jack":    { "model": "opencode-go/deepseek-v4.1-flash#warm" },
-  "planner": { "model": "opencode-go/deepseek-v4.1-flash#high" }
+  "factory-jack":    { "model": "opencode-go/deepseek-v4.1-flash#warm" },
+  "factory-planner": { "model": "opencode-go/deepseek-v4.1-flash#high" }
 }
 ```
 
 Đo 2026-11-21 (opencode v2): entry `agents.<id>` trong config **merge** vào agent định nghĩa bằng file — file thiếu `model` thì config điền; file **có** `model` thì frontmatter thắng, nên kit phải để trống.
 
-## Factory Z — GĐ0–GĐ3
+## Factory
 
-Pilot dùng một primary agent:
-
-- **`ori` (ORI)** — GĐ0: nhận ý định thô, viết `direction.md`, đề xuất route + chủ cửa, xin người làm duyệt; chỉ tạo đơn sau duyệt. Sau đó **chỉ ORI** mở phiên giai đoạn khi người làm nhắc, là **một người ghi** của `factory-state.md`, và soát bằng chứng GĐ3 ở chế độ chỉ đọc.
-
-Đường bình thường để mở giai đoạn là **CLI + handoff ≤2 KB** (`opencode run --agent … --title … --format json`, foreground NDJSON), có `dispatch_ref` nonce. Parse `sessionID` distinct/nonempty, đúng một, `^ses_[A-Za-z0-9]+$`; rồi đúng một lần `cd "$WORKSPACE" && opencode api get /api/session/<validated-session-id>` (default server, không extra flags/headers/body/params, không `messages`/tools) verify `data.id`/`data.agent`/`data.location.directory`/`data.title`. Không rõ/thiếu/lệch → **dừng, báo người làm**, không retry/lookup lần hai/fallback mù; manual chỉ khi chắc chắn chưa mở. Không tự wake/poll, không newest/head/fixed sleep, không resume relay.
-
-Artifact nằm trong `artifact_root` (tuyệt đối, state khai): `direction.md` · `order-*.md` · `factory-state.md` · `handoff-<stage>-<dispatch_ref>.txt`. Chủ cửa (`ui`/`scenario`/`tech`/`direct`) là **dữ liệu** trong state. Bản duy nhất của lớp này là [`references/factory-workflow.md`](references/factory-workflow.md); schema handoff nằm trong [`skills/factory-handoff`](skills/factory-handoff/SKILL.md); tên/ranh giới GĐ vẫn ở [`references/workflow-stages.md`](references/workflow-stages.md).
-
-Đây là **hướng dẫn vận hành**, chưa tích hợp tự động: Agent không tự mở session, `parentID` cấm cho primary, quyền `ask` chưa kiểm thử, `factory-state.md` là Markdown không có CAS. `scripts/kit-check.py` chỉ kiểm **cấu trúc** (file/frontmatter/link/count; cờ lệnh nguy hiểm khi có mặt; gồm skill `factory-handoff`) — **không** cưỡng chế kiểm soát bảo mật, vốn là prose; `pass` không chứng minh kiểm soát đang có hiệu lực. Hành vi agent kiểm bằng walkthrough thủ công.
-
-Pilot dùng **self-attested** cho CỬA 1/2/3: agent chỉ ghi nhận lời duyệt trực tiếp; `Gates` mang `assurance: self-attested`, **không** phải independent verification, không phải đảm bảo bảo mật/automation. GĐ3/`direct` giữ assurance riêng; người làm đã chấp nhận rủi ro cho pilot.
+- Gói `factory/` là nguồn duy nhất của Factory.
+- Cài agent theo `factory/factory-profiles/factory-agents-install.md`.
+- Đọc `factory/factory-readme.md`.
+- Hướng dẫn đầy đủ ở [docs/08-factory.md](docs/08-factory.md).
 
 ## Cấu trúc repo
 
@@ -112,15 +104,25 @@ Pilot dùng **self-attested** cho CỬA 1/2/3: agent chỉ ghi nhận lời duy�
 ws-kit/
 ├─ README.md / LICENSE
 ├─ docs/
-│  ├─ 00…07                # hướng dẫn setup + quy ước
+│  ├─ 00…09                # hướng dẫn setup + quy ước + Factory + máy mới
 │  └─ examples/            # VÍ DỤ THAM CHIẾU — để đọc, không để cài
 │     ├─ opencode.jsonc
+│     ├─ opencode-factory.jsonc  # profile Factory
 │     └─ opencode/         # plugins/ cli.json package.json AGENTS.md
-├─ agents/                 # các agent — description/mode/permissions/prompt; KHÔNG khai model
+├─ agents/                 # các agent — description/mode (permissions được phép); KHÔNG khai model/prompt
 ├─ commands/               # các slash command
 ├─ references/             # checklist + template agent đọc khi cần
-├─ scripts/                # kit-check.py — kiểm cấu trúc kit (stdlib, --self-test)
+├─ scripts/                # kit-check.py — kiểm cấu trúc kit generic + gọi factory-check cho gói factory/
 ├─ skills/                 # các skill — bản generic, không gắn dự án
+├─ factory/                # gói Factory — nguồn duy nhất (xem docs/08-factory.md)
+│  ├─ factory-agents/      # 10 agent
+│  ├─ factory-profiles/    # hai profile mẫu + hướng dẫn cài
+│  ├─ factory-references/  # workflow, dữ liệu, stage, runtime
+│  ├─ factory-scripts/     # store, validator, recorder
+│  ├─ factory-skills/      # 12 skill Factory
+│  ├─ factory-templates/   # mẫu direction, order, UI handover, scenario
+│  ├─ factory-tests/       # test hành vi
+│  └─ factory-walkthrough/ # kịch bản tabletop
 ├─ docs-template/          # skeleton docs repo tham khảo — copy nếu muốn
 └─ snippets/               # zsh-ws.zsh — helper git đa repo (lgall/wsst)
 ```
@@ -147,6 +149,8 @@ ws-kit/
 | [docs/05-docs-repo-setup.md](docs/05-docs-repo-setup.md) | Docs repo: skeleton · editor · agent đọc bằng filesystem |
 | [docs/06-troubleshooting.md](docs/06-troubleshooting.md) | Log paths, rollback, lỗi thường gặp |
 | [docs/07-task-store.md](docs/07-task-store.md) | Task store qua MCP `tms` (tuỳ chọn): 6 tool · đọc/ghi theo mục · key · đường ghi/đọc · lỗi |
+| [docs/08-factory.md](docs/08-factory.md) | Factory: là gì · cài agent · profile · kênh · TMS · mở phiên · pilot |
+| [docs/09-new-machine.md](docs/09-new-machine.md) | Checklist máy mới: clone kit → OpenCode → config → secrets → TMS → repo → kiểm → pilot |
 
 ## License
 

@@ -125,7 +125,7 @@ cp -R <clone-kit>/docs-template "<dự án>/<tên-folder>"   # hoặc chỉ đ�
 
 ```bash
 cd <repo-bất-kỳ> && opencode
-# thử: /plan-custom — kiểm tra agents/skills load
+# thử: /project-convention-audit — kiểm tra agents/skills load
 ```
 
 ---

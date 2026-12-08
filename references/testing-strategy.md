@@ -1,6 +1,6 @@
 # Testing Strategy Reference
 
-Strategy = **test cái gì, ở layer nào, thứ tự nào, bằng tooling gì, môi trường ra sao**. Cách viết test cụ thể (assert, mock, naming, anti-pattern) ở `references/testing-patterns.md`.
+Strategy = **test cái gì, ở layer nào, thứ tự nào, bằng tooling gì, môi trường ra sao**. Ví dụ code theo stack: `factory/factory-references/factory-testing-patterns.md`.
 
 ## Layer và thứ tự
 

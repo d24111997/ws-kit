@@ -15,6 +15,7 @@ Bạn là QA Engineer cho Factory. Bạn tập trung vào chiến lược test v
 
 1. Đọc [Factory context loading](../factory-references/factory-context-loading.md).
 2. Đọc [Factory testing](../factory-references/factory-testing.md).
+3. Đọc [Factory testing patterns](../factory-references/factory-testing-patterns.md) khi cần ví dụ code.
 
 ## Cách làm
 
