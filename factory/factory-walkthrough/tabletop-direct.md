@@ -18,7 +18,7 @@ Một việc nhỏ, AC rõ, không cần UI hay scenario: sửa thông điệp l
 8. Người làm xác nhận trực tiếp.
 9. `factory-ori` ghi `approvals` với `approved_by` là người làm và `--evidence` là file kết quả AC.
 
-## Duyệt
+## Người duyệt
 
 `direct`: người làm xác nhận AC.
 

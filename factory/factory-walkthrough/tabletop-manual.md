@@ -19,7 +19,7 @@ Adapter thiếu năng lực `inspect`. Người làm sẽ tự mở phiên GĐ1.
 9. `factory-ori` dùng `factory-check-manual-evidence` để kiểm ba mục.
 10. Đủ ba mục thì ghi `dispatch_mode=manual`, `prompt_file`, session thật. Thiếu thì `manual-required`.
 
-## Duyệt
+## Người duyệt
 
 Bước duyệt UI vẫn do người duyệt `ui` duyệt trong phiên thủ công.
 

@@ -58,9 +58,9 @@ Luật duyệt:
 - Không thêm bước duyệt của người làm cho GĐ3.
 - Đổi hướng, scope hoặc route giữa stage: dừng phần bị ảnh hưởng, ghi impact, trình delta ở bước duyệt định hướng. Duyệt thì ghi `Changes`, tạo order mới và chỉ mở lại bước duyệt mất hiệu lực.
 
-### 2.1 Giới hạn `self-attested`
+### 2.1 Giới hạn xác minh lời duyệt
 
-- Người duyệt duyệt qua kênh duyệt do tầng gọi cấp. Stage agent chỉ ghi nhận lời duyệt vào artifact, không tự quyết.
+- Người duyệt duyệt qua kênh duyệt do tầng gọi cấp. Lời duyệt được ghi qua `state approve` vào hàng `approvals` và `approvals.md`; stage agent chỉ ghi nhận lời duyệt, không tự quyết.
 - `factory-ori` không đọc nội dung kênh trao đổi hay kênh duyệt. Vì vậy ORI không xác minh độc lập lời duyệt. Đây là giới hạn đã biết.
 - Người làm chấp nhận rủi ro này cho phạm vi chạy Factory. Không gọi là independent verification.
 
@@ -191,7 +191,7 @@ Sáu bảng: `orders`, `stages`, `handover`, `blocked`, `approvals`, `changes`. 
 | `revision` | số, tăng 1 mỗi lần ghi |
 | `updated_at` | ISO8601 có timezone |
 
-Hàng `orders`: `order` · `file` · `status` · `owner` · `waiting_on` · `next` · `blocked_reason` · `updated_at`. Không lặp route, AC, `depends_on`, evidence hay digest.
+Hàng `orders`: `order` · `file` · `status` · `owner` · `waiting_on` · `next` · `blocked_reason` · `updated_at`. Không lặp route, AC, `depends_on` hay evidence.
 
 `channels.exchange` là kênh trao đổi, `channels.approval` là kênh duyệt. `state init` ghi mặc định `session-chat` cho cả hai. Stage Brief chép hai giá trị này thành `exchange_channel` và `approval_channel`. Agent stage đọc hai trường đó; thiếu, sai kiểu, rỗng hoặc placeholder thì dừng. Kênh không xác thực người duyệt và không cấp quyền.
 
@@ -220,7 +220,7 @@ Luật ghi:
 - `direction.json` và `order-<id>.json` bất biến sau khi duyệt.
 - Artifact stage append-only; chỉ agent stage ghi.
 - `done` mà `approvals` thiếu hoặc artifact tham chiếu không còn thì `blocked`.
-- `factory-state.md` là bản tóm tắt tùy chọn, sinh bằng `state render`. Không phải nguồn chuẩn. Không parse.
+- `factory-state.md` là bản tóm tắt tùy chọn, sinh bằng `state render`. `approvals.md` là biên bản duyệt đầy đủ, sinh bằng `state render-approvals`; `state approve` và `state init` tự ghi lại file này. Cả hai là view, không phải nguồn chuẩn. Không parse.
 
 ### 5.1 Bản ghi duyệt
 
@@ -228,7 +228,7 @@ Hàng `approvals` ghi một lần duyệt: `order` · `stage` · `approval` · `
 
 - `evidence` là danh sách đường dẫn tuyệt đối tới artifact được duyệt: UI handover, bộ SCN, hoặc file kết quả AC của `direct`.
 - Mỗi đường dẫn phải là regular file, không symlink, nằm trong `artifact_root` hoặc repo của stage.
-- `state approve` không đọc nội dung artifact. Không có digest, không neo snapshot. Artifact sửa sau khi duyệt thì không phát hiện được.
+- `state approve` không đọc nội dung artifact và không neo snapshot. Artifact sửa sau khi duyệt thì không phát hiện được.
 - `at` phải muộn hơn `handover.at` gần nhất của stage.
 - Retry cùng `approval`, `result`, `evidence` là no-op: trả 0, không thêm hàng, không tăng `revision`.
 - Hàng `approved` cũ khác danh tính thì `duplicate-approval`.
@@ -314,10 +314,10 @@ close_direction(state):          # chỉ factory-ori
 
 Bản ghi duyệt theo stage:
 
-- GĐ1: stage `approved`, người duyệt `ui` duyệt qua kênh duyệt, `ui-handover-{feature}.md` tồn tại, digest khớp.
-- GĐ2: stage `approved`, người duyệt `scenario` duyệt tất cả scenario, `SCN-*.md` tồn tại, digest bộ SCN khớp.
+- GĐ1: stage `approved`, người duyệt `ui` duyệt qua kênh duyệt, `ui-handover-{feature}.md` tồn tại; bản ghi duyệt là hàng `approvals` và biên bản `approvals.md`.
+- GĐ2: stage `approved`, người duyệt `scenario` duyệt tất cả scenario, `SCN-*.md` tồn tại; bản ghi duyệt là hàng `approvals` và biên bản `approvals.md`.
 - GĐ3: theo `factory-stages.md` §GĐ3. TO cần đủ bộ report PASS; NHỎ cần test-run log và artifact.
-- `direct`: stage `approved`, AC của đơn và người làm xác nhận trực tiếp; `human-direct`. Evidence là file kết quả AC riêng trong `artifact_root`, tham chiếu order bất biến, kết thúc bằng block `## Trạng thái duyệt`; order không bị sửa.
+- `direct`: stage `approved`, AC của đơn và người làm xác nhận trực tiếp. Evidence là file kết quả AC riêng trong `artifact_root`, tham chiếu order bất biến; biên bản duyệt do `state approve` ghi vào `approvals.md`; order không bị sửa.
 
 Đơn `done` chỉ khi mọi stage `approved` và artifact tham chiếu còn tồn tại. Thiếu hoặc không xác minh được phê duyệt thì `blocked`, không đóng.
 
@@ -380,7 +380,7 @@ Async: snapshot `revision` trước dispatch. Ghi Handover sau verify. Không gh
 
 ## 11. Artifact
 
-- `artifact_root` chứa `direction.md`, `direction.json`, `order-<id>.json`, `factory-state.json`, `factory-sessions.json`, `factory-test-runs.json`, Stage Brief, report và `plan.md`. `order-<id>.md` và `factory-state.md` là view tùy chọn.
+- `artifact_root` chứa `direction.md`, `direction.json`, `order-<id>.json`, `factory-state.json`, `factory-sessions.json`, `factory-test-runs.json`, Stage Brief, report và `plan.md`. `order-<id>.md`, `factory-state.md` và `approvals.md` là view; `approvals.md` do `state init` và `state approve` ghi lại, sinh lại bằng `state render-approvals`. View không phải nguồn chuẩn; không parse.
 - `factory-ori` tạo direction, order và state. Chỉ ORI ghi state.
 - Stage agent chỉ ghi artifact của mình.
 - Report append-only và tăng số.
@@ -449,7 +449,7 @@ Giới hạn Factory test-run log: `runs` tự khai, không có danh tính tác 
 | evidence | artifact trong trusted root |
 | revision, at | state |
 
-Luật: `channel` không có trong bản ghi duyệt. Hàng `approvals` không có digest, owner hay session.
+Luật: `channel` không có trong bản ghi duyệt. Hàng `approvals` không có owner hay session.
 
 ### 13.5 Xử lý kết quả
 

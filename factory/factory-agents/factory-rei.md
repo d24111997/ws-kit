@@ -61,7 +61,7 @@ Chạy lệnh dev của repo. Mời người làm xem trực tiếp. Sửa theo 
 - Người duyệt `ui` duyệt UI qua kênh duyệt do tầng gọi cấp. Chưa duyệt thì chưa handover.
 - Hỏi người duyệt qua kênh trao đổi do tầng gọi cấp. Không nhờ ORI chuyển lời. Không resume phiên khác.
 - Khi đã duyệt, ghi `ui-handover-{feature}.md` theo mẫu.
-- Ghi block `## Trạng thái duyệt`: `approved_by`, `approval_source: direct-session`, `session`, `at`.
+- `state approve` ghi hàng `approvals` và biên bản duyệt vào `approvals.md`.
 - Đây là ghi nhận lời duyệt trực tiếp, không phải agent tự duyệt.
 - Bước duyệt bị từ chối thì sửa và trình lại. Không đặt trần số vòng.
 

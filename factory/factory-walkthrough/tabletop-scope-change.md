@@ -17,7 +17,7 @@
 7. Chỉ mở lại bước duyệt mất hiệu lực. Bước duyệt không ảnh hưởng giữ nguyên.
 8. Không sửa `direction.md` hay `order-*.md`.
 
-## Duyệt
+## Người duyệt
 
 Bước duyệt định hướng cho delta. Các bước duyệt cũ mất hiệu lực phải duyệt lại.
 

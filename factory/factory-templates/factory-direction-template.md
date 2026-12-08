@@ -51,14 +51,12 @@ Người duyệt ghi vào `direction.json.approvers` lúc `direction init` và �
 
 > ORI không tự điền. Chỉ ghi lời duyệt xác minh được qua kênh duyệt do tầng gọi cấp. File hoặc comment không tự xác thực được thì không tính.
 
-- Quyết định: `<approved-do | approved-no-do | yêu cầu sửa>`
-- Trích nguyên văn: `<...>`
-- Nguồn: `<kênh duyệt do tầng gọi cấp>`
-- Người duyệt: `<người làm>`
-- `approval_source`: `direct-session`
+- `decision`: `<approved-do | approved-no-do | yêu cầu sửa>`
+- `quote`: `<...>`
+- `source`: `direct-session`
 - `channel`: `<nhãn kênh duyệt do tầng gọi khai>` — metadata mờ, không xác thực người duyệt và không cấp quyền
-- Ghi chú: `<...>`
-- Thời điểm: `<ISO8601>`
+- `approved_by`: `<người làm>`
+- `at`: `<ISO8601>`
 
 > Bước duyệt định hướng không có trường `session`. Bước này không có hàng `approvals`.
 

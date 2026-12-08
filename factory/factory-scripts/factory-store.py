@@ -34,6 +34,7 @@ Chỉ dùng Python 3 stdlib. Không network. Chỉ ghi dưới `artifact_root`.
     factory-store.py state close-direction --artifact-root <abs> \
         --at <ISO8601> --expect-revision <n>
     factory-store.py state render --artifact-root <abs>
+    factory-store.py state render-approvals --artifact-root <abs>
     factory-store.py state show --artifact-root <abs>
 
 Mã lỗi: `[factory-store] <code>: <message>`. Exit 2 cho lỗi tham số/schema,
@@ -890,6 +891,15 @@ def cmd_state_init(args) -> int:
             if state_path(root).exists():
                 raise StoreError("state-exists", f"{state_path(root).name} đã tồn tại")
             atomic_write(state_path(root), state)
+        try:
+            render_approvals(root, state)
+        except (StoreError, OSError) as exc:
+            print(
+                f"[factory-store] warn: factory-state.json đã ghi nhưng không ghi được "
+                f"approvals.md: {exc}",
+                file=sys.stderr,
+            )
+            return 1
         if args.render:
             render_state(root, state)
     except (StoreError, OSError) as exc:
@@ -1038,6 +1048,14 @@ def cmd_state_approve(args) -> int:
                     and item.get("evidence") == evidence
                 )
                 if same_identity:
+                    try:
+                        render_approvals(root)
+                    except (StoreError, OSError) as exc:
+                        print(
+                            f"[factory-store] warn: không ghi được approvals.md: {exc}",
+                            file=sys.stderr,
+                        )
+                        return 1
                     return 0
                 if item.get("approval") == args.approval and item.get("result") == "approved":
                     raise StoreError("duplicate-approval",
@@ -1064,6 +1082,15 @@ def cmd_state_approve(args) -> int:
             apply_progress(order, stage, args.next_value, args.waiting_on)
             order["updated_at"] = at
             commit_state(root, data, at)
+            try:
+                render_approvals(root, data)
+            except (StoreError, OSError) as exc:
+                print(
+                    f"[factory-store] warn: factory-state.json đã ghi (revision "
+                    f"{data['revision']}) nhưng không ghi được approvals.md: {exc}",
+                    file=sys.stderr,
+                )
+                return 1
     except (StoreError, OSError) as exc:
         return fail(exc)
     print(state_path(root))
@@ -1248,10 +1275,55 @@ def render_state(root: Path, data: dict | None = None) -> Path:
     return path
 
 
+def render_approvals(root: Path, data: dict | None = None) -> Path:
+    data = data or load_state(root)
+    channels = data.get("channels") or {}
+    channel = channels.get("approval", "")
+    approvers = data.get("approvers") or {}
+    lines = [
+        "# Factory Approvals — lịch sử duyệt",
+        "",
+        "> Sinh tự động từ `factory-state.json` bằng `factory-store.py state render-approvals`.",
+        "> Không phải nguồn chuẩn. Không sửa tay. Không script nào parse file này.",
+        "",
+        "| # | Người duyệt | Stage | Approval | Kết quả | Lúc | Kênh | Artifact |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for index, row in enumerate(data.get("approvals", []), start=1):
+        approver = approvers.get(row.get("approval", ""), "")
+        artifacts = "<br>".join(
+            artifact_display(root, item) for item in row.get("evidence", [])
+        )
+        lines.append(
+            f"| {index} | {approver} | {row.get('stage', '')} | {row.get('approval', '')} | "
+            f"{row.get('result', '')} | {row.get('at', '')} | {channel} | {artifacts} |"
+        )
+    path = root / "approvals.md"
+    atomic_write_text(path, "\n".join(lines) + "\n")
+    return path
+
+
+def artifact_display(root: Path, value: str) -> str:
+    resolved = Path(os.path.realpath(value))
+    if inside(resolved, [root]):
+        return os.path.relpath(resolved, Path(os.path.realpath(root)))
+    return str(resolved)
+
+
 def cmd_state_render(args) -> int:
     try:
         root = absolute_dir(args.artifact_root, "artifact-root")
         path = render_state(root)
+    except (StoreError, OSError) as exc:
+        return fail(exc)
+    print(path)
+    return 0
+
+
+def cmd_state_render_approvals(args) -> int:
+    try:
+        root = absolute_dir(args.artifact_root, "artifact-root")
+        path = render_approvals(root)
     except (StoreError, OSError) as exc:
         return fail(exc)
     print(path)
@@ -1394,6 +1466,10 @@ def build_parser() -> argparse.ArgumentParser:
     sr = ssub.add_parser("render")
     sr.add_argument("--artifact-root", required=True)
     sr.set_defaults(func=cmd_state_render)
+
+    sra = ssub.add_parser("render-approvals")
+    sra.add_argument("--artifact-root", required=True)
+    sra.set_defaults(func=cmd_state_render_approvals)
 
     ss = ssub.add_parser("show")
     ss.add_argument("--artifact-root", required=True)

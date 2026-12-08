@@ -47,7 +47,7 @@ Stage Brief có `exchange_channel` và `approval_channel` lấy từ `state.chan
 4. Code mock bằng đúng stack của repo. Dùng mock data, không gọi API thật.
 5. Mời người duyệt xem trực tiếp. Sửa theo phản hồi.
 6. Khi người duyệt UI duyệt UI, ghi `ui-handover-{feature}.md` theo `factory-ui-handover-template.md`.
-7. Ghi block `## Trạng thái duyệt` với `approved_by`, `approval_source: direct-session`, `session`, `at`.
+7. `state approve` ghi hàng `approvals` và biên bản duyệt vào `approvals.md`. Agent không ghi gì vào artifact.
 
 Không dùng API thật. Không code backend. Không commit khi chưa được yêu cầu.
 
@@ -61,7 +61,7 @@ Không dùng API thật. Không code backend. Không commit khi chưa được y
 3. Trao đổi với người duyệt qua kênh trao đổi do tầng gọi cấp.
 4. Viết scenario theo `factory-scenario-method.md` và `factory-scenario-template.md`. Mỗi file một scenario. Câu chữ timeless.
 5. Trình người duyệt scenario toàn bộ bộ scenario qua kênh duyệt do tầng gọi cấp. Chỉ xong khi người duyệt duyệt tất cả.
-6. Ghi block `## Trạng thái duyệt` cho bộ SCN.
+6. `state approve` ghi hàng `approvals` với `--evidence` liệt kê đủ file trong bộ SCN và biên bản duyệt vào `approvals.md`.
 
 Không code. Không đề xuất implementation detail. Không tạo test plan hay validation matrix.
 

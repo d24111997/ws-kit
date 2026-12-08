@@ -57,8 +57,7 @@ Mỗi file một scenario. Câu chữ timeless. Không dùng text UI, giá trị
 - Trình người duyệt `scenario` toàn bộ bộ SCN qua kênh duyệt do tầng gọi cấp.
 - Chỉ xong khi người duyệt duyệt tất cả. Một phần chưa duyệt thì sửa và trình lại.
 - Bước duyệt bị từ chối thì quay lại GĐ2. Không đặt trần số vòng.
-- Khi duyệt xong, ghi block `## Trạng thái duyệt` cho bộ SCN: `approved_by`, `approval_source: direct-session`, `session`, `at`.
-- Digest bộ SCN theo `factory-workflow.md` §5.1: sort path, bỏ 4 khoá frontmatter, bỏ block duyệt, hash từng file, ghép `path:hash`, hash chuỗi ghép.
+- Khi duyệt xong, `state approve` ghi hàng `approvals` với `--evidence` liệt kê đủ file trong bộ SCN và ghi biên bản duyệt vào `approvals.md`.
 - Báo hoàn thành GĐ2 và bàn giao cho GĐ3.
 
 Không nhờ ORI chuyển lời. Không resume phiên khác. Không đọc transcript.

@@ -49,17 +49,3 @@ Nhiều nhánh trong một file: mỗi nhánh là heading `#### Nhánh A — <t�
 | Feature | 5 ký tự uppercase | `SCAN` |
 | Số | 3 chữ số, liên tục | `001` |
 | Group | UPPER_SNAKE_CASE | `PAYMENT` |
-
-## Trạng thái duyệt
-
-> Duyệt theo bộ SCN, không theo từng file lẻ.
-
-```yaml
-status: awaiting-approval
-approved_by: <người duyệt scenario>
-approval_source: direct-session
-session: <session thật>
-at: <ISO8601>
-```
-
-Duyệt có hiệu lực khi `factory-store.py state approve` ghi hàng `approvals` với `--evidence` liệt kê đủ file trong bộ SCN.

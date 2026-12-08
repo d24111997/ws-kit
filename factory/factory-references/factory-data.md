@@ -9,7 +9,7 @@
 | Route đã duyệt, các bước duyệt đề xuất, quyết định duyệt định hướng | `direction.json` | ORI qua `factory-store.py` | create-orders, Stage Brief, progress | `direction.md` |
 | Nội dung định hướng cho người đọc | `direction.md` | ORI | Người làm, agent | — |
 | Dữ liệu máy của order | `order-<id>.json` | ORI qua `factory-store.py` | Stage Brief, handoff, progress | `order-<id>.md` view tùy chọn |
-| Trạng thái sống, handover, blocked, changes, bản ghi duyệt | `factory-state.json` | Chỉ ORI qua `factory-store.py` | ORI, progress, handoff | `factory-state.md` tóm tắt tùy chọn |
+| Trạng thái sống, handover, blocked, changes, bản ghi duyệt | `factory-state.json` | Chỉ ORI qua `factory-store.py` | ORI, progress, handoff | `factory-state.md` tóm tắt tùy chọn; `approvals.md` biên bản duyệt đầy đủ |
 | Session subagent GĐ3 | `factory-sessions.json` | Chỉ `factory-jack` qua `factory-sessions.py` | Jack | — |
 | Test run và `test.config` | `factory-test-runs.json` | Stage agent qua `factory-test-runs.py` | Jack, ORI | Log test thô |
 | Stage Brief | File text sinh ra | `factory-handoff.py`, renderer | Stage agent | — |
@@ -19,7 +19,7 @@ Quy ước:
 
 - Schema id: `factory-direction/v2`, `factory-order/v1`, `factory-state/v3`, `factory-sessions/v1`, `factory-test-runs/v1`.
 - Tên khóa `snake_case`. Mảng giữ thứ tự nghiệp vụ. Mảng `approvals[].evidence` giữ thứ tự đường dẫn artifact.
-- Không parse `direction.md`, `order-<id>.md` hoặc `factory-state.md` để điều phối.
+- Không parse `direction.md`, `order-<id>.md`, `factory-state.md` hoặc `approvals.md` để điều phối.
 - Không có dual-read hay dual-write. Có file Markdown cũ mà thiếu JSON tương ứng thì lỗi `missing-canonical`; không đọc file cũ.
 
 ## 2. `direction.json` — `factory-direction/v2`
@@ -180,7 +180,7 @@ Giữ sáu bảng: `orders`, `stages`, `handover`, `blocked`, `approvals`, `chan
 Luật:
 
 - State là nguồn chuẩn cho trạng thái sống và bản ghi duyệt. Chỉ ORI ghi.
-- `orders`: một hàng cho mỗi `order-<id>.json`. Giữ trạng thái sống và con trỏ file. Không lặp route, AC, `depends_on`, evidence hay digest.
+- `orders`: một hàng cho mỗi `order-<id>.json`. Giữ trạng thái sống và con trỏ file. Không lặp route, AC, `depends_on` hay evidence.
 - `stages`: đúng một hàng cho mỗi stage trong route của từng order. Giữ trạng thái, owner, session, workspace, dispatch, approval, approver.
 - `approval` suy từ stage: `GĐ1 → ui`, `GĐ2 → scenario`, `GĐ3 → tech`, `direct → direct`.
 - `approvers` là nguồn chuẩn cho người duyệt hiện hành.
@@ -189,7 +189,7 @@ Luật:
 - `handover`, `blocked`, `approvals`, `changes` append-only. Không sửa hàng cũ.
 - `direction_status`: `ordered`, `closed`. Chỉ `ordered → closed`.
 - `revision` tăng 1 sau mỗi lần ghi. `updated_at` ISO8601 có timezone.
-- `factory-state.md` sinh từ State bằng `state render`. Không phải nguồn chuẩn. Không parse.
+- `factory-state.md` sinh từ State bằng `state render`. `approvals.md` là biên bản duyệt đầy đủ, sinh bằng `state render-approvals`; `state init` và `state approve` tự ghi lại. Cả hai là view, không phải nguồn chuẩn. Không parse.
 
 Lệnh:
 
@@ -219,6 +219,7 @@ python3 factory-scripts/factory-store.py state order-transition --artifact-root 
 python3 factory-scripts/factory-store.py state close-direction --artifact-root <abs> \
   --at <ISO8601> --expect-revision <n>
 python3 factory-scripts/factory-store.py state render --artifact-root <abs>
+python3 factory-scripts/factory-store.py state render-approvals --artifact-root <abs>
 python3 factory-scripts/factory-store.py state show --artifact-root <abs>
 ```
 
@@ -265,6 +266,7 @@ Mã trong `blocked_reason` giữ bảng hiện có ở `factory-workflow.md` §8
 | `factory-sessions.json` | Chỉ `factory-jack` | không revision | temp + `os.replace` |
 | `factory-test-runs.json` | Stage agent | không revision | temp + `os.replace` |
 | `factory-state.md` | `state render` | không | temp + `fsync` + `os.replace` + `fsync` dir |
+| `approvals.md` | `state init`, `state approve`, `state render-approvals` | không | temp + `fsync` + `os.replace` + `fsync` dir |
 | `handoff-<stage>-<dispatch_ref>.txt` | `factory-handoff.py write` | không | `O_EXCL` + `link` |
 
 Ranh giới một người ghi:
@@ -275,6 +277,7 @@ Ranh giới một người ghi:
 | `factory-sessions.json` | `factory-jack` qua `factory-sessions.py` |
 | `factory-test-runs.json` | Stage agent qua `factory-test-runs.py` |
 | `factory-state.md` | `factory-store.py state render` |
+| `approvals.md` | `factory-store.py state init`, `state approve`, `state render-approvals` |
 
 Luật chung:
 

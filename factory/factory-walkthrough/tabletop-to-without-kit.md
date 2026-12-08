@@ -19,7 +19,7 @@ Order GĐ3 TO. Profile có đủ 6 agent subagent Factory. Gói không dùng reg
 9. `factory-jack` chạy verify: test, lint, type-check, build. Ghi test run.
 10. `factory-ori` đọc report và test-run log, ghi `approvals` với `--evidence` là các artifact.
 
-## Duyệt
+## Người duyệt
 
 PLAN, IMPL-REVIEW, QA, REVIEW, SECURITY, VERIFY, DUYỆT.
 

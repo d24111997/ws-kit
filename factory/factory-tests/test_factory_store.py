@@ -1159,5 +1159,118 @@ class ApproveStageDoneTest(StoreCase):
         self.assertEqual(self.state()["stages"][0]["status"], "in-progress")
 
 
+class ApprovalsRenderTest(StoreCase):
+    """`approvals.md` is a rendered view of `state.approvals`, never an input."""
+
+    def setUp(self):
+        super().setUp()
+        self.init_direction()
+        self.assertEqual(self.approve().returncode, 0)
+        self.assertEqual(self.write_order().returncode, 0)
+
+    def approvals(self):
+        return (self.root / "approvals.md").read_text(encoding="utf-8")
+
+    def data_rows(self):
+        return [
+            line for line in self.approvals().splitlines()
+            if line.startswith("| ") and not line.startswith("| # ")
+        ]
+
+    def test_state_init_writes_empty_approvals_table(self):
+        proc = self.init_state()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        path = self.root / "approvals.md"
+        self.assertTrue(path.is_file())
+        text = path.read_text(encoding="utf-8")
+        self.assertIn("# Factory Approvals — lịch sử duyệt", text)
+        self.assertIn("state render-approvals", text)
+        self.assertIn(
+            "| # | Người duyệt | Stage | Approval | Kết quả | Lúc | Kênh | Artifact |",
+            text,
+        )
+        self.assertEqual(self.data_rows(), [])
+
+    def test_approve_appends_row_with_identity_fields(self):
+        self.assertEqual(self.init_state().returncode, 0)
+        self.assertEqual(self.handover().returncode, 0)
+        self.artifact()
+        proc = self.record_approval(expect="2")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        rows = self.data_rows()
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertIn("| 1 |", row)
+        self.assertIn("người làm", row)
+        self.assertIn("GĐ1", row)
+        self.assertIn("ui", row)
+        self.assertIn("approved", row)
+        self.assertIn(AT2, row)
+        self.assertIn("session-chat", row)
+        self.assertIn("ui-handover-main.md", row)
+        self.assertNotIn(str(self.root), row)
+
+    def test_rejected_approval_also_appears(self):
+        self.assertEqual(self.init_state().returncode, 0)
+        self.assertEqual(self.handover().returncode, 0)
+        self.artifact()
+        proc = self.record_approval(result="rejected", expect="2")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        rows = self.data_rows()
+        self.assertEqual(len(rows), 1)
+        self.assertIn("rejected", rows[0])
+
+    def test_render_approvals_regenerates_after_manual_edit(self):
+        self.assertEqual(self.init_state().returncode, 0)
+        self.assertEqual(self.handover().returncode, 0)
+        self.artifact()
+        self.assertEqual(self.record_approval(expect="2").returncode, 0)
+        original = self.approvals()
+        (self.root / "approvals.md").write_text("sửa tay\n", encoding="utf-8")
+        proc = run("state", "render-approvals", "--artifact-root", self.root)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(
+            os.path.realpath(proc.stdout.strip()),
+            os.path.realpath(self.root / "approvals.md"),
+        )
+        self.assertEqual(self.approvals(), original)
+
+    def test_noop_retry_recreates_deleted_approvals_file(self):
+        self.assertEqual(self.init_state().returncode, 0)
+        self.assertEqual(self.handover().returncode, 0)
+        self.artifact()
+        self.assertEqual(self.record_approval(expect="2").returncode, 0)
+        (self.root / "approvals.md").unlink()
+        again = self.record_approval(expect="3")
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertTrue((self.root / "approvals.md").is_file())
+        self.assertEqual(len(self.data_rows()), 1)
+
+    def test_render_failure_after_state_write_warns_and_exits_one(self):
+        self.assertEqual(self.init_state().returncode, 0)
+        self.assertEqual(self.handover().returncode, 0)
+        self.artifact()
+        (self.root / "approvals.md").unlink()
+        (self.root / "approvals.md").mkdir()
+        proc = self.record_approval(expect="2")
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("đã ghi", proc.stderr)
+        self.assertIn("approvals.md", proc.stderr)
+        data = self.state()
+        self.assertEqual(data["revision"], 3)
+        self.assertEqual(len(data["approvals"]), 1)
+
+    def test_evidence_outside_artifact_root_is_rendered_absolute(self):
+        self.assertEqual(self.init_state().returncode, 0)
+        self.assertEqual(self.handover().returncode, 0)
+        artifact = self.fe / "impl-review-1.md"
+        artifact.write_text("# Review\n", encoding="utf-8")
+        proc = self.record_approval(evidence=artifact, expect="2")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        rows = self.data_rows()
+        self.assertEqual(len(rows), 1)
+        self.assertIn(os.path.realpath(artifact), rows[0])
+
+
 if __name__ == "__main__":
     unittest.main()

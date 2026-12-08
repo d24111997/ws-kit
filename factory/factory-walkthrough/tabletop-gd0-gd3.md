@@ -12,15 +12,15 @@ Người làm có một ý định thô: thêm màn hình danh sách đơn hàng
 2. `factory-ori` trình duyệt định hướng. Người làm duyệt làm. `direction.md` ghi `approved-do` và bản ghi duyệt không có `session`.
 3. `factory-ori` tạo `order-01-danh-sach-don.md` và `factory-state.md` với `agent_map` Factory.
 4. Người làm nhắc "mở GĐ1". `factory-ori` kiểm C1 đến C5, C7, C8; tạo `dispatch_ref`; tạo Stage Brief; kiểm Adapter; mở hoặc báo `manual-required`.
-5. `factory-rei` làm UI mock. Người duyệt `ui` duyệt. Ghi `ui-handover-{feature}.md` và block `## Trạng thái duyệt`.
-6. Người làm nhắc "tiếp". `factory-progress` trả stage GĐ1 `approved`. `factory-ori` ghi `approvals` với `self-attested`.
+5. `factory-rei` làm UI mock. Người duyệt `ui` duyệt. Ghi `ui-handover-{feature}.md`; `state approve` ghi biên bản duyệt vào `approvals.md`.
+6. Người làm nhắc "tiếp". `factory-progress` trả stage GĐ1 `approved`. `factory-ori` ghi `approvals`.
 7. Người làm nhắc "mở GĐ2". Lặp bước 4 cho `factory-bard`.
-8. `factory-bard` tạo bộ SCN. Người duyệt `scenario` duyệt tất cả. Ghi block duyệt và digest bộ SCN.
+8. `factory-bard` tạo bộ SCN. Người duyệt `scenario` duyệt tất cả. `state approve` ghi biên bản duyệt vào `approvals.md`.
 9. `factory-ori` ghi `approvals` GĐ2.
 10. Người làm nhắc "mở GĐ3". `factory-jack` nhận Stage Brief, triage, chạy lifecycle hoặc đường intent-driven theo triage.
 11. `factory-jack` ghi test run, report và Stage Report. `factory-ori` soát read-only và ghi `approvals` GĐ3.
 
-## Duyệt
+## Người duyệt
 
 - Duyệt định hướng: người làm.
 - Duyệt UI: người duyệt `ui`.

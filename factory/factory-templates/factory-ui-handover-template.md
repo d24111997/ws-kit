@@ -46,15 +46,3 @@
 ## 6. Ghi chú UX
 
 - `[Luồng phụ, responsive, edge case]`
-
-## Trạng thái duyệt
-
-```yaml
-status: awaiting-approval
-approved_by: <người duyệt ui>
-approval_source: direct-session
-session: <session thật>
-at: <ISO8601>
-```
-
-Block này là H2 cuối. `idle` hoặc file tồn tại không phải `approved`. Duyệt có hiệu lực khi `factory-store.py state approve` ghi hàng `approvals`.
