@@ -3,7 +3,7 @@
 
 Chỉ dùng Python 3 stdlib. Không network, không gọi harness nào.
 
-    factory-handoff.py ref   <order-id> <stage> [--state <factory-state.md>]
+    factory-handoff.py ref   <order-id> <stage> [--state <factory-state.json>]
     factory-handoff.py write <artifact-root> <stage> <dispatch-ref> <prompt-file>
 
 Mã lỗi in ra stdout/stderr và exit != 0:
@@ -15,6 +15,7 @@ Mã lỗi in ra stdout/stderr và exit != 0:
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import secrets
@@ -50,16 +51,41 @@ def cmd_ref(args: argparse.Namespace) -> None:
     order_token = match.group(1)
     token = stage_token(args.stage)
 
-    state_text = ""
+    used: set[str] = set()
     if args.state:
         state_path = Path(args.state)
-        if not state_path.is_file():
-            fail("state-invalid", f"state không phải file thường: {state_path}", 3)
-        state_text = state_path.read_text(encoding="utf-8", errors="replace")
+        if not state_path.is_absolute():
+            fail("state-invalid", "state phải là đường dẫn tuyệt đối", 3)
+        try:
+            info = state_path.lstat()
+        except OSError as exc:
+            fail("state-invalid", f"không lstat được state: {exc}", 3)
+        if stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode):
+            fail("state-invalid", "state phải là regular file, không symlink", 3)
+        try:
+            data = json.loads(state_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            fail("state-invalid", f"state không phải JSON hợp lệ: {exc}", 3)
+        if not isinstance(data, dict):
+            fail("state-invalid", "state phải là JSON object", 3)
+        if data.get("schema") != "factory-state/v2":
+            fail("state-invalid", "state sai schema", 3)
+
+        def collect(node) -> None:
+            if isinstance(node, str):
+                used.add(node)
+            elif isinstance(node, dict):
+                for value in node.values():
+                    collect(value)
+            elif isinstance(node, list):
+                for value in node:
+                    collect(value)
+
+        collect(data)
 
     for _ in range(64):
         ref = f"d-{order_token}-{token}-{''.join(secrets.choice(ALPHABET) for _ in range(8))}"
-        if ref not in state_text:
+        if ref not in used:
             print(ref)
             return
     fail("duplicate-dispatch", "không sinh được dispatch_ref chưa dùng sau 64 lần thử", 2)
@@ -128,7 +154,7 @@ def build_parser() -> argparse.ArgumentParser:
     ref = sub.add_parser("ref", help="sinh dispatch_ref, kiểm trùng với state nếu có")
     ref.add_argument("order", help="order id, dạng order-NN-slug")
     ref.add_argument("stage", choices=sorted(STAGE_TOKENS), help="GĐ1/GĐ2/GĐ3/direct")
-    ref.add_argument("--state", help="factory-state.md để kiểm dispatch_ref đã dùng")
+    ref.add_argument("--state", help="factory-state.json để kiểm dispatch_ref đã dùng")
     ref.set_defaults(func=cmd_ref)
 
     write = sub.add_parser("write", help="ghi handoff canonical, không ghi đè")

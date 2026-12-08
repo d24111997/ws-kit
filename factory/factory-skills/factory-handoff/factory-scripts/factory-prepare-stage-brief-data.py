@@ -3,16 +3,17 @@
 
 Usage:
     python3 prepare-stage-brief-data.py \
-        --order-file <abs order-*.md> \
-        --state-file <abs factory-state.md> \
+        --order-file <abs order-*.json> \
+        --state-file <abs factory-state.json> \
         --order <order-id> --stage <GĐ1|GĐ2|GĐ3|direct> \
         --dispatch-ref <d-NN-token-xxxxxxxx> \
         --output-dir <abs existing dir>
 
-Reads the canonical Markdown subset only (YAML-style frontmatter, H2 sections,
-Markdown tables). On success creates a private unique JSON file and prints
-exactly ``{"brief_data_json": "<absolute path>"}``. It never opens sessions,
-writes state/canonical briefs, summarises, or invents values.
+Reads canonical JSON only (`factory-order/v1`, `factory-state/v2`,
+`factory-direction/v1`). Markdown files are never parsed. On success creates a
+private unique JSON file and prints exactly ``{"brief_data_json": "<absolute
+path>"}``. It never opens sessions, writes state/canonical briefs, summarises,
+or invents values.
 """
 
 from __future__ import annotations
@@ -32,175 +33,14 @@ DISPATCH_RE = re.compile(r"^d-([0-9]{2})-(gd1|gd2|gd3|direct)-([a-z0-9]{8})$")
 ORDER_RE = re.compile(r"^order-([0-9]{2})-[a-z0-9-]+$")
 GATE_VALUES = {"ui", "scenario", "tech", "direct"}
 PLACEHOLDER_RE = re.compile(r"<[^>]+>")
+ORDER_SCHEMA = "factory-order/v1"
+STATE_SCHEMA = "factory-state/v2"
+DIRECTION_SCHEMA = "factory-direction/v1"
 
 
 def fail(message: str) -> int:
     print(f"prepare-stage-brief-data: {message}", file=sys.stderr)
     return 2
-
-
-def read_text(path: Path, label: str) -> str:
-    if not path.is_file():
-        raise ValueError(f"{label} không phải file thường: {path}")
-    try:
-        return path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as exc:
-        raise ValueError(f"không đọc được {label}: {exc}") from exc
-
-
-def parse_frontmatter(text: str, label: str) -> dict[str, str]:
-    lines = text.splitlines()
-    if not lines or lines[0].strip() != "---":
-        raise ValueError(f"{label}: thiếu frontmatter")
-    data: dict[str, str] = {}
-    for line in lines[1:]:
-        if line.strip() == "---":
-            return data
-        if not line.strip() or line[0] in " \t":
-            continue
-        key, sep, value = line.partition(":")
-        if not sep:
-            raise ValueError(f"{label}: frontmatter hỏng: {line}")
-        key = key.strip()
-        if key in data:
-            raise ValueError(f"{label}: frontmatter trùng khóa '{key}'")
-        data[key] = value.strip()
-    raise ValueError(f"{label}: frontmatter không đóng")
-
-
-def parse_inline_map(value: str, label: str) -> dict[str, str]:
-    value = value.strip()
-    if not value.startswith("{") or not value.endswith("}"):
-        raise ValueError(f"{label}: map không hợp lệ: {value}")
-    result: dict[str, str] = {}
-    body = value[1:-1].strip()
-    if not body:
-        return result
-    for item in body.split(","):
-        key, sep, val = item.partition(":")
-        if not sep:
-            raise ValueError(f"{label}: map hỏng: {item}")
-        key, val = key.strip().strip("'\""), val.strip().strip("'\"")
-        if not key or key in result:
-            raise ValueError(f"{label}: map key trùng/rỗng: {key!r}")
-        result[key] = val
-    return result
-
-
-def split_row(line: str) -> list[str]:
-    body = line.strip()
-    if body.startswith("|"):
-        body = body[1:]
-    if body.endswith("|"):
-        body = body[:-1]
-    return [cell.strip().strip("`").strip() for cell in body.split("|")]
-
-
-def parse_tables(text: str) -> list[tuple[list[str], list[dict[str, str]]]]:
-    lines = text.splitlines()
-    tables = []
-    i = 0
-    while i < len(lines):
-        if lines[i].strip().startswith("|") and i + 1 < len(lines):
-            sep = lines[i + 1].strip()
-            if re.match(r"^\|?[\s:|-]+\|?$", sep) and "-" in sep:
-                headers = split_row(lines[i])
-                rows = []
-                j = i + 2
-                while j < len(lines) and lines[j].strip().startswith("|"):
-                    cells = split_row(lines[j])
-                    if len(cells) != len(headers):
-                        raise ValueError("bảng Markdown có số cột không khớp header")
-                    rows.append(dict(zip(headers, cells)))
-                    j += 1
-                tables.append((headers, rows))
-                i = j
-                continue
-        i += 1
-    return tables
-
-
-def find_table(tables, required: set[str], label: str):
-    matches = [(headers, rows) for headers, rows in tables if required <= set(headers)]
-    if len(matches) != 1:
-        raise ValueError(f"{label}: cần đúng một bảng có cột {sorted(required)}")
-    return matches[0]
-
-
-def section_table(text: str, title: str, required: set[str], label: str):
-    sections = split_sections(text)
-    titles = [name for name in sections if name.strip() == title]
-    if len(titles) != 1:
-        raise ValueError(f"{label}: cần đúng một section '## {title}'")
-    tables = parse_tables("\n".join(sections[titles[0]]))
-    return find_table(tables, required, label)
-
-
-def select_row(rows, key: str, value: str, label: str) -> dict[str, str]:
-    found = [row for row in rows if row.get(key) == value]
-    if not found:
-        raise ValueError(f"{label}: không thấy {key}={value}")
-    if len(found) > 1:
-        raise ValueError(f"{label}: {key}={value} bị trùng")
-    return found[0]
-
-
-def split_sections(text: str) -> dict[str, list[str]]:
-    sections: dict[str, list[str]] = {}
-    current = None
-    for line in text.splitlines():
-        match = re.match(r"^##\s+(.+?)\s*$", line)
-        if match:
-            current = match.group(1)
-            if current in sections:
-                raise ValueError(f"section H2 bị trùng: {current}")
-            sections[current] = []
-        elif current is not None:
-            sections[current].append(line)
-    return sections
-
-
-def section_values(sections: dict[str, list[str]], prefix: str) -> list[str]:
-    titles = [title for title in sections if title.startswith(prefix)]
-    if len(titles) != 1:
-        raise ValueError(f"cần đúng một section '{prefix}'")
-    values = []
-    for raw in sections[titles[0]]:
-        line = raw.strip()
-        if not line or line.startswith(">"):
-            continue
-        line = re.sub(r"^[-*]\s+", "", line).strip()
-        if line:
-            values.append(line)
-    return values
-
-
-def inline_text(values: list[str], label: str) -> str:
-    if not values:
-        raise ValueError(f"{label}: không có nội dung đã duyệt")
-    for value in values:
-        if PLACEHOLDER_RE.search(value):
-            raise ValueError(f"{label}: còn placeholder chưa điền: {value}")
-    return "; ".join(values)
-
-
-def parse_repo_row(text: str, stage: str) -> dict:
-    sections = split_sections(text)
-    titles = [t for t in sections if t.startswith("7. Repo")]
-    if len(titles) != 1:
-        raise ValueError("cần đúng một section '7. Repo'")
-    tables = parse_tables("\n".join(sections[titles[0]]))
-    headers, rows = find_table(
-        tables, {"Stage", "Repo", "Repo root", "Workspace dự kiến"}, "Repo"
-    )
-    return select_row(rows, "Stage", stage, "Repo")
-
-
-def parse_repo_workspace(text: str, stage: str) -> str:
-    value = parse_repo_row(text, stage).get("Workspace dự kiến", "").strip()
-    if PLACEHOLDER_RE.search(value):
-        return ""
-    return value
 
 
 def lstat_regular(value: str, label: str) -> Path:
@@ -233,225 +73,222 @@ def lstat_dir(value: str, label: str) -> Path:
     return Path(os.path.realpath(path))
 
 
+def read_json(path: Path, label: str, schema: str) -> dict:
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ValueError(f"không đọc được {label}: {exc}") from exc
+    if "\x00" in text:
+        raise ValueError(f"{label} chứa NUL")
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{label} không phải JSON hợp lệ: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ValueError(f"{label} phải là JSON object")
+    if data.get("schema") != schema:
+        raise ValueError(f"{label} sai schema: {data.get('schema')!r}, cần {schema}")
+    return data
+
+
 def contained(path: Path, roots) -> bool:
     resolved = Path(os.path.realpath(path))
     return any(resolved == root or root in resolved.parents for root in roots)
 
 
-def parse_artifacts(text: str, stage: str, roots=None) -> str:
-    sections = split_sections(text)
-    titles = [t for t in sections if t.startswith("6. Tham chiếu UI/scenario")]
-    if len(titles) != 1:
-        raise ValueError("cần đúng một section '6. Tham chiếu UI/scenario'")
-    buckets = {"UI handover": [], "Scenario": [], "Khác": []}
-    for raw in sections[titles[0]]:
-        line = re.sub(r"^[-*]\s+", "", raw.strip())
-        match = re.match(r"^(UI handover|Scenario|Khác)\s*:\s*(.+)$", line)
-        if not match:
-            continue
-        key, value = match.group(1), match.group(2).strip()
-        if not value or PLACEHOLDER_RE.search(value):
-            continue
-        buckets[key].append(value)
-
-    chosen = list(buckets["Khác"])
-    if stage == "GĐ1":
-        chosen = buckets["UI handover"] + chosen
-    elif stage == "GĐ2":
-        chosen = buckets["Scenario"] + chosen
-    else:
-        chosen = buckets["UI handover"] + buckets["Scenario"] + chosen
-    resolved = []
-    for value in chosen:
-        if not Path(value).is_absolute():
-            raise ValueError(f"artifact phải là đường dẫn tuyệt đối: {value}")
-        path = Path(os.path.realpath(value))
-        if roots is not None and not contained(path, roots):
-            raise ValueError(f"artifact nằm ngoài trusted root: {path}")
-        resolved.append(str(path))
-    return ", ".join(resolved)
+def require(cond: bool, message: str) -> None:
+    if not cond:
+        raise ValueError(message)
 
 
-def parse_task_thread(direction_text: str) -> str:
-    values = []
-    for line in direction_text.splitlines():
-        match = re.match(r"^\s*[-*]?\s*Task/Thread:\s*(.+?)\s*$", line)
-        if match:
-            value = match.group(1).strip()
-            if value and not PLACEHOLDER_RE.search(value):
-                values.append(value)
-    unique = sorted(set(values))
-    if len(unique) > 1:
-        raise ValueError("direction có nhiều Task/Thread khác nhau")
-    return unique[0] if unique else ""
+def text(value, label: str) -> str:
+    require(isinstance(value, str) and value.strip() != "", f"{label} không được rỗng")
+    require(not PLACEHOLDER_RE.search(value), f"{label} còn placeholder")
+    return value
 
 
-def absolute_file(value: str, label: str) -> str:
-    path = Path(value)
-    if not path.is_absolute():
-        raise ValueError(f"{label} phải là đường dẫn tuyệt đối: {value}")
-    path = path.resolve()
-    if not path.is_file():
-        raise ValueError(f"{label} không phải file thường: {path}")
-    return str(path)
+def route_stages(value, label: str) -> list:
+    require(isinstance(value, str) and value.strip() != "", f"{label} không được rỗng")
+    parts = [item.strip() for item in value.split("→")]
+    require(all(parts), f"{label} có stage rỗng")
+    for stage in parts:
+        require(stage in STAGES, f"{label} có stage lạ: {stage}")
+    require(len(set(parts)) == len(parts), f"{label} bị trùng stage")
+    if "direct" in parts:
+        require(parts == ["direct"], f"{label}: direct phải đứng một mình")
+    return parts
+
+
+def select_stage(state: dict, order: str, stage: str) -> dict:
+    require(isinstance(state.get("stages"), list), "state.stages phải là mảng")
+    rows = [
+        row for row in state["stages"]
+        if isinstance(row, dict) and row.get("order") == order and row.get("stage") == stage
+    ]
+    require(bool(rows), f"Stages: không thấy order={order} stage={stage}")
+    require(len(rows) == 1, f"Stages: order={order} stage={stage} bị trùng")
+    return rows[0]
+
+
+def validate_direction(direction: dict) -> None:
+    require(direction.get("status") == "approved-do", "direction chưa approved-do")
+    approval = direction.get("approval")
+    require(isinstance(approval, dict), "direction thiếu approval")
+    require(approval.get("source") == "direct-session", "direction approval sai nguồn")
+    require(not PLACEHOLDER_RE.search(str(approval.get("quote", ""))),
+            "direction approval thiếu lời duyệt")
 
 
 def build_data(args) -> dict[str, str]:
     order_path = lstat_regular(args.order_file, "order")
     state_path = lstat_regular(args.state_file, "state")
-    order_text = read_text(order_path, "order")
-    state_text = read_text(state_path, "state")
+    order = read_json(order_path, "order", ORDER_SCHEMA)
+    state = read_json(state_path, "state", STATE_SCHEMA)
 
-    order_fm = parse_frontmatter(order_text, "order")
-    state_fm = parse_frontmatter(state_text, "state")
-
-    if order_fm.get("order") != args.order:
-        raise ValueError("order frontmatter không khớp --order")
-    if not ORDER_RE.match(args.order):
-        raise ValueError(f"order id không hợp lệ: {args.order}")
+    require(order.get("order") == args.order, "order JSON không khớp --order")
+    require(order_path.stem == args.order, "tên file order không khớp order id")
+    order_rows = [
+        row for row in state.get("orders", [])
+        if isinstance(row, dict) and row.get("order") == args.order
+    ]
+    require(len(order_rows) == 1, "State: cần đúng một hàng order khớp --order")
+    require(
+        Path(os.path.realpath(str(order_rows[0].get("file", "")))) == order_path,
+        "order file không khớp state.orders[].file",
+    )
+    order_match = ORDER_RE.match(args.order)
+    require(order_match is not None, f"order id không hợp lệ: {args.order}")
 
     stage_token = STAGES.get(args.stage)
-    if not stage_token:
-        raise ValueError(f"stage không hợp lệ: {args.stage}")
+    require(stage_token is not None, f"stage không hợp lệ: {args.stage}")
     match = DISPATCH_RE.match(args.dispatch_ref)
-    if not match:
-        raise ValueError("dispatch_ref sai format")
-    if match.group(1) != ORDER_RE.match(args.order).group(1):
-        raise ValueError("dispatch_ref không khớp order token")
-    if match.group(2) != stage_token:
-        raise ValueError("dispatch_ref không khớp stage token")
+    require(match is not None, "dispatch_ref sai format")
+    require(match.group(1) == order_match.group(1), "dispatch_ref không khớp order token")
+    require(match.group(2) == stage_token, "dispatch_ref không khớp stage token")
 
-    _, order_rows = section_table(state_text, "Orders", {"order", "file", "route"}, "Orders")
-    order_row = select_row(order_rows, "order", args.order, "Orders")
-    _, stage_rows = section_table(
-        state_text, "Stages", {"order", "stage", "dispatch_ref"}, "Stages"
-    )
-    stage_matches = [r for r in stage_rows if r.get("order") == args.order and r.get("stage") == args.stage]
-    if not stage_matches:
-        raise ValueError(f"Stages: không thấy order={args.order} stage={args.stage}")
-    if len(stage_matches) > 1:
-        raise ValueError(f"Stages: order={args.order} stage={args.stage} bị trùng")
-    stage_row = stage_matches[0]
+    route_list = route_stages(order.get("route"), "order.route")
+    require(args.stage in route_list, f"stage {args.stage} không thuộc route {order.get('route')}")
 
-    for row_label, row in (("Orders", order_row), ("Stages", stage_row)):
-        state_ref = row.get("dispatch_ref", "").strip()
-        if state_ref and state_ref != args.dispatch_ref:
-            raise ValueError(f"{row_label}: dispatch_ref state không khớp")
+    artifact_root = lstat_dir(state.get("artifact_root"), "artifact_root")
+    require(contained(order_path, [artifact_root]), "order phải nằm dưới artifact_root")
+    require(contained(state_path, [artifact_root]), "state phải nằm dưới artifact_root")
 
-    if order_row.get("file", "").strip():
-        if Path(order_row["file"]).resolve() != order_path:
-            raise ValueError("Orders.file không khớp --order-file")
+    direction_path = lstat_regular(state.get("direction_metadata"), "direction")
+    require(contained(direction_path, [artifact_root]), "direction phải nằm dưới artifact_root")
+    direction = read_json(direction_path, "direction", DIRECTION_SCHEMA)
+    validate_direction(direction)
 
-    order_route = order_fm.get("route", "").strip()
-    state_route = order_row.get("route", "").strip()
-    if order_route and state_route and order_route != state_route:
-        raise ValueError("route order/state không khớp")
-    route = state_route or order_route
-    if not route:
-        raise ValueError("thiếu route")
-    route_stages = [
-        "direct" if item.strip() == "đi thẳng" else item.strip()
-        for item in route.split("→")
-    ]
-    if args.stage not in route_stages:
-        raise ValueError(f"stage {args.stage} không thuộc route {route}")
+    stage_row = select_stage(state, args.order, args.stage)
 
-    artifact_root = state_fm.get("artifact_root", "").strip()
-    if not artifact_root:
-        raise ValueError("state thiếu artifact_root")
-    artifact_root_path = lstat_dir(artifact_root, "artifact_root")
-    if not contained(order_path, [artifact_root_path]):
-        raise ValueError("order phải nằm dưới artifact_root")
-    if not contained(state_path, [artifact_root_path]):
-        raise ValueError("state phải nằm dưới artifact_root")
+    state_ref = stage_row.get("dispatch_ref", "")
+    require(not state_ref or state_ref == args.dispatch_ref,
+            "Stages: dispatch_ref state không khớp")
 
-    state_direction = state_fm.get("direction", "").strip()
-    order_direction = order_fm.get("direction", "").strip()
-    if state_direction and order_direction and Path(state_direction).resolve() != Path(order_direction).resolve():
-        raise ValueError("direction order/state không khớp")
-    direction_path = lstat_regular(state_direction or order_direction, "direction")
-    if not contained(direction_path, [artifact_root_path]):
-        raise ValueError("direction phải nằm dưới artifact_root")
-    direction = str(direction_path)
-    direction_text = read_text(direction_path, "direction")
+    agent_map = state.get("agent_map")
+    require(isinstance(agent_map, dict), "state thiếu agent_map")
+    agent = agent_map.get(args.stage)
+    require(isinstance(agent, str) and agent.startswith("factory-"),
+            f"agent phải là ID Factory (factory-*): {agent!r}")
+    require(not PLACEHOLDER_RE.search(agent), "agent còn placeholder chưa điền")
+    owner = stage_row.get("owner", "")
+    require(not owner or owner == agent, "Stages.owner không khớp agent_map")
 
-    try:
-        agent_map = parse_inline_map(state_fm["agent_map"], "agent_map")
-        gates = parse_inline_map(state_fm["gates"], "gates")
-    except KeyError as exc:
-        raise ValueError(f"state thiếu {exc.args[0]}") from exc
-    agent = agent_map.get(args.stage, "").strip()
-    if not agent:
-        raise ValueError(f"agent_map thiếu stage {args.stage}")
-    if PLACEHOLDER_RE.search(agent):
-        raise ValueError("agent_map còn placeholder chưa điền")
-    if not agent.startswith("factory-"):
-        raise ValueError(f"agent phải là ID Factory (factory-*): {agent}")
-    row_owner = stage_row.get("owner", "").strip()
-    if row_owner and row_owner != agent:
-        raise ValueError("Stages.owner không khớp agent_map")
+    gate = stage_row.get("gate") or STAGE_GATE[args.stage]
+    require(gate in GATE_VALUES, f"gate không hợp lệ: {gate}")
+    require(gate == STAGE_GATE[args.stage], f"gate {gate} không khớp stage {args.stage}")
+    gate_owners = state.get("gate_owners") if isinstance(state.get("gate_owners"), dict) else {}
+    stage_gate_owner = text(stage_row.get("gate_owner", ""), "Stages.gate_owner") \
+        if stage_row.get("gate_owner") else ""
+    state_gate_owner = gate_owners.get(gate, "")
+    if stage_gate_owner and state_gate_owner:
+        require(stage_gate_owner == state_gate_owner, "Stages.gate_owner không khớp state.gate_owners")
+    gate_owner = stage_gate_owner or state_gate_owner
+    require(bool(gate_owner), f"thiếu gate_owner cho gate {gate}")
+    text(gate_owner, "gate_owner")
 
-    gate = stage_row.get("gate", "").strip() or STAGE_GATE[args.stage]
-    if gate not in GATE_VALUES:
-        raise ValueError(f"gate không hợp lệ: {gate}")
-    gate_owner = stage_row.get("gate_owner", "").strip()
-    state_gate_owner = gates.get(gate, "").strip()
-    if gate_owner and state_gate_owner and gate_owner != state_gate_owner:
-        raise ValueError("Stages.gate_owner không khớp state.gates")
-    gate_owner = gate_owner or state_gate_owner
-    if not gate_owner:
-        raise ValueError(f"thiếu gate_owner cho gate {gate}")
-    if PLACEHOLDER_RE.search(gate_owner):
-        raise ValueError("gate_owner còn placeholder chưa điền")
+    repo_map = order.get("repo_map")
+    require(isinstance(repo_map, list), "order.repo_map phải là mảng")
+    repo_rows = [row for row in repo_map if row.get("stage") == args.stage]
+    require(len(repo_rows) == 1, f"repo_map thiếu hàng cho stage {args.stage}")
+    repo_root = lstat_dir(repo_rows[0].get("repo_root"), "Repo root")
+    expected_workspace = repo_rows[0].get("expected_workspace", "")
 
-    repo_root_value = parse_repo_row(order_text, args.stage).get("Repo root", "").strip()
-    if not repo_root_value or PLACEHOLDER_RE.search(repo_root_value):
-        raise ValueError(f"order §7 thiếu Repo root cho stage {args.stage}")
-    repo_root = lstat_dir(repo_root_value, "Repo root")
-    state_workspace = stage_row.get("workspace", "").strip()
-    order_workspace = parse_repo_workspace(order_text, args.stage)
-    if state_workspace and order_workspace:
-        if Path(os.path.realpath(state_workspace)) != Path(os.path.realpath(order_workspace)):
-            raise ValueError("workspace state/order không khớp")
-    workspace = state_workspace or order_workspace
-    if not workspace or not Path(workspace).is_absolute():
-        raise ValueError("workspace phải là đường dẫn tuyệt đối từ state/order")
-    if PLACEHOLDER_RE.search(workspace):
-        raise ValueError("workspace còn placeholder chưa điền")
+    state_workspace = stage_row.get("workspace", "")
+    if state_workspace:
+        require(Path(state_workspace).is_absolute(), "workspace phải là đường dẫn tuyệt đối")
+    if expected_workspace:
+        require(Path(expected_workspace).is_absolute(), "workspace phải là đường dẫn tuyệt đối")
+    if state_workspace and expected_workspace:
+        require(Path(os.path.realpath(state_workspace)) == Path(os.path.realpath(expected_workspace)),
+                "workspace state/order không khớp")
+    workspace = state_workspace or expected_workspace
+    require(bool(workspace), "workspace phải là đường dẫn tuyệt đối từ state/order")
+    require(not PLACEHOLDER_RE.search(workspace), "workspace còn placeholder chưa điền")
     workspace_path = lstat_dir(workspace, "workspace")
-    if not contained(workspace_path, [repo_root]):
-        raise ValueError("workspace phải nằm dưới Repo root của stage")
+    require(contained(workspace_path, [repo_root]),
+            "workspace phải nằm dưới Repo root của stage")
 
-    scope = inline_text(section_values(split_sections(order_text), "3. Phạm vi"), "Phạm vi")
-    done_when = inline_text(
-        section_values(split_sections(order_text), "5. Kết quả / tiêu chí nghiệm thu"),
-        "Kết quả / tiêu chí nghiệm thu",
-    )
-    objective = section_values(split_sections(order_text), "2. Mục tiêu")
-    if not objective:
-        raise ValueError("Mục tiêu: không có nội dung đã duyệt")
-    if any(PLACEHOLDER_RE.search(value) for value in objective):
-        raise ValueError("Mục tiêu: còn placeholder chưa điền")
-    context = "\n".join(f"- {value}" for value in objective)
+    references = order.get("references")
+    require(isinstance(references, dict), "order.references phải là object")
+    buckets = {
+        "ui_handover": references.get("ui_handover", []),
+        "scenario": references.get("scenario", []),
+        "other": references.get("other", []),
+    }
+    for key, values in buckets.items():
+        require(isinstance(values, list), f"order.references.{key} phải là mảng")
+    if args.stage == "GĐ1":
+        chosen = buckets["ui_handover"] + buckets["other"]
+    elif args.stage == "GĐ2":
+        chosen = buckets["scenario"] + buckets["other"]
+    else:
+        chosen = buckets["ui_handover"] + buckets["scenario"] + buckets["other"]
+    artifacts = []
+    for value in chosen:
+        require(isinstance(value, str) and Path(value).is_absolute(),
+                f"artifact phải là đường dẫn tuyệt đối: {value}")
+        require(not PLACEHOLDER_RE.search(value), f"artifact còn placeholder: {value}")
+        resolved = Path(os.path.realpath(value))
+        require(contained(resolved, [artifact_root, repo_root]),
+                f"artifact nằm ngoài trusted root: {resolved}")
+        artifacts.append(str(resolved))
+
+    objective = order.get("objective")
+    scope = order.get("scope")
+    criteria = order.get("acceptance_criteria")
+    require(isinstance(objective, list) and objective, "order.objective không được rỗng")
+    require(isinstance(scope, list) and scope, "order.scope không được rỗng")
+    require(isinstance(criteria, list) and criteria, "order.acceptance_criteria không được rỗng")
+    for value in objective:
+        text(value, "order.objective")
+    for value in scope:
+        text(value, "order.scope")
+    for item in criteria:
+        require(isinstance(item, dict), "acceptance_criteria phải là object")
+        text(item.get("id"), "AC id")
+        text(item.get("text"), f"{item.get('id')}.text")
+
+    task_thread = direction.get("task_thread", "")
+    require(isinstance(task_thread, str), "direction.task_thread phải là string")
 
     return {
-        "artifact_root": str(artifact_root_path),
+        "artifact_root": str(artifact_root),
         "order": args.order,
         "stage": args.stage,
         "dispatch_ref": args.dispatch_ref,
-        "route": route,
+        "route": order["route"],
         "gate": gate,
         "gate_owner": gate_owner,
         "agent": agent,
         "workspace": str(workspace_path),
         "state": str(state_path),
-        "direction": direction,
+        "direction": str(direction_path),
         "order_file": str(order_path),
-        "artifacts": parse_artifacts(order_text, args.stage, [artifact_root_path, repo_root]),
-        "task_thread": parse_task_thread(direction_text),
-        "scope": scope,
-        "done_when": done_when,
-        "context": context,
+        "artifacts": ", ".join(artifacts),
+        "task_thread": task_thread,
+        "scope": "; ".join(scope),
+        "done_when": "; ".join(f"{item['id']}: {item['text']}" for item in criteria),
+        "context": "\n".join(f"- {value}" for value in objective),
     }
 
 

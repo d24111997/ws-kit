@@ -58,8 +58,13 @@ class HandoffRefTest(unittest.TestCase):
         spec.loader.exec_module(module)
         module.secrets.choice = lambda _alphabet: "a"
         with tempfile.TemporaryDirectory() as tmp:
-            state = Path(tmp) / "factory-state.md"
-            state.write_text("dispatch_ref: d-01-gd1-aaaaaaaa\n", encoding="utf-8")
+            state = Path(tmp) / "factory-state.json"
+            state.write_text(json.dumps({
+                "schema": "factory-state/v2",
+                "stages": [{"order": "order-01-khoi-tao", "stage": "GĐ1",
+                            "dispatch_ref": "d-01-gd1-aaaaaaaa"}],
+                "handover": [],
+            }), encoding="utf-8")
             args = argparse.Namespace(order="order-01-khoi-tao", stage="GĐ1", state=str(state))
             stderr = io.StringIO()
             with contextlib.redirect_stderr(stderr):
@@ -67,6 +72,14 @@ class HandoffRefTest(unittest.TestCase):
                     module.cmd_ref(args)
             self.assertEqual(raised.exception.code, 2)
             self.assertIn("duplicate-dispatch", stderr.getvalue())
+
+    def test_ref_rejects_broken_state_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp) / "factory-state.json"
+            state.write_text("{broken", encoding="utf-8")
+            proc = run("ref", "order-01-khoi-tao", "GĐ1", "--state", state)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("state-invalid", proc.stderr)
 
     def test_ref_is_deterministic_without_state(self):
         import argparse
@@ -120,6 +133,43 @@ class HandoffWriteTest(unittest.TestCase):
             proc = run("write", root, "GĐ1", "d-01-gd1-abcd1234", prompt)
             self.assertNotEqual(proc.returncode, 0)
             self.assertIn("handoff-too-large", proc.stderr)
+
+    def test_ref_detects_ref_anywhere_in_state(self):
+        import argparse
+        import contextlib
+        import importlib.util
+        import io
+
+        spec = importlib.util.spec_from_file_location("factory_handoff_ext3", HANDOFF)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.secrets.choice = lambda _alphabet: "a"
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp) / "factory-state.json"
+            state.write_text(json.dumps({
+                "schema": "factory-state/v2",
+                "stages": [],
+                "handover": [],
+                "changes": [{"status": "d-01-gd1-aaaaaaaa"}],
+            }), encoding="utf-8")
+            args = argparse.Namespace(order="order-01-khoi-tao", stage="GĐ1", state=str(state))
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                with self.assertRaises(SystemExit) as raised:
+                    module.cmd_ref(args)
+            self.assertEqual(raised.exception.code, 2)
+            self.assertIn("duplicate-dispatch", stderr.getvalue())
+
+    def test_ref_rejects_symlink_state(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            real = Path(tmp) / "real.json"
+            real.write_text(json.dumps({"schema": "factory-state/v2", "stages": [],
+                                        "handover": []}), encoding="utf-8")
+            link = Path(tmp) / "state-link.json"
+            link.symlink_to(real)
+            proc = run("ref", "order-01-khoi-tao", "GĐ1", "--state", link)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("state-invalid", proc.stderr)
 
     def test_write_rejects_relative_root(self):
         with tempfile.TemporaryDirectory() as tmp:

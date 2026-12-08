@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Behavioral tests for factory-evidence.py (canonical Gate evidence)."""
+"""Behavioral tests for factory-evidence.py (JSON state/order inputs)."""
 
 import hashlib
 import json
@@ -13,6 +13,7 @@ SCRIPTS = Path(__file__).resolve().parent.parent / "factory-scripts"
 EVIDENCE = SCRIPTS / "factory-evidence.py"
 AT = "2026-12-07T15:50:00+07:00"
 HANDOVER = "2026-12-07T15:00:00+07:00"
+ORDER = "order-01-khoi-tao"
 
 
 def run(*args):
@@ -21,31 +22,6 @@ def run(*args):
         capture_output=True,
         text=True,
     )
-
-
-ORDER_HEADERS = [
-    "order", "file", "route", "status", "depends_on", "stage_summary",
-    "owner", "session", "workspace", "dispatch_ref", "dispatch_mode",
-    "session_verified", "gate_owner", "waiting_on", "next", "evidence",
-    "payload_digest", "blocked_reason", "updated_at",
-]
-STAGE_HEADERS = [
-    "order", "stage", "status", "owner", "session", "workspace",
-    "dispatch_ref", "session_verified", "gate", "gate_owner", "waiting_on",
-    "evidence", "evidence_realpath", "payload_digest", "digest_at",
-    "assurance", "approved_by", "approval_source", "verified_by", "at",
-]
-HANDOVER_HEADERS = [
-    "at", "order", "stage", "from", "to", "agent", "session", "directory",
-    "dispatch_ref", "dispatch_mode", "verified", "prompt_file", "result",
-]
-
-
-def table(headers, rows):
-    lines = ["| " + " | ".join(headers) + " |", "|" + "|".join(["---"] * len(headers)) + "|"]
-    for row in rows:
-        lines.append("| " + " | ".join(row.get(h, "") for h in headers) + " |")
-    return "\n".join(lines)
 
 
 def sha(text):
@@ -60,76 +36,82 @@ class EvidenceTest(unittest.TestCase):
         self.root.mkdir()
         self.repo = self.base / "repo"
         self.repo.mkdir()
-        self.state = self.root / "factory-state.md"
-        self.order = self.root / "order-01-khoi-tao.md"
-        self.direction = self.root / "direction.md"
-        self.direction.write_text("# Direction\n", encoding="utf-8")
+        self.state = self.root / "factory-state.json"
+        self.order = self.root / f"{ORDER}.json"
+        self.direction = self.root / "direction.json"
+        self.direction.write_text(json.dumps({"schema": "factory-direction/v1"}),
+                                  encoding="utf-8")
         stages = [
-            {"order": "order-01-khoi-tao", "stage": "GĐ1", "status": "in-progress",
+            {"order": ORDER, "stage": "GĐ1", "status": "in-progress",
              "owner": "factory-rei", "session": "ses_ui01", "gate": "ui",
              "gate_owner": "người làm"},
-            {"order": "order-01-khoi-tao", "stage": "GĐ2", "status": "in-progress",
+            {"order": ORDER, "stage": "GĐ2", "status": "in-progress",
              "owner": "factory-bard", "session": "ses_sc01", "gate": "scenario",
              "gate_owner": "người làm"},
-            {"order": "order-01-khoi-tao", "stage": "GĐ3", "status": "in-progress",
+            {"order": ORDER, "stage": "GĐ3", "status": "in-progress",
              "owner": "factory-jack", "session": "ses_jk01", "gate": "tech",
              "gate_owner": "factory-ori"},
-            {"order": "order-01-khoi-tao", "stage": "direct", "status": "in-progress",
+            {"order": ORDER, "stage": "direct", "status": "in-progress",
              "owner": "factory-jack", "session": "ses_dr01", "gate": "direct",
              "gate_owner": "người làm"},
         ]
         handovers = [
-            {"at": HANDOVER, "order": "order-01-khoi-tao", "stage": "GĐ1",
+            {"at": HANDOVER, "order": ORDER, "stage": "GĐ1",
              "from": "factory-ori", "to": "factory-rei", "agent": "factory-rei",
              "session": "ses_ui01", "directory": str(self.repo),
              "dispatch_ref": "d-01-gd1-abcd1234", "dispatch_mode": "cli",
-             "verified": "true", "prompt_file": str(self.root / "brief.txt"),
+             "verified": True, "prompt_file": str(self.root / "brief.txt"),
              "result": "ok"},
-            {"at": HANDOVER, "order": "order-01-khoi-tao", "stage": "GĐ3",
+            {"at": HANDOVER, "order": ORDER, "stage": "GĐ3",
              "from": "factory-ori", "to": "factory-jack", "agent": "factory-jack",
              "session": "ses_jk01", "directory": str(self.repo),
              "dispatch_ref": "d-01-gd3-abcd1234", "dispatch_mode": "cli",
-             "verified": "true", "prompt_file": str(self.root / "brief.txt"),
+             "verified": True, "prompt_file": str(self.root / "brief.txt"),
              "result": "ok"},
         ]
-        self.state.write_text(
-            "---\n"
-            f"artifact_root: {self.root}\n"
-            f"direction: {self.direction}\n"
-            "status: ordered\n"
-            "agent_map: {GĐ1: factory-rei, GĐ2: factory-bard, GĐ3: factory-jack, direct: factory-jack}\n"
-            "gates: {ui: người làm, scenario: người làm, tech: factory-ori, direct: người làm}\n"
-            "revision: 1\n"
-            f"updated_at: {HANDOVER}\n"
-            "---\n\n"
-            "## Orders\n\n"
-            + table(ORDER_HEADERS, [{
-                "order": "order-01-khoi-tao", "file": str(self.order),
-                "route": "GĐ1→GĐ2→GĐ3", "status": "queued",
-                "owner": "factory-ori", "gate_owner": "người làm",
-            }])
-            + "\n\n## Stages\n\n"
-            + table(STAGE_HEADERS, stages)
-            + "\n\n## Handover\n\n"
-            + table(HANDOVER_HEADERS, handovers)
-            + "\n",
-            encoding="utf-8",
-        )
-        self.order.write_text(
-            "---\n"
-            "order: order-01-khoi-tao\n"
-            f"direction: {self.direction}\n"
-            "route: GĐ1→GĐ2→GĐ3\n"
-            "---\n\n"
-            "## 7. Repo\n\n"
-            "| Stage | Repo | Repo root | Workspace dự kiến |\n"
-            "|---|---|---|---|\n"
-            f"| GĐ1 | fe | {self.repo} | {self.repo} |\n"
-            f"| GĐ2 | docs | {self.repo} | {self.repo} |\n"
-            f"| GĐ3 | fe | {self.repo} | {self.repo} |\n"
-            f"| direct | fe | {self.repo} | {self.repo} |\n",
-            encoding="utf-8",
-        )
+        self.state_data = {
+            "schema": "factory-state/v2",
+            "artifact_root": str(self.root),
+            "direction": str(self.root / "direction.md"),
+            "direction_metadata": str(self.direction),
+            "direction_status": "ordered",
+            "agent_map": {"GĐ1": "factory-rei", "GĐ2": "factory-bard",
+                          "GĐ3": "factory-jack", "direct": "factory-jack"},
+            "gate_owners": {"ui": "người làm", "scenario": "người làm",
+                            "tech": "factory-ori", "direct": "người làm"},
+            "revision": 1,
+            "updated_at": HANDOVER,
+            "orders": [{"order": ORDER, "file": str(self.order), "status": "queued",
+                        "owner": "factory-ori", "waiting_on": "", "next": "",
+                        "blocked_reason": None, "updated_at": HANDOVER}],
+            "stages": stages,
+            "handover": handovers,
+            "blocked": [],
+            "gates": [],
+            "changes": [],
+        }
+        self.order_data = {
+            "schema": "factory-order/v1",
+            "order": ORDER,
+            "direction": str(self.root / "direction.md"),
+            "direction_metadata": str(self.direction),
+            "route": "GĐ1→GĐ2→GĐ3",
+            "objective": ["x"],
+            "scope": ["y"],
+            "out_of_scope": [],
+            "acceptance_criteria": [{"id": "AC1", "text": "z"}],
+            "references": {"ui_handover": [], "scenario": [], "other": []},
+            "repo_map": [
+                {"stage": stage, "repo": "fe", "repo_root": str(self.repo),
+                 "expected_workspace": str(self.repo)}
+                for stage in ("GĐ1", "GĐ2", "GĐ3", "direct")
+            ],
+            "depends_on": [],
+            "supersedes": [],
+            "created_at": HANDOVER,
+        }
+        self.write_state()
+        self.order.write_text(json.dumps(self.order_data, ensure_ascii=False), encoding="utf-8")
         self.ui = self.root / "ui-handover-main.md"
         self.ui.write_text(
             "# Handover\n\nnội dung\n\n## Trạng thái duyệt\n\n"
@@ -140,8 +122,11 @@ class EvidenceTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def write_state(self):
+        self.state.write_text(json.dumps(self.state_data, ensure_ascii=False), encoding="utf-8")
+
     def init(self):
-        proc = run("init", "--artifact-root", self.root, "--order", "order-01-khoi-tao")
+        proc = run("init", "--artifact-root", self.root, "--order", ORDER)
         self.assertEqual(proc.returncode, 0, proc.stderr)
 
     def gate(self, *extra, gate="ui", kind="single", evidence=None, expect="1"):
@@ -171,7 +156,7 @@ class EvidenceTest(unittest.TestCase):
         self.assertEqual(data["revision"], 1)
         self.assertEqual(data["gates"], [])
         self.assertNotIn("runs", data)
-        again = run("init", "--artifact-root", self.root, "--order", "order-01-khoi-tao")
+        again = run("init", "--artifact-root", self.root, "--order", ORDER)
         self.assertNotEqual(again.returncode, 0)
 
     def test_record_gate_uses_state_owner_and_session(self):
@@ -193,9 +178,37 @@ class EvidenceTest(unittest.TestCase):
         proc = self.gate()
         self.assertEqual(proc.returncode, 0, proc.stderr)
         payload = "# Handover\n\nnội dung\n\n"
+        self.assertEqual(self.read()["gates"][0]["payload_digest"], sha(payload))
+
+    def test_record_gate_is_idempotent_for_identical_retry(self):
+        self.init()
+        first = self.gate()
+        self.assertEqual(first.returncode, 0, first.stderr)
+        before = (self.root / "factory-evidence.json").read_bytes()
+        second = self.gate()
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertEqual((self.root / "factory-evidence.json").read_bytes(), before)
+        data = self.read()
+        self.assertEqual(len(data["gates"]), 1)
+        self.assertEqual(data["revision"], 1)
+        self.assertTrue((self.root / "factory-evidence.json.lock").is_file())
         self.assertEqual(
-            self.read()["gates"][0]["payload_digest"], sha(payload)
+            [p.name for p in self.root.iterdir() if p.name.endswith(".tmp")], []
         )
+
+    def test_record_gate_rejects_same_identity_with_different_digest(self):
+        self.init()
+        self.assertEqual(self.gate().returncode, 0)
+        before = (self.root / "factory-evidence.json").read_bytes()
+        self.ui.write_text(
+            "# Handover\n\nnội dung khác\n\n## Trạng thái duyệt\n\napproved_by: người làm\n",
+            encoding="utf-8",
+        )
+        again = self.gate()
+        self.assertNotEqual(again.returncode, 0)
+        self.assertIn("duplicate-gate", again.stderr)
+        self.assertEqual((self.root / "factory-evidence.json").read_bytes(), before)
+        self.assertEqual(len(self.read()["gates"]), 1)
 
     def test_rejects_caller_provenance_flags(self):
         self.init()
@@ -206,56 +219,46 @@ class EvidenceTest(unittest.TestCase):
 
     def test_revision_mismatch_does_not_write(self):
         self.init()
-        proc = run(
-            "record-gate", "--artifact-root", self.root, "--state", self.state,
-            "--order-file", self.order, "--expect-revision", "2", "--gate", "ui",
-            "--result", "approved", "--evidence", self.ui, "--evidence-kind", "single",
-            "--assurance", "self-attested", "--at", AT,
-        )
+        proc = self.gate(expect="2")
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("revision", proc.stderr)
         self.assertEqual(self.read()["gates"], [])
 
     def test_missing_gate_owner_is_rejected(self):
-        self.state.write_text(
-            self.state.read_text().replace("ui: người làm, ", ""), encoding="utf-8"
-        )
+        del self.state_data["gate_owners"]["ui"]
+        self.write_state()
         self.init()
         proc = self.gate()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("wrong-owner", proc.stderr)
 
     def test_manual_session_is_rejected(self):
-        self.state.write_text(
-            self.state.read_text().replace("ses_ui01", "manual"), encoding="utf-8"
-        )
+        self.state_data["stages"][0]["session"] = "manual"
+        self.write_state()
         self.init()
         proc = self.gate()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("session", proc.stderr)
 
     def test_missing_stage_row_is_rejected(self):
-        lines = [
-            line for line in self.state.read_text(encoding="utf-8").splitlines()
-            if not line.startswith("| order-01-khoi-tao | GĐ1 |")
+        self.state_data["stages"] = [
+            row for row in self.state_data["stages"] if row["stage"] != "GĐ1"
         ]
-        self.state.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        self.write_state()
         self.init()
         proc = self.gate()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("Stages", proc.stderr)
 
     def test_missing_repo_root_row_is_rejected(self):
-        self.order.write_text(
-            self.order.read_text().replace(
-                f"| GĐ1 | fe | {self.repo} | {self.repo} |\n", ""
-            ),
-            encoding="utf-8",
-        )
+        self.order_data["repo_map"] = [
+            row for row in self.order_data["repo_map"] if row["stage"] != "GĐ1"
+        ]
+        self.order.write_text(json.dumps(self.order_data), encoding="utf-8")
         self.init()
         proc = self.gate()
         self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("§7", proc.stderr)
+        self.assertIn("repo_map", proc.stderr)
 
     def test_direct_gate_uses_separate_ac_results_file(self):
         self.init()
@@ -307,10 +310,8 @@ class EvidenceTest(unittest.TestCase):
         first = self.gate()
         self.assertEqual(first.returncode, 0, first.stderr)
         first_row = self.read()["gates"][0]
-        self.state.write_text(
-            self.state.read_text().replace("revision: 1", "revision: 2", 1),
-            encoding="utf-8",
-        )
+        self.state_data["revision"] = 2
+        self.write_state()
         scn = self.root / "SCN-FIX-001-MAIN.md"
         scn.write_text(
             "---\nfeature: FIX\n---\n\nA\n\n## Trạng thái duyệt\napproved_by: x\n",
@@ -331,10 +332,8 @@ class EvidenceTest(unittest.TestCase):
 
     def test_stale_state_revision_is_rejected(self):
         self.init()
-        self.state.write_text(
-            self.state.read_text().replace("revision: 1", "revision: 2", 1),
-            encoding="utf-8",
-        )
+        self.state_data["revision"] = 2
+        self.write_state()
         proc = self.gate()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("revision", proc.stderr)
@@ -354,12 +353,8 @@ class EvidenceTest(unittest.TestCase):
         self.init()
         other = self.base / "other-root"
         other.mkdir()
-        self.state.write_text(
-            self.state.read_text().replace(
-                f"artifact_root: {self.root}", f"artifact_root: {other}", 1
-            ),
-            encoding="utf-8",
-        )
+        self.state_data["artifact_root"] = str(other)
+        self.write_state()
         proc = self.gate()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("artifact-root", proc.stderr)

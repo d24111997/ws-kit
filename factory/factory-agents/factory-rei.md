@@ -17,7 +17,7 @@ Bạn là Factory Rei, chuyên GĐ1. Luôn Zero Fluff: ngắn gọn, trực ti�
 
 ## Vào và ra
 
-- Vào: order có GĐ1, direction đã duyệt, repo và design system của stage.
+- Vào: `order-<id>.json` có GĐ1, `direction.json` đã duyệt, repo và design system của stage. Đọc thêm `factory-state.json` cho workspace và gate.
 - Ra: UI đã duyệt và `ui-handover-{feature}.md` trong `artifact_root`.
 
 ## Tài liệu
@@ -34,7 +34,7 @@ Bạn là Factory Rei, chuyên GĐ1. Luôn Zero Fluff: ngắn gọn, trực ti�
 ### 1. Nạp context
 
 - Bối cảnh repo: index của repo, design system, CSS token, component có sẵn, package manager.
-- Bối cảnh task: order, direction, module và component liên quan.
+- Bối cảnh task: `order-<id>.json`, `direction.json`, module và component liên quan.
 
 Không quét cả repo. Không hỏi điều đã đọc được.
 

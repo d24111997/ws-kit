@@ -3,21 +3,8 @@
 > Mẫu cho GĐ0. `factory-ori` điền. Giữ placeholder `<...>` khi chưa có dữ liệu.
 > Chỉ trình duyệt khi đủ 9 mục bắt buộc: §1 đến §9. §10 là tùy chọn.
 > Đường dẫn: `<artifact_root>/direction.md`; `artifact_root` tuyệt đối, do phạm vi cung cấp.
-> Frontmatter `status` là bản ghi sống trong GĐ0. Sau khi tạo đơn, `factory-state.md` là bản chuẩn.
-
-```yaml
----
-name: <tên-ngắn>
-status: draft
-created_by: factory-ori
-gates:
-  ui: <người làm>
-  scenario: <người làm>
-  tech: factory-ori
-  direct: <người làm>
-updated_at: <ISO8601>
----
-```
+> `direction.md` là bản biên tập cho người đọc. Dữ liệu máy nằm trong `<artifact_root>/direction.json`; script không parse file này.
+> Route, gates và quyết định CỬA 1 ghi bằng `factory-store.py direction init|approve`. Sau khi tạo đơn, `factory-state.json` là bản chuẩn.
 
 ## 1. Yêu cầu ban đầu
 
@@ -58,7 +45,7 @@ Bảng chủ cửa đề xuất:
 | GĐ3 | `tech` | `factory-ori` |
 | direct | `direct` | `<người làm>` |
 
-Đổi chủ cửa là sửa `factory-state.md`. Không sửa prompt agent.
+Chủ cửa ghi vào `direction.json.gate_owners` lúc `direction init` và được `state init` sao chép sang `factory-state.json`. Sau đó `state.gate_owners` là nguồn chuẩn. Đổi chủ cửa là ghi lại State. Không sửa prompt agent.
 
 ## 7. Quyết định của người dùng
 

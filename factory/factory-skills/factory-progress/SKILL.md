@@ -11,18 +11,19 @@ description: >-
 
 Dùng khi người làm báo một stage xong, hỏi tiến độ, nhắc "tiếp", hoặc yêu cầu đóng hay hủy.
 
-Skill xét điều kiện chuyển stage, xử lý chặn và đóng đơn. Skill trả quyết định; ORI ghi `factory-state.md`. Skill không mở hoặc xác minh phiên. Không đổi route hay phạm vi. Không sửa `direction.md` hoặc `order-*.md`.
+Skill xét điều kiện chuyển stage, xử lý chặn và đóng đơn. Skill trả quyết định; ORI ghi `factory-state.json` bằng `factory-store.py`. Skill không mở hoặc xác minh phiên. Không đổi route hay phạm vi. Không sửa `direction.json` hoặc `order-<id>.json`.
 
 ## Tài liệu
 
 - [Workflow](../../factory-references/factory-workflow.md) — trạng thái, Gate evidence, bị chặn, kết thúc.
+- [Dữ liệu JSON](../../factory-references/factory-data.md) — schema state, lệnh `factory-store.py state`.
 - [Mẫu đơn](../../factory-templates/factory-order-template.md) — stage theo route và evidence.
 
 Thiếu file thì dừng và báo người làm.
 
 ## Đầu vào
 
-- `factory-state.md`: đơn, stage, phụ thuộc và `waiting_on`.
+- `factory-state.json`: đơn, stage, phụ thuộc và `waiting_on`.
 - Kết quả stage: artifact và dòng trạng thái của stage agent.
 - Bằng chứng: artifact, `session`, nguồn duyệt, chủ cửa.
 - Lời nhắc của người làm khi cần mở stage.
@@ -30,21 +31,21 @@ Thiếu file thì dừng và báo người làm.
 
 ## Đầu ra
 
-Skill trả quyết định; ORI ghi state.
+Skill trả quyết định; ORI ghi state bằng script.
 
-- Đi tiếp: stage `approved`; ORI ghi `Gates`, cập nhật `next` và `waiting_on`.
-- Đơn `done`: ORI ghi `Orders.status: done` khi mọi stage bắt buộc `approved` và có evidence.
+- Đi tiếp: `factory-store.py state gate ...` ghi hàng `gates`, đặt stage `approved`, order `gate-waiting`. Không đặt `done`. Truyền `--next`/`--waiting-on` khi cần cập nhật tiến độ; không truyền thì giữ, chuỗi rỗng thì xoá.
+- Đơn `done`: chỉ `factory-store.py state order-transition --to done`, sau khi script soát lại evidence, owner, session, assurance và digest của mọi stage.
 - Chờ: nêu `waiting_on`. Không ghi.
-- Bị chặn: nêu lý do và hàng `Blocked`.
-- Đổi phạm vi: bản delta cho CỬA 1.
-- Đóng: quyết định `cancelled` hoặc `closed`.
+- Bị chặn: `factory-store.py state block ...` ghi hàng `blocked`.
+- Đổi phạm vi: bản delta cho CỬA 1, rồi `state change`.
+- Đóng: quyết định `cancelled` hoặc `closed`; `state close-direction` sau khi mọi đơn terminal.
 - Chuyển stage: trả "tiếp: handoff" khi còn stage hợp lệ và người làm đã nhắc.
 
 Khi phải dừng: thiếu hoặc lệch evidence, sai nguồn duyệt, sai chủ cửa, session không khớp, digest lệch, hoặc revision lệch. Skill không ghi Gate hay state. Không đóng đơn.
 
 ## Các bước
 
-1. Đọc state. Ghi nhớ `revision`. Xác định đơn, stage, phụ thuộc và `waiting_on`. Trước mỗi lần ghi, ORI đọc lại `revision`; lệch thì dừng.
+1. Đọc state bằng `factory-store.py state show`. Ghi nhớ `revision`. Xác định đơn, stage, phụ thuộc và `waiting_on`. Trước mỗi lần ghi, truyền `--expect-revision`; lệch thì dừng.
 2. Phân loại đầu vào thành đúng một nhánh:
    - **A. Hỏi tiến độ:** chỉ đọc. Trả đơn, stage, người chờ, bước tiếp. Dừng.
    - **B. Nhắc đi tiếp:** sang bước 3.

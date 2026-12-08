@@ -21,13 +21,13 @@ GĐ4 (Test Docs) và GĐ5 (E2E) nằm ngoài gói. Gói không mô tả hai giai
 - `direct` không thành lifecycle. Dùng AC của đơn và xác nhận trực tiếp của người làm.
 - Route không UI (`GĐ2→GĐ3`, `GĐ2`, `GĐ3`, `direct`) hợp lệ. Không tự thêm UI hoặc scenario cho route đã bỏ.
 
-`factory-ori` không phải một stage. ORI giữ GĐ0, dispatch từng stage khi người làm nhắc, soát bằng chứng GĐ3 ở chế độ chỉ đọc và là người ghi duy nhất của `factory-state.md`.
+`factory-ori` không phải một stage. ORI giữ GĐ0, dispatch từng stage khi người làm nhắc, soát bằng chứng GĐ3 ở chế độ chỉ đọc và là người ghi duy nhất của `direction.json`, `order-<id>.json` và `factory-state.json`.
 
 ## Artifact bàn giao
 
 | Từ → Đến | Artifact |
 |---|---|
-| GĐ0 → stage đầu | `direction.md`, `order-*.md`, `factory-state.md`, `handoff-<stage>-<dispatch_ref>.txt` trong `artifact_root` |
+| GĐ0 → stage đầu | `direction.json`, `order-<id>.json`, `factory-state.json`, `handoff-<stage>-<dispatch_ref>.txt` trong `artifact_root` |
 | GĐ1 → GĐ2 | `ui-handover-{feature}.md` trong `artifact_root` |
 | GĐ2 → GĐ3 | `SCN-*.md` trong khu vực test của docs repo stage |
 | GĐ3 → đóng | `plan.md`, report, `factory-evidence.json`, `factory-sessions.json`, `factory-test-runs.json` |
@@ -89,4 +89,4 @@ Không hạ cửa. Không thêm cửa ngoài triage. Không chạy song song hai
 1. Xác nhận AC và phạm vi.
 2. Làm gọn trong một phiên. Không mở lifecycle đầy đủ.
 3. Chạy test, lint, type-check, build theo việc. Ghi `factory-test-runs.json`.
-4. Người làm xác nhận trực tiếp. Ghi `Gates` với `assurance: human-direct`, `approved_by` là người làm.
+4. Người làm xác nhận trực tiếp. ORI ghi `gates` qua `factory-evidence.py record-gate` và `factory-store.py state gate`, với `assurance: human-direct`, `approved_by` là người làm.

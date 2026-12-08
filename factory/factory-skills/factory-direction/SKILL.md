@@ -11,11 +11,12 @@ description: >-
 
 Dùng khi người làm đưa ý định thô, hỏi tư vấn về hướng hoặc route, hoặc trả lời bản định hướng đã trình.
 
-Skill chỉ tư vấn và viết bản định hướng. Skill không tạo đơn, không sinh `dispatch_ref`, không mở phiên và không ghi `factory-state.md`. ORI nạp `factory-create-orders` sau đó, chỉ khi `direction.md` đã có `approved-do` tin cậy.
+Skill chỉ tư vấn và viết bản định hướng. Skill không tạo đơn, không sinh `dispatch_ref`, không mở phiên và không ghi `factory-state.json`. ORI nạp `factory-create-orders` sau đó, chỉ khi `direction.json` đã có `approved-do` tin cậy.
 
 ## Tài liệu
 
 - [Workflow](../../factory-references/factory-workflow.md) — CỬA 1, trạng thái và luật ghi.
+- [Dữ liệu JSON](../../factory-references/factory-data.md) — schema `direction.json`, lệnh `factory-store.py`.
 - [Mẫu định hướng](../../factory-templates/factory-direction-template.md) — 8 nội dung, route và gates.
 
 Thiếu file thì dừng và báo người làm.
@@ -24,15 +25,15 @@ Thiếu file thì dừng và báo người làm.
 
 - Ý định thô của người làm, nguyên văn hoặc tóm sát.
 - Bối cảnh liên quan: hồ sơ, vault, source code. Chỉ đọc vừa đủ.
-- `factory-state.md` nếu đã có việc chạy.
+- `factory-state.json` nếu đã có việc chạy.
 - Phản hồi của người làm khi trình lại ở CỬA 1.
 
 ## Đầu ra
 
 - Tư vấn: hướng, route, đánh đổi, rủi ro.
 - Câu hỏi còn mở, mỗi dòng một điểm chưa rõ.
-- `direction.md` đủ 8 nội dung, route đề xuất và gates đề xuất.
-- Kết quả CỬA 1 ghi trong `direction.md`: `approved-do`, `approved-no-do` hoặc yêu cầu sửa.
+- `direction.md` đủ 8 nội dung cho người đọc.
+- `direction.json` có route, gates đề xuất và kết quả CỬA 1: `approved-do`, `approved-no-do` hoặc yêu cầu sửa.
 
 Khi phải dừng: thiếu nội dung bắt buộc, thiếu route, thiếu gates, không xác minh được nguồn duyệt, hoặc state lệch. Không ghi đè bản định hướng đã duyệt. Không tạo đơn.
 
@@ -40,14 +41,17 @@ Khi phải dừng: thiếu nội dung bắt buộc, thiếu route, thiếu gates
 
 1. Ghi ý định thô. Không diễn giải thành giải pháp.
 2. Đọc bối cảnh theo index của repo và hồ sơ. Không quét cả thư mục. Không hỏi điều đã đọc được.
-3. Đọc `factory-state.md` nếu đã có. Không suy trạng thái khi chưa có state.
+3. Đọc `factory-state.json` nếu đã có. Không suy trạng thái khi chưa có state.
 4. Viết tư vấn: hướng chọn, route, đánh đổi, rủi ro và câu hỏi còn mở.
-5. Viết bản định hướng theo `factory-direction-template.md`. Điền đủ 8 nội dung, route và gates.
-6. Ghi vào `direction.md` trong `artifact_root` tuyệt đối. Ghi `status: awaiting-user`.
-7. Kiểm đủ 9 mục bắt buộc và có gates. Thiếu thì bổ sung hoặc hỏi; không trình duyệt.
+5. Viết bản định hướng cho người đọc theo `factory-direction-template.md`. Điền đủ 8 nội dung.
+6. Ghi dữ liệu máy bằng script. Trong `artifact_root` tuyệt đối:
+   `python3 factory-scripts/factory-store.py direction init --artifact-root <abs> --name <slug> --route '<route>' --task-thread '<T-xxx / TH-yy>'`.
+   Script ghi `direction.json` với `status = awaiting-user`.
+7. Kiểm đủ 9 mục bắt buộc trong `direction.md` và route/gates trong `direction.json`. Thiếu thì bổ sung hoặc hỏi; không trình duyệt.
 8. Trình CỬA 1 theo §2 của workflow.
-9. Theo quyết định của người làm, ghi nhận vào `direction.md` trước:
-   - Yêu cầu sửa: cập nhật bản định hướng, ghi `awaiting-user`, trình lại.
-   - Duyệt không làm: ghi `approved-no-do`, dừng.
-   - Duyệt làm: ghi `approved-do`, thêm approval record của CỬA 1 (không có `session`), trả "tiếp: create-orders".
+9. Theo quyết định của người làm, ghi nhận bằng script:
+   - Yêu cầu sửa: cập nhật bản định hướng, trình lại; `direction.json` giữ `awaiting-user`.
+   - Duyệt không làm: `direction approve --decision approved-no-do ...`, dừng.
+   - Duyệt làm: `direction approve --decision approved-do --approved-by '<người làm>' --quote '<nguyên văn>' --at <ISO8601>`, trả "tiếp: create-orders".
+   Script ghi approval record, không có `session`. Không tự đặt `approved-do` khi không xác định được lời duyệt trực tiếp trong chat hiện tại.
 10. Ghi đầu ra và dừng. Không tạo đơn, không sinh `dispatch_ref`, không mở phiên.

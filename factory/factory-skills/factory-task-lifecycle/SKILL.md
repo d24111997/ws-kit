@@ -90,6 +90,6 @@ Máy móc đi kèm:
 - Không qua phase khi chưa có PASS từ subagent của phase đó.
 - Không bỏ phase vì "thay đổi nhỏ". Nếu triage NHỎ thì không dùng skill này.
 - Vùng nhạy cảm luôn TO: `auth`, credential/secret, payment, migration hoặc phá huỷ dữ liệu, hạ tầng.
-- Không tự ghi `Gates`. `factory-ori` soát evidence và ghi.
+- Không tự ghi `gates`. `factory-ori` soát evidence và ghi `gates` qua `factory-store.py state gate`.
 - Không chuyển lời giữa các phiên.
 - Không commit, không push, không thay đổi cấu hình máy.

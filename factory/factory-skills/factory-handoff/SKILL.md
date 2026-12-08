@@ -18,16 +18,16 @@ Dùng khi người làm nhắc Factory ORI mở **phiên riêng cho một Stage*
 
 1. **Đọc đầu vào.** Chỉ đọc nguồn đã duyệt cho một Stage mỗi lượt.
 
-   - **ARTIFACT_ROOT:** lấy `artifact_root` từ frontmatter `factory-state.md`. Giá trị phải tuyệt đối.
-   - **Order:** xác định `order` và file `order-*.md`. `Orders.file` phải khớp file đó.
-   - **Stage:** xác định stage của lượt này. Stage phải thuộc route và có đúng một hàng trong `Stages`.
-   - **Route:** đọc `Orders.route` và `route` trong frontmatter order. Nếu cả hai có giá trị, chúng phải khớp.
-   - **Agent:** lấy từ `agent_map[stage]`. Nếu `Stages.owner` khác agent đó, dừng.
-   - **Workspace:** dùng `Stages.workspace`. Nếu trống, dùng `Workspace dự kiến` ở §7 Repo của order. Nếu cả hai có giá trị, chúng phải khớp.
-   - **Gate:** dùng `Stages.gate`. Nếu trống, dùng gate quy định cho stage.
-   - **Gate owner:** dùng `Stages.gate_owner`. Nếu trống, dùng `gates[gate]`. Nếu cả hai có giá trị, chúng phải khớp.
-   - **Phụ thuộc:** đọc `depends_on` từ state hoặc order để kiểm C3.
-   - Lấy các trường còn lại cho C1 đến C8 từ hai file này.
+   - **ARTIFACT_ROOT:** lấy `artifact_root` từ `factory-state.json`. Giá trị phải tuyệt đối.
+   - **Order:** xác định `order` và file `order-<id>.json`. `orders[].file` phải khớp file đó.
+   - **Stage:** xác định stage của lượt này. Stage phải thuộc route và có đúng một hàng trong `stages`.
+   - **Route:** đọc `route` trong order JSON. State không có `route`; script kiểm `state.orders[].file` trùng đường dẫn order đã truyền.
+   - **Agent:** lấy từ `agent_map[stage]`. Nếu `stages[].owner` khác agent đó, dừng.
+   - **Workspace:** dùng `stages[].workspace`. Nếu trống, dùng `repo_map[stage].expected_workspace` của order. Nếu cả hai có giá trị, chúng phải khớp.
+   - **Gate:** suy từ stage. `stages[].gate` phải khớp.
+   - **Gate owner:** dùng `stages[].gate_owner`. Nếu trống, dùng `gate_owners[gate]`. Nếu cả hai có giá trị, chúng phải khớp.
+   - **Phụ thuộc:** đọc `depends_on` trong order JSON và trạng thái order trong state để kiểm C3.
+   - Các trường còn lại lấy từ order JSON, state JSON và `direction.json`.
 
    Ở bước này, không ghi state, không sinh `dispatch_ref`, không ghi Stage Brief và không mở phiên.
 
@@ -48,7 +48,7 @@ Dùng khi người làm nhắc Factory ORI mở **phiên riêng cho một Stage*
 
    ```bash
    python3 factory-skills/factory-handoff/factory-scripts/factory-handoff.py ref "<order-id>" "<stage>" \
-     --state "$ARTIFACT_ROOT/factory-state.md"
+     --state "$ARTIFACT_ROOT/factory-state.json"
    ```
 
    Lệnh trả về một `dispatch_ref` dạng chuỗi thuần. Đây là mã lượt bàn giao, không phải Session ID. Lệnh lỗi thì dừng.
@@ -57,8 +57,8 @@ Dùng khi người làm nhắc Factory ORI mở **phiên riêng cho một Stage*
 
    ```bash
    python3 factory-skills/factory-handoff/factory-scripts/factory-prepare-stage-brief-data.py \
-     --order-file "<absolute order-*.md>" \
-     --state-file "$ARTIFACT_ROOT/factory-state.md" \
+     --order-file "<absolute order-<id>.json>" \
+     --state-file "$ARTIFACT_ROOT/factory-state.json" \
      --order "<order-id>" \
      --stage "<stage>" \
      --dispatch-ref "<dispatch_ref>" \
@@ -99,12 +99,11 @@ Dùng khi người làm nhắc Factory ORI mở **phiên riêng cho một Stage*
    - Nhiều Session ID: `dispatch-ambiguous`, sang **bước 9**.
    - Thiếu ID, metadata lệch hoặc lỗi: sang **bước 9**.
 
-   8a. **Ghi trạng thái khi nhận `session-verified`.** Cập nhật `factory-state.md`:
+   8a. **Ghi trạng thái khi nhận `session-verified`.** Chạy `factory-store.py state handover`:
 
-   - Thêm dòng `Handover`.
-   - Lưu Session ID cho stage.
-   - Đặt stage `in-progress`.
-   - Tăng `revision` thêm 1.
+   - Script thêm hàng `handover`, lưu Session ID, workspace, `dispatch_ref`, `dispatch_mode`.
+   - Script đặt stage `in-progress`, `session_verified = true`, tăng `revision` 1.
+   - Truyền `--expect-revision` bằng `revision` đã đọc trước khi dispatch. Lệch thì dừng.
 
    Sau khi cập nhật, dừng.
 

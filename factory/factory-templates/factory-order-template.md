@@ -1,110 +1,79 @@
-# Đơn — `<order-id>`
+# Đơn — `<order-id>` (`order-<id>.json`)
 
 > Mẫu cho Factory. `factory-ori` tạo đơn sau khi người làm duyệt định hướng.
 > `<order-id>` khớp `^order-([0-9]{2})-[a-z0-9-]+$`, ví dụ `order-01-khoi-tao`.
-> Đơn là artifact trong `artifact_root`, đường dẫn tuyệt đối.
-> Frontmatter `status` là ảnh chụp lúc tạo. `factory-state.md` là bản chuẩn. ORI không sửa đơn sau khi tạo.
+> Dữ liệu máy nằm trong `<artifact_root>/order-<id>.json` (schema `factory-order/v1`). `order-<id>.md` là view tùy chọn cho người đọc; script không parse.
+> Order bất biến sau khi tạo. `factory-state.json` là bản chuẩn cho trạng thái sống.
 
-```yaml
----
-order: <order-id>
-direction: <artifact_root>/direction.md
-route: <GĐ1→GĐ2→GĐ3 | GĐ2→GĐ3 | GĐ1 | GĐ2 | GĐ3 | direct>
-status: draft
-depends_on: []
-supersedes: []
-gates:
-  ui: <người làm>
-  scenario: <người làm>
-  tech: factory-ori
-  direct: <người làm>
----
+## 1. Schema `factory-order/v1`
+
+```json
+{
+  "schema": "factory-order/v1",
+  "order": "order-01-khoi-tao",
+  "direction": "/abs/artifact_root/direction.md",
+  "direction_metadata": "/abs/artifact_root/direction.json",
+  "route": "GĐ1→GĐ2→GĐ3",
+  "objective": ["Dựng màn hình danh sách đơn hàng"],
+  "scope": ["Màn hình danh sách", "Bộ lọc trạng thái"],
+  "out_of_scope": ["API thanh toán"],
+  "acceptance_criteria": [
+    {"id": "AC1", "text": "Màn hình render danh sách"},
+    {"id": "AC2", "text": "Bộ lọc trả đúng kết quả"}
+  ],
+  "references": {
+    "ui_handover": ["/abs/artifact_root/ui-handover-orders.md"],
+    "scenario": ["/abs/scenario/SCN-ORDR-001-MAIN.md"],
+    "other": ["/abs/artifact_root/design.md"]
+  },
+  "repo_map": [
+    {"stage": "GĐ1", "repo": "fe", "repo_root": "/abs/fe", "expected_workspace": "/abs/fe"},
+    {"stage": "GĐ2", "repo": "docs", "repo_root": "/abs/docs", "expected_workspace": "/abs/docs"},
+    {"stage": "GĐ3", "repo": "fe", "repo_root": "/abs/fe", "expected_workspace": "/abs/fe"}
+  ],
+  "depends_on": [],
+  "supersedes": [],
+  "created_at": "2026-12-08T10:05:00+07:00"
+}
 ```
 
-## 1. Liên kết định hướng đã duyệt
+## 2. Trường và luật
 
-- Định hướng: `<artifact_root>/direction.md`
-- Quyết định duyệt: `<approved-do + route>`
-- Thời điểm duyệt: `<ISO8601>`
+| Trường | Luật |
+|---|---|
+| `order` | khớp `^order-([0-9]{2})-[a-z0-9-]+$` |
+| `direction` | đường dẫn tuyệt đối tới `direction.md` |
+| `direction_metadata` | đường dẫn tuyệt đối tới `direction.json` trong cùng thư mục |
+| `route` | dãy con liên tiếp của `direction.route`, giữ thứ tự |
+| `objective`, `scope` | mảng không rỗng, không placeholder |
+| `out_of_scope` | mảng, có thể rỗng |
+| `acceptance_criteria` | không rỗng; `id` duy nhất dạng `AC<n>`; `text` không rỗng, không placeholder |
+| `references` | khóa `ui_handover`, `scenario`, `other`; mọi đường dẫn tuyệt đối, không placeholder |
+| `repo_map` | đúng một hàng mỗi stage trong route; `repo_root` là directory tuyệt đối; `expected_workspace` tuyệt đối và nằm trong `repo_root` |
+| `depends_on` | id order, không self; target tồn tại và không chu trình do `state init` kiểm |
+| `supersedes` | id order hoặc rỗng |
+| `created_at` | ISO8601 có timezone |
 
-## 2. Mục tiêu
+Không có `status`, `gates`, `agent_map`, `stages`, `evidence` hay `payload_digest` trong order. Các trường đó thuộc State.
 
-- `<...>`
+## 3. Ghi đơn
 
-## 3. Phạm vi
+```bash
+python3 factory-scripts/factory-store.py order write --artifact-root <abs> \
+  --input <abs order JSON>
+python3 factory-scripts/factory-store.py order show --order-file <abs order JSON>
+```
 
-- `<...>`
+- Script kiểm `direction.json` là `approved-do` và route đơn nằm trong route đã duyệt.
+- File đích `<artifact_root>/order-<id>.json` chỉ được tạo mới.
+- File đã có mà nội dung khớp 1:1 thì no-op. Lệch thì `order-conflict`; không ghi đè, không sửa.
+- `state init` nhận từng `--order-file`. Không quét thư mục, không có registry trung tâm.
 
-## 4. Ngoài phạm vi
+## 4. View Markdown tùy chọn
 
-- `<...>`
+`order-<id>.md` chỉ để người đọc. Có thể chứa mục tiêu, phạm vi, AC, repo map và phụ thuộc. Không bắt buộc. Script không parse. Nếu view lệch JSON thì JSON là nguồn chuẩn.
 
-## 5. Kết quả / tiêu chí nghiệm thu
-
-- AC1: `<...>`
-- AC2: `<...>`
-
-## 6. Tham chiếu UI/scenario
-
-- UI handover: `<artifact_root>/ui-handover-<feature>.md`
-- Scenario: `<đường dẫn tuyệt đối tới bộ SCN>`
-- Khác: `<...>`
-
-Chỉ điền phần có thật theo route. Không tạo trước cửa tương ứng.
-
-## 7. Repo
-
-| Stage | Repo | Repo root | Workspace dự kiến |
-|---|---|---|---|
-| `<GĐ1/GĐ2/GĐ3/direct>` | `<tên repo>` | `<đường dẫn tuyệt đối>` | `<repo hoặc worktree của stage>` |
-
-ORI dùng `realpath` cho workspace và repo root của stage hiện tại. Workspace phải nằm trong root đó. Không dùng một root chung cho mọi stage.
-
-## 8. Phụ thuộc / thứ tự
-
-- `depends_on`: `<order-id...>` — trim, exact, không self, target tồn tại, không chu trình.
-- Chỉ bàn giao khi mọi phụ thuộc `done`.
-- Phụ thuộc `cancelled` thì đơn này `blocked: dependency-cancelled`.
-
-## 9. Route
-
-- Route của đơn: `<...>` — đoạn con của route định hướng đã duyệt, giữ thứ tự.
-- Stage: lấy từ route theo §14.
-
-## 10. Branch / base / worktree (Jack xác nhận)
-
-- Repo: `<như §7>`
-- Branch: `<factory-jack xác nhận>`
-- Base branch: `<factory-jack xác nhận>`
-- Worktree: `<có/không + đường dẫn — factory-jack xác nhận>`
-
-## 11. Bàn giao
-
-| Stage | Vai trò | Agent id | Gate | `gate_owner` | Workspace | `dispatch_ref` | `session_verified` | Session | Trạng thái |
-|---|---|---|---|---|---|---|---|---|---|
-| `<GĐ1/GĐ2/GĐ3/direct>` | `<factory-rei/factory-bard/factory-jack>` | `<id trong agent_map>` | `<ui/scenario/tech/direct>` | `<theo gates>` | `<theo §7>` | `<d-NN-stage_token-random8>` | `<true/false>` | `<session thật>` | `<pending...>` |
-
-Allowlist: GĐ1 dùng `factory-rei`; GĐ2 dùng `factory-bard`; GĐ3 và `direct` dùng `factory-jack`. Cấm `factory-ori` làm stage. Sai thì `blocked: agent-not-allowed`.
-
-`payload_digest` do ORI tính lại từ artifact không có approval fields, theo `factory-workflow.md` §5.1. Lệch thì `stale-evidence`.
-
-## 12. Chặn
-
-- Lý do: `<missing-info | dependency | dependency-cancelled | permission | agent-not-allowed | directory-not-allowed | unverified-report | missing-evidence | wrong-owner | gate-not-ready | stale-evidence | state-evidence-mismatch | duplicate-trigger | duplicate-dispatch | dispatch-ambiguous | session-unverified | dispatch-failed | session-not-ready | scope-change-rejected | manual-required>`
-- Chủ sở hữu: `<factory-ori | stage agent | người làm>`
-- Next check: `<điều kiện mở chặn>`
-- ORI không tự mở chặn. Phải có evidence hoặc người làm quyết.
-
-Gate `approved`: CỬA 1/2/3 dùng `self-attested`; GĐ3 TO dùng `lifecycle-gates`; GĐ3 NHỎ dùng `evidence-audit`; `direct` dùng `human-direct`.
-
-## 13. Kết thúc
-
-- Đơn `done` chỉ khi mọi stage bắt buộc `approved` và có evidence.
-- Stage `approved` không làm đơn `done` khi còn stage khác.
-- Đơn `cancelled` do người làm hoặc ORI quyết; ghi lý do.
-- Direction chỉ `closed` khi mọi đơn `done` hoặc `cancelled`. Chỉ ORI ghi.
-
-## 14. Stage theo route
+## 5. Stage theo route
 
 | Route | Stage | Gate | Evidence bắt buộc |
 |---|---|---|---|
@@ -115,4 +84,4 @@ Gate `approved`: CỬA 1/2/3 dùng `self-attested`; GĐ3 TO dùng `lifecycle-gat
 | `GĐ2` | GĐ2 | all-scenarios | chủ cửa duyệt tất cả scenario |
 | `direct` | direct | AC của đơn | người làm xác nhận AC |
 
-Stage có trạng thái `pending`, `in-progress`, `gate-waiting`, `approved`, `rejected`, `blocked`. Gate bị từ chối thì quay lại đúng stage.
+Allowlist: GĐ1 dùng `factory-rei`; GĐ2 dùng `factory-bard`; GĐ3 và `direct` dùng `factory-jack`. Cấm `factory-ori` làm stage. Sai thì `blocked: agent-not-allowed`.

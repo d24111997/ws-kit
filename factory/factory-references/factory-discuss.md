@@ -4,11 +4,11 @@
 
 ## Nguyên tắc
 
-1. Nạp context: `direction.md`, `factory-state.md`, `factory-evidence.json`, artifact và source code liên quan. Không quét cả repo.
+1. Nạp context: `direction.json`, `order-<id>.json`, `factory-state.json`, `factory-evidence.json`, artifact và source code liên quan. Không quét cả repo.
 2. Nêu dữ kiện đã biết. Không hỏi lại điều đọc được.
 3. Mỗi cụm có: dữ kiện, phân tích, câu hỏi, phương án `A/B/C/D`, đề xuất.
 4. Người làm trả lời trong chat.
-5. Ghi quyết định vào `direction.md` §7 hoặc `factory-evidence.json` mục `history`.
+5. Ghi quyết định vào `direction.json` (route, gates, approval) hoặc `factory-evidence.json` mục `history`.
 6. Không tự chốt. Không tự đóng câu hỏi.
 7. Không dùng comment ngoài làm bằng chứng duyệt.
 
@@ -25,7 +25,7 @@ Mỗi quyết định gồm:
 | `at` | ISO8601 |
 | `assurance` | Theo cửa: `self-attested`, `lifecycle-gates`, `evidence-audit` hoặc `human-direct` |
 
-Quyết định CỬA 1 nằm trong `direction.md`. Quyết định trong GĐ3 nằm ở `history` của `factory-evidence.json`.
+Quyết định CỬA 1 nằm trong `direction.json`. Quyết định trong GĐ3 nằm ở `history` của `factory-evidence.json`.
 
 ## Biên bản
 

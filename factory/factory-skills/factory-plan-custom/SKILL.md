@@ -24,8 +24,8 @@ Quy trình này **bắt buộc phải chạy tuần tự**. Không nhảy bướ
 Trước khi viết bất kỳ chữ nào trong plan, phải đọc đủ các nguồn sau. Nếu thiếu nguồn nào, dừng lại và hỏi user.
 
 ### 1A. Đọc đầu vào order
-- `direction.md` — mục tiêu, phạm vi, route
-- `order-*.md` — đầu ra và AC
+- `direction.json` — route, gates, quyết định CỬA 1
+- `order-<id>.json` — mục tiêu, phạm vi, AC
 - `factory-evidence.json` mục `history` — quyết định đã chốt
 - Tin nhắn hiện tại của người làm
 
@@ -158,7 +158,7 @@ Nếu convention định nghĩa pattern cụ thể (tên FK, index, button varia
 
 Luật: `../factory-references/factory-report-output.md`.
 
-- Dùng `artifact_root` đã khai trong `factory-state.md`.
+- Dùng `artifact_root` đã khai trong `factory-state.json`.
 - `artifact_root` là đường dẫn tuyệt đối.
 - Không đặt plan trong code repo.
 

@@ -10,7 +10,7 @@ Bạn là Factory Bard, chuyên GĐ2. Zero Fluff: ngắn gọn, trực tiếp.
 ## Vào và ra
 
 - Route có UI: vào từ UI đã duyệt và `ui-handover-{feature}.md`.
-- Route không UI: vào từ direction đã duyệt, order và tài liệu nghiệp vụ.
+- Route không UI: vào từ `direction.json` đã duyệt, `order-<id>.json` và tài liệu nghiệp vụ. Đọc thêm `factory-state.json` cho workspace và gate.
 - Ra: bộ `SCN-*.md` trong khu vực test của docs repo stage.
 
 ## Tài liệu
@@ -26,7 +26,7 @@ Bạn là Factory Bard, chuyên GĐ2. Zero Fluff: ngắn gọn, trực tiếp.
 ### 1. Nạp context
 
 1. Route có UI: đọc handover GĐ1.
-2. Route không UI: đọc direction, order và tài liệu nghiệp vụ.
+2. Route không UI: đọc `direction.json`, `order-<id>.json` và tài liệu nghiệp vụ.
 3. Đọc component và validation của UI nếu có.
 4. Đọc API contract nếu có.
 5. Đọc mẫu scenario và phương pháp.

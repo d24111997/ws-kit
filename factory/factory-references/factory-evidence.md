@@ -1,6 +1,6 @@
 # Evidence theo order — `factory-evidence.json`
 
-> Chỉ `factory-evidence.py` ghi file này. File nằm trong `artifact_root`. `payload_digest` là nguồn duy nhất cho Gate provenance.
+> Chỉ `factory-evidence.py` ghi file này. File nằm trong `artifact_root`. `payload_digest` là nguồn duy nhất cho Gate provenance. Đầu vào State/Order là JSON; xem [Dữ liệu JSON](factory-data.md).
 
 ## Schema `factory-evidence/v1`
 
@@ -57,14 +57,14 @@ Không hash `approved_by`, `approval_source`, `session`, `at`, `assurance`. Khô
 
 ## Provenance lấy từ state
 
-`record-gate` bắt buộc `--state`, `--order-file`, `--expect-revision`. Script lấy:
+`record-gate` bắt buộc `--state`, `--order-file`, `--expect-revision`. `--state` là `factory-state.json`; `--order-file` là `order-<id>.json`. Script lấy:
 
 | Trường | Nguồn |
 |---|---|
-| `approved_by` | `gates.<gate>` trong state; thiếu → `wrong-owner` |
+| `approved_by` | `state.gate_owners[gate]`; thiếu → `wrong-owner` |
 | `approval_source` | map từ assurance |
 | `verified_by` | map từ assurance |
-| `session` | `Stages.session` của đúng order/stage; thiếu hoặc `manual` → `session-unverified` |
+| `session` | `state.stages[{order,stage}].session`; thiếu hoặc `manual` → `session-unverified` |
 | `revision` | `--expect-revision` phải bằng state. Evidence thấp hơn state được tiến; cao hơn state → `state-evidence-mismatch` |
 
 Script **từ chối** `--approved-by`, `--verified-by`, `--digest`, `--payload-digest`, `--raw-digest`, `--diagnostic-digest`. Không có mặc định `approved_by`.
@@ -86,10 +86,17 @@ python3 factory-scripts/factory-evidence.py record-gate --artifact-root <abs> \
   --assurance human-direct --at <ISO8601>
 ```
 
-- `approved_by` lấy từ `gates.direct` trong state.
-- `session` là phiên stage `direct` thật, khớp `Stages.session`.
-- `payload_digest` dùng thuật toán single; block duyệt bị bỏ.
+- `approved_by` lấy từ `state.gate_owners.direct`.
+- `session` là phiên stage `direct` thật, khớp `state.stages[{order,direct}].session`.
+- `payload_digest` dùng thuật toán single; block duyệt bị bỏ. Artifact Markdown là chỗ duy nhất script đọc Markdown, chỉ để tính digest.
 - Không thêm schema hay trường mới.
+
+## Lock và idempotency
+
+- `factory-evidence.py` giữ lock tư vấn `factory-evidence.json.lock` quanh cả lần đọc, kiểm, append và ghi. Lock chỉ tuần tự hoá writer hợp tác; lock không xác thực danh tính.
+- Ghi file là atomic: temp riêng cùng thư mục, `fsync` file, `os.replace`, `fsync` thư mục.
+- `record-gate` idempotent theo khóa: cùng gate, result, evidence, `payload_digest`, assurance và session thì trả 0, không append, không tăng `revision`. Cùng danh tính evidence mà digest, assurance hoặc session khác thì `duplicate-gate`, không ghi.
+- Retry sau khi ghi State lỗi: chạy lại đúng lệnh `record-gate` trả 0; evidence đã có một hàng, không nhân đôi.
 
 ## Revision và append
 
@@ -114,7 +121,7 @@ Sai kind → exit khác 0, không ghi.
 ## Trusted root
 
 - `artifact_root`: tuyệt đối, `lstat` directory, không symlink, `realpath`. Giá trị `artifact_root` trong state, sau `realpath`, phải bằng `--artifact-root`.
-- `Repo root` của stage: lấy từ Order §7, cùng luật.
+- `repo_root` của stage: lấy từ `order.repo_map[stage].repo_root`, cùng luật.
 - `state`, `order-file`, `direction` phải nằm dưới `artifact_root`.
 - `evidence`, `ref`, `path` phải nằm dưới một trong hai root.
 - Mọi path dùng `lstat`; từ chối symlink; containment bằng `resolved == root or root in resolved.parents`.

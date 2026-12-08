@@ -22,14 +22,14 @@ Thiếu file thì dừng và báo người làm.
 
 ## Đầu vào
 
-- `direction.md`, `factory-state.md`, `factory-evidence.json` nếu có.
+- `direction.json`, `order-<id>.json`, `factory-state.json`, `factory-evidence.json` nếu có.
 - Artifact và source code liên quan.
 - Câu hỏi hoặc phản hồi của người làm.
 
 ## Đầu ra
 
 - Cụm câu hỏi có dữ kiện, phân tích, phương án `A/B/C/D`, đề xuất.
-- Quyết định đã ghi vào `direction.md` §7 hoặc `factory-evidence.json` mục `history`.
+- Quyết định đã ghi vào `direction.json` hoặc `factory-evidence.json` mục `history`.
 - Biên bản `factory-discuss-<n>.md` nếu người làm muốn lưu.
 
 Khi phải dừng: thiếu context, không xác định được người trả lời, hoặc người làm chưa trả lời.

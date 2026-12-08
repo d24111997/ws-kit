@@ -4,7 +4,7 @@
 
 ## Cách ghi
 
-Chạy trong folder artifact của task. Đường dẫn lấy từ `artifact_root` trong `factory-state.md`.
+Chạy trong folder artifact của task. Đường dẫn lấy từ `artifact_root` trong `factory-state.json`.
 
 ```bash
 plan_dir="<artifact_root>"
