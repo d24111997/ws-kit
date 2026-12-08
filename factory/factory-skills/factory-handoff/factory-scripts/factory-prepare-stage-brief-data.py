@@ -107,6 +107,16 @@ def text(value, label: str) -> str:
     return value
 
 
+def channel_value(state: dict, key: str) -> str:
+    channels = state.get("channels")
+    require(isinstance(channels, dict), "state.channels phải là object")
+    value = channels.get(key)
+    require(isinstance(value, str) and value.strip() != "",
+            f"state.channels.{key} không được rỗng")
+    require(not PLACEHOLDER_RE.search(value), f"state.channels.{key} còn placeholder")
+    return value.strip()
+
+
 def route_stages(value, label: str) -> list:
     require(isinstance(value, str) and value.strip() != "", f"{label} không được rỗng")
     parts = [item.strip() for item in value.split("→")]
@@ -144,6 +154,8 @@ def build_data(args) -> dict[str, str]:
     state_path = lstat_regular(args.state_file, "state")
     order = read_json(order_path, "order", ORDER_SCHEMA)
     state = read_json(state_path, "state", STATE_SCHEMA)
+    exchange_channel = channel_value(state, "exchange")
+    approval_channel = channel_value(state, "approval")
 
     require(order.get("order") == args.order, "order JSON không khớp --order")
     require(order_path.stem == args.order, "tên file order không khớp order id")
@@ -279,6 +291,8 @@ def build_data(args) -> dict[str, str]:
         "route": order["route"],
         "gate": gate,
         "gate_owner": gate_owner,
+        "exchange_channel": exchange_channel,
+        "approval_channel": approval_channel,
         "agent": agent,
         "workspace": str(workspace_path),
         "state": str(state_path),

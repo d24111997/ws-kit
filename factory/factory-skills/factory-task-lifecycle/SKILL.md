@@ -37,7 +37,7 @@ Máy móc đi kèm:
 ### 2. DISCUSS
 
 - Chỉ chạy khi còn câu hỏi chưa chốt.
-- Dùng `factory-discuss`. Ghi quyết định vào `history`.
+- Hỏi qua kênh trao đổi do tầng gọi cấp. Ghi quyết định vào `history`.
 - Chờ người làm trả lời. Không tự chốt.
 
 ### 3. PLAN
@@ -46,7 +46,7 @@ Máy móc đi kèm:
 - Spawn `factory-planner`. Prompt ghi rõ: đọc plan-context, theo `factory-plan-custom`, ghi `plan.md` trong `artifact_root`.
 - Kiểm plan đúng mẫu: đủ 8 mục (bối cảnh, yêu cầu, kiến trúc và mapping, logic chi tiết, slice, cách verify, rủi ro, ADR candidate).
 - Plan sai mẫu thì resume factory-planner để làm lại.
-- Người làm duyệt plan. Ghi `plan-approved` vào `history` kèm quote và `at`.
+- Người làm duyệt plan qua kênh duyệt do tầng gọi cấp. Ghi `plan-approved` vào `history` kèm quote và `at`.
 
 ### 4. BUILD
 

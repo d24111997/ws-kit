@@ -94,6 +94,7 @@ def write_fixture(tmp):
                       "GĐ3": "factory-jack", "direct": "factory-jack"},
         "gate_owners": {"ui": "người làm", "scenario": "người làm",
                         "tech": "factory-ori", "direct": "người làm"},
+        "channels": {"exchange": "session-chat", "approval": "session-chat"},
         "revision": 1,
         "updated_at": AT,
         "orders": [{
@@ -162,6 +163,8 @@ class PrepareStageBriefDataTest(unittest.TestCase):
             self.assertEqual(data["route"], "GĐ1→GĐ2→GĐ3")
             self.assertEqual(data["gate"], "ui")
             self.assertEqual(data["gate_owner"], "người làm")
+            self.assertEqual(data["exchange_channel"], "session-chat")
+            self.assertEqual(data["approval_channel"], "session-chat")
             self.assertEqual(data["agent"], "factory-rei")
             self.assertEqual(data["workspace"], str(paths["fe"].resolve()))
             self.assertEqual(data["state"], str(paths["state"].resolve()))
@@ -179,6 +182,49 @@ class PrepareStageBriefDataTest(unittest.TestCase):
                 f"{paths['artifacts'].resolve()}/design.md",
             )
             self.assertNotIn("KHÔNG được đọc", json.dumps(data, ensure_ascii=False))
+
+    def test_refuses_state_without_channels(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = write_fixture(tmp)
+            state = load(paths["state"])
+            del state["channels"]
+            dump(paths["state"], state)
+            proc = run_prepare(paths)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("channels", proc.stderr.decode())
+            self.assertEqual(
+                [p.name for p in paths["artifacts"].glob("stage-brief-data-*")], []
+            )
+
+    def test_refuses_channels_missing_a_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = write_fixture(tmp)
+            state = load(paths["state"])
+            del state["channels"]["approval"]
+            dump(paths["state"], state)
+            proc = run_prepare(paths)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("channels", proc.stderr.decode())
+
+    def test_refuses_empty_channel_value(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = write_fixture(tmp)
+            state = load(paths["state"])
+            state["channels"]["exchange"] = "   "
+            dump(paths["state"], state)
+            proc = run_prepare(paths)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("channels", proc.stderr.decode())
+
+    def test_refuses_placeholder_channel_value(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = write_fixture(tmp)
+            state = load(paths["state"])
+            state["channels"]["approval"] = "<kênh duyệt>"
+            dump(paths["state"], state)
+            proc = run_prepare(paths)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("channels", proc.stderr.decode())
 
     def test_refuses_direction_not_approved_do(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -430,6 +476,8 @@ class PrepareStageBriefDataTest(unittest.TestCase):
             text = draft.read_text(encoding="utf-8")
             self.assertIn("task_thread: T-237 / TH-82", text)
             self.assertIn("scope: Chỉ màn hình chính; Không đổi API", text)
+            self.assertIn("exchange_channel: session-chat", text)
+            self.assertIn("approval_channel: session-chat", text)
 
 
 if __name__ == "__main__":

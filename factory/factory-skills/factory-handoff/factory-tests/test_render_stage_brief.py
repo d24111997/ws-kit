@@ -22,6 +22,8 @@ DATA = {
     "route": "GĐ1→GĐ2→GĐ3",
     "gate": "ui",
     "gate_owner": "người làm",
+    "exchange_channel": "session-chat",
+    "approval_channel": "session-chat",
     "agent": "factory-rei",
     "workspace": "/tmp/factory-workspaces/t237-fe",
     "state": "/tmp/factory-artifacts/t237/factory-state.md",
@@ -68,7 +70,7 @@ class RenderStageBriefTest(unittest.TestCase):
             for key in (
                 "artifact_root", "order", "stage", "dispatch_ref", "route",
                 "agent", "workspace", "state", "direction", "order_file",
-                "scope", "done_when",
+                "scope", "done_when", "exchange_channel", "approval_channel",
             ):
                 self.assertIn(f"{key}: {DATA[key]}", text)
             self.assertIn("gate: ui", text)

@@ -49,7 +49,8 @@ Luật:
 - `status`: `draft`, `awaiting-user`, `approved-do`, `approved-no-do`.
 - `route`: stage nối bằng `→`, không trùng stage. `direct` đứng một mình.
 - `gate_owners`: đủ bốn khóa khi `approved-do`. `tech` là `factory-ori`.
-- `approval`: chỉ có khi đã duyệt. Gồm `decision`, `quote`, `source = direct-session`, `channel = factory-chat`, `assurance = self-attested`, `approved_by`, `at`. Không có `session`.
+- `approval`: chỉ có khi đã duyệt. Gồm `decision`, `quote`, `source = direct-session`, `channel` (nhãn kênh duyệt do tầng gọi khai), `assurance = self-attested`, `approved_by`, `at`. Không có `session`.
+- `approval.channel`: bắt buộc; là nhãn kênh duyệt; trim; 1..128 ký tự; không ký tự điều khiển; không allowlist; không cấp quyền; không chọn kênh trao đổi. Bản ghi đã duyệt cũ có `factory-chat` vẫn đọc được; bản ghi đã duyệt thiếu `channel` bị từ chối, không có giá trị mặc định.
 - Sau `approved-do`, `direction.json` bất biến. `direction_status` sống trong State.
 - `direction.md` là bản biên tập cho người đọc. Không script nào parse file này.
 
@@ -60,7 +61,7 @@ python3 factory-scripts/factory-store.py direction init --artifact-root <abs> \
   --name <slug> --route 'GĐ1→GĐ2→GĐ3' --task-thread '<T-xxx / TH-yy>'
 python3 factory-scripts/factory-store.py direction approve --artifact-root <abs> \
   --decision approved-do --approved-by '<người làm>' --quote '<nguyên văn>' \
-  --at <ISO8601> [--expected-sha256 <hex>]
+  --at <ISO8601> --channel '<nhãn kênh duyệt do tầng gọi khai>' [--expected-sha256 <hex>]
 python3 factory-scripts/factory-store.py direction show --artifact-root <abs>
 ```
 
@@ -137,6 +138,7 @@ Giữ sáu bảng: `orders`, `stages`, `handover`, `blocked`, `gates`, `changes`
     "ui": "người làm", "scenario": "người làm",
     "tech": "factory-ori", "direct": "người làm"
   },
+  "channels": {"exchange": "session-chat", "approval": "session-chat"},
   "revision": 1,
   "updated_at": "2026-12-08T10:10:00+07:00",
   "orders": [
@@ -182,6 +184,7 @@ Luật:
 - `stages`: đúng một hàng cho mỗi stage trong route của từng order. Giữ trạng thái, owner, session, workspace, dispatch, gate, gate owner.
 - `gate` suy từ stage: `GĐ1 → ui`, `GĐ2 → scenario`, `GĐ3 → tech`, `direct → direct`.
 - `gate_owners` là nguồn chuẩn cho chủ cửa hiện hành.
+- `channels`: `exchange` và `approval` là nhãn kênh trao đổi và kênh duyệt do State khai. `state init` ghi mặc định `session-chat` cho cả hai. Không xác thực và không cấp quyền. State cũ thiếu `channels` vẫn đọc được; nếu có thì phải là object với hai trường string không rỗng.
 - `gates`: bảng Gate rút gọn, nguồn chuẩn cho transition. Gồm `order`, `stage`, `gate`, `result`, `evidence`, `payload_digest`, `revision`, `at`. Assurance, owner, session và provenance nằm trong evidence JSON.
 - `handover`, `blocked`, `gates`, `changes` append-only. Không sửa hàng cũ.
 - `direction_status`: `ordered`, `closed`. Chỉ `ordered → closed`.
@@ -302,6 +305,7 @@ Thứ tự ghi State: đọc `revision`, so `--expect-revision`, lấy lock, đ�
 9. `artifacts`: lọc `order.references` theo stage. GĐ1 `ui_handover + other`; GĐ2 `scenario + other`; GĐ3/direct `ui_handover + scenario + other`. Đường dẫn tuyệt đối, `realpath` trong `artifact_root` hoặc `repo_root`.
 10. `task_thread` từ `direction.task_thread`; `scope = "; ".join(order.scope)`; `done_when = "; ".join(f"{ac.id}: {ac.text}")`; `context` từ `order.objective`.
     Script kiểm `order_path.stem == order id` và `realpath(--order-file) == realpath(state.orders[].file)`; lệch thì dừng.
+11. `exchange_channel` và `approval_channel` lấy từ `state.channels`. Thiếu, sai kiểu, rỗng hoặc placeholder thì dừng.
 
 `factory-handoff.py ref` đọc `factory-state.json` và kiểm `dispatch_ref` chưa có trong `stages` và `handover`.
 

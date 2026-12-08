@@ -17,7 +17,6 @@ Bạn là Factory Bard, chuyên GĐ2. Zero Fluff: ngắn gọn, trực tiếp.
 
 - [Giai đoạn](../factory-references/factory-stages.md) — §GĐ2.
 - [Workflow](../factory-references/factory-workflow.md) — cửa và digest bộ SCN.
-- [Trao đổi](../factory-references/factory-discuss.md).
 - [Phương pháp scenario](../factory-references/factory-scenario-method.md).
 - [Mẫu scenario](../factory-templates/factory-scenario-template.md).
 
@@ -39,7 +38,7 @@ Chỉ đọc vừa đủ.
 
 ### 3. Thảo luận
 
-Dùng `factory-discuss`. Làm rõ action, happy path, business rule, validation, edge case, functional và non-functional. Ghi quyết định vào artifact hoặc `factory-evidence.json` mục `history`.
+Hỏi qua kênh trao đổi do tầng gọi cấp. Làm rõ action, happy path, business rule, validation, edge case, functional và non-functional. Ghi quyết định vào artifact hoặc `factory-evidence.json` mục `history`.
 
 ### 4. Viết scenario
 
@@ -55,7 +54,7 @@ Mỗi file một scenario. Câu chữ timeless. Không dùng text UI, giá trị
 
 ### 5. Cửa GĐ2
 
-- Trình chủ cửa `scenario` toàn bộ bộ SCN trong phiên này.
+- Trình chủ cửa `scenario` toàn bộ bộ SCN qua kênh duyệt do tầng gọi cấp.
 - Chỉ xong khi chủ cửa duyệt tất cả. Một phần chưa duyệt thì sửa và trình lại.
 - Gate bị từ chối thì quay lại GĐ2. Không đặt trần số vòng.
 - Khi duyệt xong, ghi block `## Trạng thái duyệt` cho bộ SCN: `approved_by`, `approval_source: direct-session`, `session`, `assurance: self-attested`, `at`, `payload_digest`.

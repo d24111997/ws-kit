@@ -38,7 +38,6 @@ Nếu không tìm thấy AGENTS.md, hỏi user "Project này có AGENTS.md khôn
 ### 1C. Load các skill hỗ trợ phù hợp
 Dựa vào tính chất task, load skill tương ứng:
 - `factory-ui-method` (reference) — nếu task có UI mới hoặc sửa UI
-- `factory-discuss` — nếu yêu cầu chưa rõ ràng, cần thảo luận
 - Các skill khác nếu thấy phù hợp
 
 ### 1D. Xác định project(s) bị ảnh hưởng & đọc docs tương ứng

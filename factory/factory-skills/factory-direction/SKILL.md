@@ -35,7 +35,7 @@ Thiếu file thì dừng và báo người làm.
 - `direction.md` đủ 8 nội dung cho người đọc.
 - `direction.json` có route, gates đề xuất và kết quả CỬA 1: `approved-do`, `approved-no-do` hoặc yêu cầu sửa.
 
-Khi phải dừng: thiếu nội dung bắt buộc, thiếu route, thiếu gates, không xác minh được nguồn duyệt, hoặc state lệch. Không ghi đè bản định hướng đã duyệt. Không tạo đơn.
+Khi phải dừng: thiếu nội dung bắt buộc, thiếu route, thiếu gates, thiếu kênh trao đổi hoặc kênh duyệt do tầng gọi cấp, không xác minh được nguồn duyệt, hoặc state lệch. Không ghi đè bản định hướng đã duyệt. Không tạo đơn.
 
 ## Các bước
 
@@ -51,7 +51,7 @@ Khi phải dừng: thiếu nội dung bắt buộc, thiếu route, thiếu gates
 8. Trình CỬA 1 theo §2 của workflow.
 9. Theo quyết định của người làm, ghi nhận bằng script:
    - Yêu cầu sửa: cập nhật bản định hướng, trình lại; `direction.json` giữ `awaiting-user`.
-   - Duyệt không làm: `direction approve --decision approved-no-do ...`, dừng.
-   - Duyệt làm: `direction approve --decision approved-do --approved-by '<người làm>' --quote '<nguyên văn>' --at <ISO8601>`, trả "tiếp: create-orders".
-   Script ghi approval record, không có `session`. Không tự đặt `approved-do` khi không xác định được lời duyệt trực tiếp trong chat hiện tại.
+   - Duyệt không làm: `direction approve --decision approved-no-do --approved-by '<người làm>' --quote '<nguyên văn>' --at <ISO8601> --channel '<nhãn kênh duyệt do tầng gọi khai>'`, dừng.
+   - Duyệt làm: `direction approve --decision approved-do --approved-by '<người làm>' --quote '<nguyên văn>' --at <ISO8601> --channel '<nhãn kênh duyệt do tầng gọi khai>'`, trả "tiếp: create-orders".
+   Nhãn kênh là metadata mờ để tra cứu. Thiếu nhãn thì dừng, không tự đặt. Script ghi approval record, không có `session`. Không tự đặt `approved-do` khi không xác định được lời duyệt qua kênh duyệt do tầng gọi cấp.
 10. Ghi đầu ra và dừng. Không tạo đơn, không sinh `dispatch_ref`, không mở phiên.

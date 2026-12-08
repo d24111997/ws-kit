@@ -34,13 +34,15 @@ GĐ4 (Test Docs) và GĐ5 (E2E) nằm ngoài gói. Gói không mô tả hai giai
 
 `artifact_root` là đường dẫn tuyệt đối do state khai. Không đặt artifact của task trong code repo.
 
+Stage Brief có `exchange_channel` và `approval_channel` lấy từ `state.channels`. Agent stage đọc hai trường này để biết kênh trao đổi và kênh duyệt; thiếu thì dừng.
+
 ## GĐ1 — UI
 
 **Vào:** order có GĐ1, direction đã duyệt, repo và design system của stage.
 **Ra:** UI đã duyệt và `ui-handover-{feature}.md`.
 
 1. Đọc `factory-context-loading.md`, đọc design system và component có sẵn.
-2. Thảo luận theo `factory-discuss`. Ghi quyết định vào artifact hoặc `factory-evidence.json` mục `history`.
+2. Trao đổi với chủ cửa qua kênh trao đổi do tầng gọi cấp. Ghi quyết định vào artifact hoặc `factory-evidence.json` mục `history`.
 3. Mô tả layout bằng text có cấu trúc. Chờ chủ cửa phản hồi trước khi code.
 4. Code mock bằng đúng stack của repo. Dùng mock data, không gọi API thật.
 5. Mời chủ cửa xem trực tiếp. Sửa theo phản hồi.
@@ -56,9 +58,9 @@ Không dùng API thật. Không code backend. Không commit khi chưa được y
 
 1. Đọc handover hoặc direction, source UI, API contract nếu có.
 2. Rà feature bị ảnh hưởng trong khu vực test của docs repo.
-3. Thảo luận theo `factory-discuss`.
+3. Trao đổi với chủ cửa qua kênh trao đổi do tầng gọi cấp.
 4. Viết scenario theo `factory-scenario-method.md` và `factory-scenario-template.md`. Mỗi file một scenario. Câu chữ timeless.
-5. Trình chủ cửa toàn bộ bộ scenario trong phiên này. Chỉ xong khi chủ cửa duyệt tất cả.
+5. Trình chủ cửa toàn bộ bộ scenario qua kênh duyệt do tầng gọi cấp. Chỉ xong khi chủ cửa duyệt tất cả.
 6. Ghi block `## Trạng thái duyệt` cho bộ SCN. Digest theo thuật toán bộ SCN trong `factory-workflow.md` §5.1.
 
 Không code. Không đề xuất implementation detail. Không tạo test plan hay validation matrix.

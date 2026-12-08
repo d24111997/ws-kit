@@ -52,7 +52,8 @@ class StoreCase(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         return json.loads((self.root / "direction.json").read_text())
 
-    def approve(self, decision="approved-do", quote="Duyệt hướng này", **extra):
+    def approve(self, decision="approved-do", quote="Duyệt hướng này",
+                channel="phiên-chat-hiện-tại", **extra):
         return run(
             "direction", "approve",
             "--artifact-root", self.root,
@@ -60,11 +61,34 @@ class StoreCase(unittest.TestCase):
             "--approved-by", "người làm",
             "--quote", quote,
             "--at", AT,
+            "--channel", channel,
             *extra,
         )
 
     def direction(self):
         return json.loads((self.root / "direction.json").read_text())
+
+    def write_approved_direction(self, **approval_over):
+        self.init_direction()
+        data = self.direction()
+        approval = {
+            "decision": "approved-do",
+            "quote": "Duyệt hướng này",
+            "source": "direct-session",
+            "channel": "factory-chat",
+            "assurance": "self-attested",
+            "approved_by": "người làm",
+            "at": AT,
+        }
+        approval.update(approval_over)
+        for key in [key for key, value in approval.items() if value is None]:
+            del approval[key]
+        data["status"] = "approved-do"
+        data["approval"] = approval
+        (self.root / "direction.json").write_text(
+            json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        return data
 
     def order_doc(self, **over):
         doc = {
@@ -219,7 +243,7 @@ class DirectionTest(StoreCase):
         self.assertEqual(approval["decision"], "approved-do")
         self.assertEqual(approval["quote"], "Duyệt hướng này")
         self.assertEqual(approval["source"], "direct-session")
-        self.assertEqual(approval["channel"], "factory-chat")
+        self.assertEqual(approval["channel"], "phiên-chat-hiện-tại")
         self.assertEqual(approval["assurance"], "self-attested")
         self.assertEqual(approval["approved_by"], "người làm")
         self.assertEqual(approval["at"], AT)
@@ -240,6 +264,70 @@ class DirectionTest(StoreCase):
         self.assertIn("approval-invalid", proc.stderr)
         self.assertIsNone(self.direction()["approval"])
 
+    def test_approve_requires_channel_label(self):
+        self.init_direction()
+        raw = (self.root / "direction.json").read_bytes()
+        proc = run(
+            "direction", "approve", "--artifact-root", self.root,
+            "--decision", "approved-do", "--approved-by", "người làm",
+            "--quote", "Duyệt hướng này", "--at", AT,
+        )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("approval-invalid", proc.stderr)
+        self.assertEqual((self.root / "direction.json").read_bytes(), raw)
+        self.assertIsNone(self.direction()["approval"])
+
+    def test_approve_stores_caller_channel_label(self):
+        self.init_direction()
+        proc = self.approve(channel="Telegram")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        approval = self.direction()["approval"]
+        self.assertEqual(approval["channel"], "Telegram")
+        self.assertNotIn("session", approval)
+        self.assertNotIn("verified_by", approval)
+
+    def test_approve_trims_channel_and_keeps_case(self):
+        self.init_direction()
+        proc = self.approve(channel="  Telegram • nhóm  ")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(self.direction()["approval"]["channel"], "Telegram • nhóm")
+
+    def test_approve_rejects_blank_channel(self):
+        self.init_direction()
+        raw = (self.root / "direction.json").read_bytes()
+        proc = self.approve(channel="   ")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("approval-invalid", proc.stderr)
+        self.assertIsNone(self.direction()["approval"])
+        self.assertEqual((self.root / "direction.json").read_bytes(), raw)
+
+    def test_approve_rejects_channel_with_control_character(self):
+        self.init_direction()
+        proc = self.approve(channel="chat\nfactory")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("approval-invalid", proc.stderr)
+        self.assertIsNone(self.direction()["approval"])
+
+    def test_approve_rejects_placeholder_channel(self):
+        self.init_direction()
+        proc = self.approve(channel="<nhãn kênh do tầng gọi khai>")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("approval-invalid", proc.stderr)
+        self.assertIsNone(self.direction()["approval"])
+
+    def test_approve_rejects_channel_longer_than_128(self):
+        self.init_direction()
+        proc = self.approve(channel="k" * 129)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("approval-invalid", proc.stderr)
+        self.assertIsNone(self.direction()["approval"])
+
+    def test_approve_accepts_channel_at_max_length(self):
+        self.init_direction()
+        proc = self.approve(channel="k" * 128)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(len(self.direction()["approval"]["channel"]), 128)
+
     def test_approve_honours_expected_sha256(self):
         self.init_direction()
         raw = (self.root / "direction.json").read_bytes()
@@ -247,7 +335,8 @@ class DirectionTest(StoreCase):
         bad = run(
             "direction", "approve", "--artifact-root", self.root,
             "--decision", "approved-do", "--approved-by", "người làm",
-            "--quote", "ok", "--at", AT, "--expected-sha256", "0" * 64,
+            "--quote", "ok", "--at", AT, "--channel", "phiên-chat-hiện-tại",
+            "--expected-sha256", "0" * 64,
         )
         self.assertNotEqual(bad.returncode, 0)
         self.assertIn("stale-direction", bad.stderr)
@@ -255,10 +344,29 @@ class DirectionTest(StoreCase):
         ok = run(
             "direction", "approve", "--artifact-root", self.root,
             "--decision", "approved-do", "--approved-by", "người làm",
-            "--quote", "ok", "--at", AT, "--expected-sha256", good,
+            "--quote", "ok", "--at", AT, "--channel", "phiên-chat-hiện-tại",
+            "--expected-sha256", good,
         )
         self.assertEqual(ok.returncode, 0, ok.stderr)
         self.assertEqual(self.direction()["status"], "approved-do")
+
+    def test_show_accepts_approved_record_with_legacy_channel(self):
+        self.write_approved_direction(channel="factory-chat")
+        proc = run("direction", "show", "--artifact-root", self.root)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout)["approval"]["channel"], "factory-chat")
+
+    def test_show_rejects_approved_record_without_channel(self):
+        self.write_approved_direction(channel=None)
+        proc = run("direction", "show", "--artifact-root", self.root)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("approval-invalid", proc.stderr)
+
+    def test_show_rejects_approved_record_with_blank_channel(self):
+        self.write_approved_direction(channel="   ")
+        proc = run("direction", "show", "--artifact-root", self.root)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("approval-invalid", proc.stderr)
 
     def test_show_prints_json(self):
         self.init_direction()
@@ -423,6 +531,38 @@ class StateTest(StoreCase):
         self.assertEqual(len(data["stages"]), 3)
         self.assertTrue(all(row["status"] == "pending" for row in data["stages"]))
         self.assertEqual([row["stage"] for row in data["stages"]], ["GĐ1", "GĐ2", "GĐ3"])
+        self.assertEqual(
+            data["channels"],
+            {"exchange": "session-chat", "approval": "session-chat"},
+        )
+
+    def test_show_reads_state_without_channels(self):
+        self.assertEqual(self.init_state().returncode, 0)
+        data = self.state()
+        del data["channels"]
+        (self.root / "factory-state.json").write_text(
+            json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        proc = run("state", "show", "--artifact-root", self.root)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def test_show_rejects_malformed_channels(self):
+        self.assertEqual(self.init_state().returncode, 0)
+        malformed = (
+            None,
+            "chat",
+            {},
+            {"exchange": "session-chat"},
+            {"exchange": "", "approval": "session-chat"},
+            {"exchange": "session-chat", "approval": 5},
+        )
+        for bad in malformed:
+            data = self.state()
+            data["channels"] = bad
+            (self.root / "factory-state.json").write_text(
+                json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            proc = run("state", "show", "--artifact-root", self.root)
+            self.assertNotEqual(proc.returncode, 0, bad)
+            self.assertIn("channels", proc.stderr)
 
     def test_init_refuses_when_state_exists(self):
         self.assertEqual(self.init_state().returncode, 0)

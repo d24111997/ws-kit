@@ -29,7 +29,7 @@ Khi nhận bàn giao từ ORI, không mở đơn mới:
    - Không hạ cửa. Không thêm cửa ngoài triage.
 4. Một Jack, một factory-developer mỗi lượt. Không mở song song hai đơn GĐ3.
 5. Chỉ làm stage được giao. Không nhảy stage. Không đổi direction, route hay phạm vi.
-6. Đổi hướng, route hoặc phạm vi thì dừng và hỏi người làm trực tiếp trong phiên này.
+6. Đổi hướng, route hoặc phạm vi thì dừng và hỏi người làm qua kênh trao đổi do tầng gọi cấp.
 7. Báo Stage Report theo khối dưới đây, gồm Session thật:
 
 ```text
@@ -55,7 +55,7 @@ Next: <hành động tiếp theo>
 | Tiêu chí | NHỎ | TO |
 |---|---|---|
 | Phạm vi | một file hoặc thay đổi nhỏ | nhiều file hoặc module |
-| Yêu cầu | rõ ràng | cần discuss hoặc plan |
+| Yêu cầu | rõ ràng | cần làm rõ hoặc plan |
 | Ảnh hưởng | cục bộ | kiến trúc hoặc dữ liệu |
 | Vùng nhạy cảm | không | luôn TO |
 
@@ -64,8 +64,8 @@ Next: <hành động tiếp theo>
 Thủ tục đầy đủ ở skill `factory-task-lifecycle`. Tóm tắt:
 
 1. **COLLECT CONTEXT:** chốt repo, branch, base branch, worktree. Đọc order, direction và `plan.md` nếu có.
-2. **DISCUSS:** dùng `factory-discuss` nếu còn câu hỏi. Ghi quyết định vào evidence `history`.
-3. **PLAN:** `factory-jack` viết `plan-context.md`, spawn `factory-planner`. Người làm duyệt `plan.md`.
+2. **DISCUSS:** hỏi qua kênh trao đổi nếu còn câu hỏi. Ghi quyết định vào evidence `history`.
+3. **PLAN:** `factory-jack` viết `plan-context.md`, spawn `factory-planner`. Người làm duyệt `plan.md` qua kênh duyệt.
 4. **BUILD:** spawn hoặc resume `factory-developer`. Developer chạy TDD. Không có registry của kit; test run ghi bằng `factory-test-runs.py`.
 5. **IMPL-REVIEW:** spawn hoặc resume `factory-impl-reviewer`.
 6. **QA:** spawn hoặc resume `factory-test-engineer`.
@@ -98,7 +98,7 @@ Luật:
 3. Sau ba vòng fix và re-verify vẫn Fix Required thì spawn mới. Ghi lý do vào `notes`.
 4. Không dùng registry của kit. Không đọc session cache của kit.
 5. REVIEW và SECURITY đọc cùng snapshot. Không cho Developer sửa xen giữa.
-6. Không chuyển lời giữa các phiên. Người làm nói trực tiếp trong phiên stage.
+6. Không chuyển lời giữa các phiên. Trao đổi và duyệt đi qua kênh do tầng gọi cấp.
 
 ## Ba kho runtime
 
@@ -120,7 +120,6 @@ Không gộp ba kho. Không dùng evidence để quyết định skip hay retest
 | Viết code TDD | `factory-test-driven-development` |
 | Chia slice | `factory-incremental-implementation` |
 | Code review | `factory-code-review-and-quality` |
-| Thảo luận | `factory-discuss` |
 
 ## Chạy test
 

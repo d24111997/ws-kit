@@ -79,6 +79,7 @@ class EvidenceTest(unittest.TestCase):
                           "GĐ3": "factory-jack", "direct": "factory-jack"},
             "gate_owners": {"ui": "người làm", "scenario": "người làm",
                             "tech": "factory-ori", "direct": "người làm"},
+            "channels": {"exchange": "session-chat", "approval": "session-chat"},
             "revision": 1,
             "updated_at": HANDOVER,
             "orders": [{"order": ORDER, "file": str(self.order), "status": "queued",

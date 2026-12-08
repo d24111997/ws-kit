@@ -27,7 +27,7 @@ MODES = {
 SKILLS = [
     "factory-direction", "factory-create-orders", "factory-progress",
     "factory-handoff", "factory-verify-session", "factory-check-manual-evidence",
-    "factory-discuss", "factory-task-lifecycle", "factory-re-verify-loop",
+    "factory-task-lifecycle", "factory-re-verify-loop",
     "factory-plan-custom", "factory-test-driven-development",
     "factory-incremental-implementation", "factory-code-review-and-quality",
 ]

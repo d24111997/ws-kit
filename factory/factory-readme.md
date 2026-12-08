@@ -1,6 +1,6 @@
 # Factory Z — gói độc lập
 
-Gói này chạy quy trình Factory Z cho GĐ0 đến GĐ3 và `direct`. Gói tự mô tả đủ vai, cửa, bằng chứng và công cụ. Gói không cần TMS. Gói không cần skill hay reference bên ngoài `factory/`.
+Gói này chạy quy trình Factory Z cho GĐ0 đến GĐ3 và `direct`. Gói tự mô tả đủ vai, cửa, bằng chứng và công cụ. Gói không phụ thuộc kênh giao tiếp nào; tầng gọi chọn kênh. Gói không cần skill hay reference bên ngoài `factory/`.
 
 ## Mục tiêu
 
@@ -14,9 +14,9 @@ Gói này chạy quy trình Factory Z cho GĐ0 đến GĐ3 và `direct`. Gói t�
 | Thư mục | Nội dung |
 |---|---|
 | `factory-agents/` | 10 agent Factory: ORI, Rei, Bard, Jack, Developer, Planner, Impl Reviewer, Test Engineer, Code Reviewer, Security Auditor. |
-| `factory-references/` | Workflow, dữ liệu JSON, stage, harness, discuss, evidence, session, test-run, context, report, testing, checklist, method. |
+| `factory-references/` | Workflow, dữ liệu JSON, stage, harness, evidence, session, test-run, context, report, testing, checklist, method. |
 | `factory-templates/` | Mẫu direction, order, UI handover, scenario. |
-| `factory-skills/` | 13 skill: 6 skill lõi Factory, 6 skill phương pháp GĐ3, 1 skill discuss. |
+| `factory-skills/` | 12 skill: 6 skill lõi Factory, 6 skill phương pháp GĐ3. Không còn skill discuss. |
 | `factory-scripts/` | `factory-store.py` (direction/order/state JSON), validator, evidence recorder, session recorder, test-run recorder. |
 | `factory-tests/` | Test hành vi cho store, evidence, session, test-run và validator. |
 | `factory-profiles/` | Hai profile mẫu, hướng dẫn cài agent và chuyển profile. |
@@ -54,6 +54,6 @@ Copy riêng gói sang thư mục tạm rồi chạy lại validator với `--roo
 
 - Validator chỉ đọc cây `factory/`. Validator chỉ bắt lỗi tĩnh: liên kết hỏng/thoát gói, cụm lệnh nguy hiểm, cờ bị cấm, và agent khai model/quyền. Validator không kiểm hành vi agent, không mở phiên, không gọi mạng.
 - Gói không chạy pilot. Tabletop chỉ là tài liệu. `factory-walkthrough/*.md` giữ nguyên làm bản ghi lịch sử; mô tả Markdown trong đó không phải hợp đồng hiện hành.
-- Gói không ghi TMS. Quyết định nằm trong `direction.json` và `factory-evidence.json`.
+- Factory lưu kết quả điều phối trong `direction.json` và `factory-evidence.json`. Tầng gọi chọn kênh trao đổi và kênh duyệt, ví dụ TMS, Telegram hoặc chat.
 - Gói không đọc registry hay session cache của kit.
 - CỬA 1/2/3 dùng `self-attested`. GĐ3 TO dùng `lifecycle-gates`. GĐ3 NHỎ dùng `evidence-audit`. `direct` dùng `human-direct`.

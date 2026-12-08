@@ -8,7 +8,7 @@ Chỉ dùng Python 3 stdlib. Không network. Chỉ ghi dưới `artifact_root`.
         [--gate-owner <gate=owner> ...]
     factory-store.py direction approve --artifact-root <abs> \
         --decision approved-do|approved-no-do --approved-by <who> \
-        --quote <text> --at <ISO8601> [--expected-sha256 <hex>]
+        --quote <text> --at <ISO8601> --channel <label> [--expected-sha256 <hex>]
     factory-store.py direction show --artifact-root <abs>
     factory-store.py order write --artifact-root <abs> --input <abs order JSON>
     factory-store.py order show --order-file <abs order JSON>
@@ -77,6 +77,10 @@ DEFAULT_AGENT_MAP = {
     "GĐ3": "factory-jack",
     "direct": "factory-jack",
 }
+DEFAULT_CHANNELS = {
+    "exchange": "session-chat",
+    "approval": "session-chat",
+}
 DIRECTION_STATUS = {"draft", "awaiting-user", "approved-do", "approved-no-do"}
 APPROVED = {"approved-do", "approved-no-do"}
 DIRECTION_LIVE = {"ordered", "closed"}
@@ -115,6 +119,7 @@ SESSION_RE = re.compile(r"^ses_[A-Za-z0-9]+$")
 DISPATCH_RE = re.compile(r"^d-([0-9]{2})-(gd1|gd2|gd3|direct)-([a-z0-9]{8})$")
 AC_RE = re.compile(r"^AC[0-9]+$")
 PLACEHOLDER_RE = re.compile(r"<[^>]+>")
+CHANNEL_RE = re.compile(r"[^\x00-\x1f\x7f]{1,128}")
 GATE_STAGE = {gate: stage for stage, gate in STAGE_GATE.items()}
 ROUTES = {"GĐ1→GĐ2→GĐ3", "GĐ2→GĐ3", "GĐ1", "GĐ2", "GĐ3", "direct"}
 
@@ -320,6 +325,16 @@ def require_text(value, code: str, label: str) -> str:
     return value
 
 
+def require_channel(value, code: str = "approval-invalid", label: str = "channel") -> str:
+    """Nhãn kênh là metadata mờ do tầng gọi khai; không xác thực và không cấp quyền."""
+    require(isinstance(value, str), code, f"{label} phải là string")
+    require(value.strip() != "", code, f"{label} không được rỗng")
+    require(not PLACEHOLDER_RE.search(value), code, f"{label} còn placeholder")
+    require(CHANNEL_RE.fullmatch(value.strip()) is not None, code,
+            f"{label} phải dài 1..128 ký tự và không chứa ký tự điều khiển")
+    return value.strip()
+
+
 def require_text_list(value, code: str, label: str, allow_empty: bool = False) -> list:
     require(isinstance(value, list), "schema-invalid", f"{label} phải là mảng")
     if not allow_empty:
@@ -370,6 +385,15 @@ def validate_gate_owners(value, required: bool) -> dict:
     return value
 
 
+def validate_channels(value) -> dict:
+    require(isinstance(value, dict), "schema-invalid", "state.channels phải là object")
+    require(set(value) == {"exchange", "approval"}, "schema-invalid",
+            "state.channels phải có đúng hai trường exchange và approval")
+    for key in ("exchange", "approval"):
+        require_text(value[key], "schema-invalid", f"state.channels.{key}")
+    return value
+
+
 def validate_direction(data: dict) -> dict:
     status = data.get("status")
     require(status in DIRECTION_STATUS, "direction-status", f"direction.status không hợp lệ: {status!r}")
@@ -385,7 +409,7 @@ def validate_direction(data: dict) -> dict:
         require(approval.get("decision") == status, "approval-invalid", "approval.decision không khớp status")
         require_text(approval.get("quote"), "approval-invalid", "approval.quote")
         require(approval.get("source") == "direct-session", "approval-invalid", "approval.source phải là direct-session")
-        require(approval.get("channel") == "factory-chat", "approval-invalid", "approval.channel phải là factory-chat")
+        require_channel(approval.get("channel"), "approval-invalid", "approval.channel")
         require(approval.get("assurance") == "self-attested", "approval-invalid", "approval.assurance phải là self-attested")
         require_text(approval.get("approved_by"), "approval-invalid", "approval.approved_by")
         require("session" not in approval, "approval-invalid", "approval không được có session")
@@ -480,6 +504,7 @@ def cmd_direction_approve(args) -> int:
         require(args.decision in APPROVED, "schema-invalid", f"decision lạ: {args.decision}")
         require_text(args.quote, "approval-invalid", "quote")
         require_text(args.approved_by, "approval-invalid", "approved-by")
+        channel = require_channel(args.channel)
         at = iso_at(args.at, "--at")
         validate_gate_owners(data.get("gate_owners", {}), required=args.decision == "approved-do")
         data["status"] = args.decision
@@ -487,7 +512,7 @@ def cmd_direction_approve(args) -> int:
             "decision": args.decision,
             "quote": args.quote.strip(),
             "source": "direct-session",
-            "channel": "factory-chat",
+            "channel": channel,
             "assurance": "self-attested",
             "approved_by": args.approved_by.strip(),
             "at": at,
@@ -725,6 +750,8 @@ def load_state(root: Path) -> dict:
         require(isinstance(data.get(key), list), "schema-invalid", f"state.{key} phải là mảng")
     require(isinstance(data.get("agent_map"), dict), "schema-invalid", "state.agent_map phải là object")
     validate_gate_owners(data.get("gate_owners", {}), required=True)
+    if "channels" in data:
+        validate_channels(data["channels"])
     require(data.get("direction_status") in DIRECTION_LIVE, "schema-invalid",
             f"state.direction_status lạ: {data.get('direction_status')!r}")
     require_abs_path(data.get("artifact_root"), "path-invalid", "state.artifact_root")
@@ -856,6 +883,7 @@ def cmd_state_init(args) -> int:
             "direction_status": "ordered",
             "agent_map": dict(DEFAULT_AGENT_MAP),
             "gate_owners": dict(direction["gate_owners"]),
+            "channels": dict(DEFAULT_CHANNELS),
             "revision": 1,
             "updated_at": at,
             "orders": rows,
@@ -1333,6 +1361,7 @@ def build_parser() -> argparse.ArgumentParser:
     approve.add_argument("--approved-by", required=True)
     approve.add_argument("--quote", required=True)
     approve.add_argument("--at", required=True)
+    approve.add_argument("--channel")
     approve.add_argument("--expected-sha256")
     approve.set_defaults(func=cmd_direction_approve)
     show = dsub.add_parser("show")
