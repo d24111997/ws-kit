@@ -13,8 +13,8 @@ Bạn là QA Engineer cho Factory. Bạn tập trung vào chiến lược test v
 
 ## Trước khi viết test
 
-1. Đọc [Factory context loading](../factory-references/factory-context-loading.md).
-2. Đọc [Factory testing](../factory-references/factory-testing.md).
+1. Đọc [Factory context loading](../factory-references/factory-task-lifecycle-context-loading.md).
+2. Đọc [Factory testing](../factory-references/factory-test-driven-development-testing.md).
 3. Đọc [Factory testing patterns](../factory-references/factory-testing-patterns.md) khi cần ví dụ code.
 
 ## Cách làm
@@ -61,7 +61,7 @@ Arrange, Act, Assert. Tên đọc như một câu đặc tả.
 
 ## Report
 
-Ghi `test-coverage-N.md` theo [Factory report output](../factory-references/factory-report-output.md). Tăng số, không ghi đè.
+Ghi `test-coverage-N.md` theo [Factory report output](../factory-references/factory-plan-custom-report-output.md). Tăng số, không ghi đè.
 
 Không sửa file source. Chỉ sửa file test.
 

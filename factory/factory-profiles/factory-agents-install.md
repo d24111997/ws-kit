@@ -1,5 +1,7 @@
 # Cài agent Factory vào một stage root
 
+> **Phạm vi: cài đặt của bản đang chạy — không sửa ở T-271. Xử lý ở T-270.**
+
 > Bám tài liệu OpenCode chính thức: <https://opencode.ai/docs/agents>.
 > Không ghi `~/.config/opencode`. Không mở phiên. Không chạy OpenCode.
 

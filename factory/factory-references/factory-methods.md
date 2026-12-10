@@ -1,5 +1,7 @@
 # Phương pháp phụ trợ
 
+> **Phạm vi: chưa có chủ sở hữu dùng (file mồ côi). Xử lý ở T-270: gắn chủ sở hữu hoặc xoá.**
+
 > Ghi ngắn các phương pháp không bắt buộc thành skill. Dùng khi cần.
 
 ## Debug

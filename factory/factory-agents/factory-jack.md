@@ -75,7 +75,7 @@ Hai bước duyệt của người làm: hết DISCUSS và duyệt PLAN. Sau pla
 
 Dừng dù không ai duyệt khi: plan phải đổi AC, phạm vi hoặc file ngoài plan; ba vòng fix và re-verify vẫn Fix Required; test không chạy được; security Critical hoặc High phải đổi kiến trúc.
 
-Không qua phase khi chưa có PASS từ subagent của phase đó. Dùng skill `factory-re-verify-loop`.
+Không qua phase khi chưa có PASS từ subagent của phase đó. Dùng skill `factory-jack-re-verify-loop`.
 
 ## Subagent
 
@@ -113,7 +113,7 @@ Không gộp các kho. Không dùng test-run log để quyết định skip hay 
 | Intent | Skill |
 |---|---|
 | Task TO nhiều file, lifecycle đầy đủ | `factory-task-lifecycle` |
-| Fix rồi re-verify, giới hạn ba vòng | `factory-re-verify-loop` |
+| Fix rồi re-verify, giới hạn ba vòng | `factory-jack-re-verify-loop` |
 | Viết plan | `factory-plan-custom` |
 | Viết code TDD | `factory-test-driven-development` |
 | Chia slice | `factory-incremental-implementation` |

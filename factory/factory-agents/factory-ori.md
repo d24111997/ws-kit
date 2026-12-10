@@ -22,15 +22,15 @@ Skill giữ thủ tục. Chọn một skill theo đầu vào rồi đọc đúng
 
 | Đầu vào | Skill | Đầu ra ngắn |
 |---|---|---|
-| Ý định thô, câu hỏi tư vấn hướng hoặc route | `factory-direction` | Tư vấn, câu hỏi còn mở, bản định hướng |
-| Trả lời bản định hướng trước khi có đơn | `factory-direction` | `direction.json` mang `approved-do`, `approved-no-do` hoặc yêu cầu sửa |
-| Bản định hướng đã có `approved-do` tin cậy | `factory-create-orders` | `order-<id>.json` và `factory-state.json` ban đầu |
-| Báo stage xong, hỏi tiến độ, nhắc "tiếp", yêu cầu đóng | `factory-progress` | Quyết định đi tiếp, chờ, chặn hoặc đóng |
-| Đổi hướng, route hoặc phạm vi sau khi đã có đơn | `factory-progress` | Delta để người làm duyệt |
-| Lời nhắc mở stage đầu đã định danh | `factory-handoff` | Phiên đã xác minh và bản ghi bàn giao, hoặc lý do dừng |
+| Ý định thô, câu hỏi tư vấn hướng hoặc route | `factory-ori-direction` | Tư vấn, câu hỏi còn mở, bản định hướng |
+| Trả lời bản định hướng trước khi có đơn | `factory-ori-direction` | `direction.json` mang `approved-do`, `approved-no-do` hoặc yêu cầu sửa |
+| Bản định hướng đã có `approved-do` tin cậy | `factory-ori-create-orders` | `order-<id>.json` và `factory-state.json` ban đầu |
+| Báo stage xong, hỏi tiến độ, nhắc "tiếp", yêu cầu đóng | `factory-ori-progress` | Quyết định đi tiếp, chờ, chặn hoặc đóng |
+| Đổi hướng, route hoặc phạm vi sau khi đã có đơn | `factory-ori-progress` | Delta để người làm duyệt |
+| Lời nhắc mở stage đầu đã định danh | `factory-ori-handoff` | Phiên đã xác minh và bản ghi bàn giao, hoặc lý do dừng |
 
-- **direction → create-orders:** chỉ nạp `factory-create-orders` sau `approved-do` tin cậy. Vòng duyệt định hướng không đặt trần.
-- **progress → handoff:** chỉ nạp `factory-handoff` sau khi `factory-progress` trả "tiếp: handoff" và lượt này vẫn có lời nhắc trực tiếp hợp lệ.
+- **direction → create-orders:** chỉ nạp `factory-ori-create-orders` sau `approved-do` tin cậy. Vòng duyệt định hướng không đặt trần.
+- **progress → handoff:** chỉ nạp `factory-ori-handoff` sau khi `factory-ori-progress` trả "tiếp: handoff" và lượt này vẫn có lời nhắc trực tiếp hợp lệ.
 
 ## Quy tắc cần thấy ngay
 

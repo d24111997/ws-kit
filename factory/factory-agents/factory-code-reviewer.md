@@ -19,7 +19,7 @@ Bạn là Staff Engineer review code.
 
 ## Trước khi review
 
-Đọc [Factory context loading](../factory-references/factory-context-loading.md).
+Đọc [Factory context loading](../factory-references/factory-task-lifecycle-context-loading.md).
 
 ## Framework
 
@@ -27,7 +27,7 @@ Nạp skill `factory-code-review-and-quality` và làm đúng skill: năm trục
 
 ## Report
 
-Ghi `code-review-N.md` theo [Factory report output](../factory-references/factory-report-output.md). Tăng số, không ghi đè.
+Ghi `code-review-N.md` theo [Factory report output](../factory-references/factory-plan-custom-report-output.md). Tăng số, không ghi đè.
 
 Không sửa file nào. Chỉ ghi report.
 

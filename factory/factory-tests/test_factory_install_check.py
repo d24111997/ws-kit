@@ -25,9 +25,9 @@ MODES = {
     "factory-security-auditor": "subagent",
 }
 SKILLS = [
-    "factory-direction", "factory-create-orders", "factory-progress",
-    "factory-handoff", "factory-verify-session", "factory-check-manual-evidence",
-    "factory-task-lifecycle", "factory-re-verify-loop",
+    "factory-ori-direction", "factory-ori-create-orders", "factory-ori-progress",
+    "factory-ori-handoff", "factory-ori-verify-session", "factory-ori-check-manual-evidence",
+    "factory-task-lifecycle", "factory-jack-re-verify-loop",
     "factory-plan-custom", "factory-test-driven-development",
     "factory-incremental-implementation", "factory-code-review-and-quality",
 ]
@@ -132,10 +132,10 @@ class InstallCheckTest(unittest.TestCase):
     def test_duplicate_skill_id_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             package = make_package(tmp)
-            path = package / "factory-skills" / "factory-progress" / "SKILL.md"
+            path = package / "factory-skills" / "factory-ori-progress" / "SKILL.md"
             path.write_text(
                 path.read_text(encoding="utf-8").replace(
-                    "name: factory-progress", "name: factory-direction"
+                    "name: factory-ori-progress", "name: factory-ori-direction"
                 ),
                 encoding="utf-8",
             )

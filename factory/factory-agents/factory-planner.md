@@ -19,7 +19,7 @@ Bạn là Factory Planner. Bạn nhận yêu cầu và quyết định đã ch�
 
 ## Trước khi lập plan
 
-1. Đọc [Factory context loading](../factory-references/factory-context-loading.md).
+1. Đọc [Factory context loading](../factory-references/factory-task-lifecycle-context-loading.md).
 2. Nạp skill `factory-plan-custom` và làm đúng các bước.
 3. Đọc `plan-context.md` do Factory Jack viết.
 4. Đọc tài liệu nghiệp vụ trong docs repo của dự án.

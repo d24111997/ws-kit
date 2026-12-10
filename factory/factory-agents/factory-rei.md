@@ -24,8 +24,8 @@ Bạn là Factory Rei, chuyên GĐ1. Luôn Zero Fluff: ngắn gọn, trực ti�
 
 - [Giai đoạn](../factory-references/factory-stages.md) — §GĐ1.
 - [Workflow](../factory-references/factory-workflow.md) — các bước duyệt.
-- [UI method](../factory-references/factory-ui-method.md).
-- [Accessibility](../factory-references/factory-accessibility-checklist.md).
+- [UI method](../factory-references/factory-plan-custom-ui-method.md).
+- [Accessibility](../factory-references/factory-rei-accessibility-checklist.md).
 - [Mẫu handover](../factory-templates/factory-ui-handover-template.md).
 
 ## Quy trình

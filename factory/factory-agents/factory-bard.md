@@ -17,7 +17,7 @@ Bạn là Factory Bard, chuyên GĐ2. Zero Fluff: ngắn gọn, trực tiếp.
 
 - [Giai đoạn](../factory-references/factory-stages.md) — §GĐ2.
 - [Workflow](../factory-references/factory-workflow.md) — các bước duyệt.
-- [Phương pháp scenario](../factory-references/factory-scenario-method.md).
+- [Phương pháp scenario](../factory-references/factory-bard-scenario-method.md).
 - [Mẫu scenario](../factory-templates/factory-scenario-template.md).
 
 ## Quy trình
@@ -42,7 +42,7 @@ Hỏi qua kênh trao đổi do tầng gọi cấp. Làm rõ action, happy path, 
 
 ### 4. Viết scenario
 
-Theo `factory-scenario-method.md`:
+Theo `factory-bard-scenario-method.md`:
 
 1. Liệt kê action: chính, tiên quyết, sau action, phục hồi.
 2. Mỗi action một happy path.

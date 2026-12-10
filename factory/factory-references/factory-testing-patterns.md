@@ -1,6 +1,8 @@
 # Testing patterns — mẫu viết test theo stack
 
-> Ví dụ code cho từng pattern. Đọc cùng [Factory testing](factory-testing.md) (layer, tooling) và skill factory-test-driven-development.
+> **Phạm vi: dùng chung trong phiên Jack (test-engineer, developer) — chưa có một chủ sở hữu duy nhất. Nội dung rà soát ở T-270.**
+
+> Ví dụ code cho từng pattern. Đọc cùng [Factory testing](factory-test-driven-development-testing.md) (layer, tooling) và skill factory-test-driven-development.
 
 **Mục lục**
 

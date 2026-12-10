@@ -1,5 +1,7 @@
 # Tabletop — mở thủ công
 
+> **Phạm vi: kịch bản tabletop của bản đang chạy — không sửa ở T-271. Xử lý ở T-270 cùng agent, skill và harness.**
+
 > Kịch bản tài liệu. Không mở phiên. Không phải pilot.
 
 ## Đầu vào
@@ -16,7 +18,7 @@ Adapter thiếu năng lực `inspect`. Người làm sẽ tự mở phiên GĐ1.
 6. `factory-ori` gửi đường dẫn tuyệt đối của Stage Brief cho người làm.
 7. Người làm mở phiên, chọn đúng agent và workspace, dán prompt.
 8. Người làm gửi lại Session ID thật, workspace và xác nhận prompt khớp brief.
-9. `factory-ori` dùng `factory-check-manual-evidence` để kiểm ba mục.
+9. `factory-ori` dùng `factory-ori-check-manual-evidence` để kiểm ba mục.
 10. Đủ ba mục thì ghi `dispatch_mode=manual`, `prompt_file`, session thật. Thiếu thì `manual-required`.
 
 ## Người duyệt

@@ -344,7 +344,7 @@ This separation ensures the test is written without knowledge of the fix, making
 
 ## See Also
 
-For detailed testing patterns, examples, and anti-patterns across frameworks, see `../factory-references/factory-testing.md`.
+For detailed testing patterns, examples, and anti-patterns across frameworks, see `../../factory-references/factory-test-driven-development-testing.md`.
 
 ## Common Rationalizations
 

@@ -52,9 +52,8 @@ Mỗi repo có bộ tài liệu riêng:
 
 - **Repo code**: code + tài liệu về chính repo đó.
 - **Docs repo**: tài liệu của dự án + quyết định kiến trúc + ký ức dài hạn.
-- **Artifact** (plan · review report · registry · handover giữa giai đoạn): ghi tại thời điểm, không sửa lại — để truy vết quyết định. Gom **một folder `plans/<task>/`**: ưu tiên trong **docs repo** của dự án; dự án chưa có docs repo thì đặt trong **prj folder** (`<NN>-<dự án>/plans/<task>/`).
-- **Artifact Factory Z** nằm cùng folder đó: `direction.md` (bản định hướng GĐ0) · `order-*.md` (đơn) · `factory-state.md` (**chỉ ORI** ghi trạng thái/stage/bàn giao) · handover giữa giai đoạn. TMS **chỉ** giữ task/project/thread — không thêm loại artifact lên TMS.
-- **Ngoại lệ có kiểm soát:** `factory-state.md` là **file sống** — **chỉ ORI** ghi, ghi đè tại chỗ mỗi transition (`revision++`), các bảng `Handover`/`Approvals`/`Changes` append-only. `direction.md`/`order-*.md` bất biến sau khi tạo; report/plan/walkthrough append-only. Không có CAS/atomic; ORI dừng khi `revision` lệch. Agent khác **chỉ đọc**.
+- **Artifact** (plan · review report · registry · handover giữa các stage): ghi tại thời điểm, không sửa lại — để truy vết quyết định. Gom **một folder `plans/<task>/`**: ưu tiên trong **docs repo** của dự án; dự án chưa có docs repo thì đặt trong **prj folder** (`<NN>-<dự án>/plans/<task>/`).
+- **Artifact Factory** nằm cùng folder đó: handover giữa các stage là file trong `output` của Task. Task, thread và quyết định nằm ở TMS.
 - **Thảo luận** tại thread của TMS.
 
 ## 6. Vòng đời task
@@ -64,9 +63,7 @@ Nhận task → làm rõ → các phase → chốt quyết định. **Luồng l�
 - Trạng thái task, quyết định, thảo luận nằm trong **TMS** (task store, MCP `tms`). Cách dùng TMS — tool, đường vào, key, mã lỗi — đọc ở guide của nó: `GET https://<tms-host>/guide`, hoặc `docs/07-task-store.md` cho phần nối client.
 - Ranh giới: kit nói **cách làm**; TMS nói **cách dùng TMS** và giữ dữ liệu. Không chép nội dung bên này sang bên kia.
 
-**Factory Z — GĐ0 đến GĐ3 (pilot).** Luồng mở rộng chạy trước và xuyên chuỗi GĐ1–GĐ5: **ORI** tư vấn GĐ0 (ý định thô → `direction.md` → người làm duyệt hướng/route), rồi **chỉ ORI** mở phiên giai đoạn khi người làm nhắc và giữ `factory-state.md`. **ORI** soát bằng chứng GĐ3 ở chế độ chỉ đọc trước khi ghi hàng `Approvals`. Người duyệt là dữ liệu trong state. Chi tiết + hợp đồng: `factory/factory-references/factory-workflow.md`; tên/ranh giới GĐ vẫn ở `references/workflow-stages.md`; schema handoff ở `factory/factory-skills/factory-handoff`. GĐ4/GĐ5 và gardener chưa mở trong lớp này.
-
-Pilot: agent chỉ ghi nhận lời duyệt trực tiếp vào hàng `approvals` của State, **không** phải independent verification; người làm đã chấp nhận rủi ro cho pilot.
+**Factory — cách làm việc theo Task.** Người làm đưa ý định thô; ORI chốt hướng với người làm (chốt hướng là ORI đóng Task thảo luận khi người làm nói kết thúc thảo luận) và tạo danh sách Task cùng lúc — mỗi stage một Task con. ORI mở phiên cho assignee khi bắt đầu stage; người làm cũng tự mở được. Bàn giao là đổi `assignee` về `approver`; khi đó assignee là người duyệt và đóng Task. Khái niệm nằm ở `factory/factory-domain/`; cách làm việc chung ở `factory/factory-references/factory-workflow.md`; sáu trường hợp ví dụ ở `factory/factory-example-workflows/`. Chuỗi việc của Jack nằm ở `references/jack-workflow-stages.md`.
 
 ---
 

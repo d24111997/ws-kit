@@ -14,9 +14,9 @@ Dùng khi `factory-jack` nhận một order GĐ3 TO. Skill giữ thứ tự phas
 Máy móc đi kèm:
 
 - Session resume: [Factory sessions](../../factory-references/factory-sessions.md).
-- Bước review: skill `factory-re-verify-loop`.
+- Bước review: skill `factory-jack-re-verify-loop`.
 - Test run: [Factory test-run](../../factory-references/factory-test-runs.md).
-- Context: [Factory context loading](../../factory-references/factory-context-loading.md).
+- Context: [Factory context loading](../../factory-references/factory-task-lifecycle-context-loading.md).
 
 ## Điều kiện vào
 
@@ -73,7 +73,7 @@ Máy móc đi kèm:
 - Chạy **song song** `factory-code-reviewer` và `factory-security-auditor` trên cùng snapshot code.
 - Không cho factory-developer sửa khi một bên chưa xong.
 - Chỉ fix sau khi cả hai trả report.
-- Fix gộp, rồi resume cả hai để re-verify. Dùng `factory-re-verify-loop`.
+- Fix gộp, rồi resume cả hai để re-verify. Dùng `factory-jack-re-verify-loop`.
 - Sau ba vòng vẫn Fix Required thì spawn mới. Vẫn fail thì dừng, báo người làm.
 
 ### 8. VERIFY

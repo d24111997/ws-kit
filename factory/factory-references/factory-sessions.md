@@ -1,5 +1,7 @@
 # Session resume — `factory-sessions.json`
 
+> **Phạm vi: cài đặt của bản đang chạy, không phải mô tả Factory v0. Thay ở T-270.**
+
 > Chỉ `factory-jack` ghi file này, qua `factory-sessions.py`. Không dùng file này làm bằng chứng duyệt. File nằm trong `artifact_root`.
 
 ## Mục đích

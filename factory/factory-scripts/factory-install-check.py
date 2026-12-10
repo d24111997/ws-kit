@@ -29,16 +29,16 @@ AGENT_MODES = {
     "factory-security-auditor": "subagent",
 }
 CORE_SKILLS = {
-    "factory-direction",
-    "factory-create-orders",
-    "factory-progress",
-    "factory-handoff",
-    "factory-verify-session",
-    "factory-check-manual-evidence",
+    "factory-ori-direction",
+    "factory-ori-create-orders",
+    "factory-ori-progress",
+    "factory-ori-handoff",
+    "factory-ori-verify-session",
+    "factory-ori-check-manual-evidence",
 }
 METHOD_SKILLS = {
     "factory-task-lifecycle",
-    "factory-re-verify-loop",
+    "factory-jack-re-verify-loop",
     "factory-plan-custom",
     "factory-test-driven-development",
     "factory-incremental-implementation",

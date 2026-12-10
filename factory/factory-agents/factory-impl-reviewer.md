@@ -19,7 +19,7 @@ Bạn kiểm tra code có khớp `plan.md` hay không.
 
 ## Trước khi review
 
-1. Đọc [Factory context loading](../factory-references/factory-context-loading.md).
+1. Đọc [Factory context loading](../factory-references/factory-task-lifecycle-context-loading.md).
 2. Đọc toàn bộ file source trong danh sách thêm mới và sửa của plan.
 
 ## Checklist
@@ -56,7 +56,7 @@ Bạn kiểm tra code có khớp `plan.md` hay không.
 
 ## Report
 
-Ghi `impl-review-N.md` theo [Factory report output](../factory-references/factory-report-output.md). Tăng số, không ghi đè.
+Ghi `impl-review-N.md` theo [Factory report output](../factory-references/factory-plan-custom-report-output.md). Tăng số, không ghi đè.
 
 Không sửa file nào. Chỉ ghi report.
 

@@ -1,5 +1,7 @@
 # Tabletop — không có Adapter
 
+> **Phạm vi: kịch bản tabletop của bản đang chạy — không sửa ở T-271. Xử lý ở T-270 cùng agent, skill và harness.**
+
 > Kịch bản tài liệu. Không mở phiên. Không phải pilot.
 
 ## Đầu vào
@@ -14,7 +16,7 @@ Harness không có Adapter. Factory chỉ có tài liệu.
 4. `factory-ori` báo `manual-required`.
 5. `factory-ori` không gọi lệnh mở phiên. Không thử Adapter.
 6. `factory-ori` in đường dẫn Stage Brief cho người làm.
-7. Người làm mở phiên thủ công. `factory-check-manual-evidence` kiểm.
+7. Người làm mở phiên thủ công. `factory-ori-check-manual-evidence` kiểm.
 
 ## Người duyệt
 

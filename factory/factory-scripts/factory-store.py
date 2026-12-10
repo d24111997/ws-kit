@@ -58,7 +58,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
 
-DIRECTION_SCHEMA = "factory-direction/v2"
+DIRECTION_SCHEMA = "factory-ori-direction/v2"
 ORDER_SCHEMA = "factory-order/v1"
 STATE_SCHEMA = "factory-state/v3"
 

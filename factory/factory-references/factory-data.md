@@ -1,5 +1,7 @@
 # Dữ liệu Factory — nguồn chuẩn JSON
 
+> **Phạm vi: cài đặt của bản đang chạy, không phải mô tả Factory v0. Thay ở T-270.**
+
 > Mọi dữ kiện mà script đọc hoặc ghi nằm trong JSON. Markdown chỉ dành cho người đọc. Mỗi dữ kiện có đúng một nguồn chuẩn tại một thời điểm.
 
 ## 1. Bản đồ nguồn chuẩn
@@ -12,21 +14,21 @@
 | Trạng thái sống, handover, blocked, changes, bản ghi duyệt | `factory-state.json` | Chỉ ORI qua `factory-store.py` | ORI, progress, handoff | `factory-state.md` tóm tắt tùy chọn; `approvals.md` biên bản duyệt đầy đủ |
 | Session subagent GĐ3 | `factory-sessions.json` | Chỉ `factory-jack` qua `factory-sessions.py` | Jack | — |
 | Test run và `test.config` | `factory-test-runs.json` | Stage agent qua `factory-test-runs.py` | Jack, ORI | Log test thô |
-| Stage Brief | File text sinh ra | `factory-handoff.py`, renderer | Stage agent | — |
+| Stage Brief | File text sinh ra | `factory-ori-handoff.py`, renderer | Stage agent | — |
 | Plan, report, UI handover, SCN | Markdown | Chủ artifact | Người đọc, reviewer | — |
 
 Quy ước:
 
-- Schema id: `factory-direction/v2`, `factory-order/v1`, `factory-state/v3`, `factory-sessions/v1`, `factory-test-runs/v1`.
+- Schema id: `factory-ori-direction/v2`, `factory-order/v1`, `factory-state/v3`, `factory-sessions/v1`, `factory-test-runs/v1`.
 - Tên khóa `snake_case`. Mảng giữ thứ tự nghiệp vụ. Mảng `approvals[].evidence` giữ thứ tự đường dẫn artifact.
 - Không parse `direction.md`, `order-<id>.md`, `factory-state.md` hoặc `approvals.md` để điều phối.
 - Không có dual-read hay dual-write. Có file Markdown cũ mà thiếu JSON tương ứng thì lỗi `missing-canonical`; không đọc file cũ.
 
-## 2. `direction.json` — `factory-direction/v2`
+## 2. `direction.json` — `factory-ori-direction/v2`
 
 ```json
 {
-  "schema": "factory-direction/v2",
+  "schema": "factory-ori-direction/v2",
   "name": "persistent-json",
   "status": "awaiting-user",
   "created_by": "factory-ori",
@@ -267,7 +269,7 @@ Mã trong `blocked_reason` giữ bảng hiện có ở `factory-workflow.md` §8
 | `factory-test-runs.json` | Stage agent | không revision | temp + `os.replace` |
 | `factory-state.md` | `state render` | không | temp + `fsync` + `os.replace` + `fsync` dir |
 | `approvals.md` | `state init`, `state approve`, `state render-approvals` | không | temp + `fsync` + `os.replace` + `fsync` dir |
-| `handoff-<stage>-<dispatch_ref>.txt` | `factory-handoff.py write` | không | `O_EXCL` + `link` |
+| `handoff-<stage>-<dispatch_ref>.txt` | `factory-ori-handoff.py write` | không | `O_EXCL` + `link` |
 
 Ranh giới một người ghi:
 
@@ -306,7 +308,7 @@ Thứ tự ghi State: đọc `revision`, so `--expect-revision`, lấy lock, đ�
     Script kiểm `order_path.stem == order id` và `realpath(--order-file) == realpath(state.orders[].file)`; lệch thì dừng.
 11. `exchange_channel` và `approval_channel` lấy từ `state.channels`. Thiếu, sai kiểu, rỗng hoặc placeholder thì dừng.
 
-`factory-handoff.py ref` đọc `factory-state.json` và kiểm `dispatch_ref` chưa có trong `stages` và `handover`.
+`factory-ori-handoff.py ref` đọc `factory-state.json` và kiểm `dispatch_ref` chưa có trong `stages` và `handover`.
 
 ## 8. Giới hạn multi-order
 

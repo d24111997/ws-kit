@@ -1,10 +1,12 @@
 # Factory test-run log — `factory-test-runs.json`
 
+> **Phạm vi: cài đặt của bản đang chạy, không phải mô tả Factory v0. Thay ở T-270.**
+
 > Hợp đồng của Factory test-run recorder/checker. Chỉ dùng `factory-test-runs.py`. Không gọi registry của kit. File nằm trong `artifact_root`.
 
 ## Vì sao tách
 
-Factory test-run log quyết định skip và retest. Evidence chỉ tham chiếu kết quả. Session chỉ để resume. Ba kho không gộp.
+Factory test-run log quyết định skip và retest. Bằng chứng chỉ tham chiếu kết quả. Session chỉ để resume. Ba kho không gộp.
 
 ## Schema `factory-test-runs/v1`
 

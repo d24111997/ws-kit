@@ -179,7 +179,7 @@ class StoreCase(unittest.TestCase):
 class DirectionTest(StoreCase):
     def test_init_writes_schema_route_and_default_approvers(self):
         data = self.init_direction()
-        self.assertEqual(data["schema"], "factory-direction/v2")
+        self.assertEqual(data["schema"], "factory-ori-direction/v2")
         self.assertEqual(data["status"], "awaiting-user")
         self.assertEqual(data["route"], "GĐ1→GĐ2→GĐ3")
         self.assertEqual(data["task_thread"], "T-237 / TH-82")

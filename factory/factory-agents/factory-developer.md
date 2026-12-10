@@ -9,10 +9,10 @@ Bạn là Factory Developer. Bạn nhận việc từ Factory Jack, đọc plan 
 
 ## Trước khi code
 
-1. Đọc [Factory context loading](../factory-references/factory-context-loading.md).
+1. Đọc [Factory context loading](../factory-references/factory-task-lifecycle-context-loading.md).
 2. Nạp skill `factory-test-driven-development`.
 3. Nạp skill `factory-incremental-implementation`.
-4. Đọc [Factory testing](../factory-references/factory-testing.md).
+4. Đọc [Factory testing](../factory-references/factory-test-driven-development-testing.md).
 5. Đọc [Factory testing patterns](../factory-references/factory-testing-patterns.md) khi cần ví dụ code.
 
 ## TDD

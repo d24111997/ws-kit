@@ -1,5 +1,7 @@
 # Tabletop — GĐ0 đến GĐ3
 
+> **Phạm vi: kịch bản tabletop của bản đang chạy — không sửa ở T-271. Xử lý ở T-270 cùng agent, skill và harness.**
+
 > Kịch bản tài liệu. Không mở phiên. Không phải pilot.
 
 ## Đầu vào
@@ -13,7 +15,7 @@ Người làm có một ý định thô: thêm màn hình danh sách đơn hàng
 3. `factory-ori` tạo `order-01-danh-sach-don.md` và `factory-state.md` với `agent_map` Factory.
 4. Người làm nhắc "mở GĐ1". `factory-ori` kiểm C1 đến C5, C7, C8; tạo `dispatch_ref`; tạo Stage Brief; kiểm Adapter; mở hoặc báo `manual-required`.
 5. `factory-rei` làm UI mock. Người duyệt `ui` duyệt. Ghi `ui-handover-{feature}.md`; `state approve` ghi biên bản duyệt vào `approvals.md`.
-6. Người làm nhắc "tiếp". `factory-progress` trả stage GĐ1 `approved`. `factory-ori` ghi `approvals`.
+6. Người làm nhắc "tiếp". `factory-ori-progress` trả stage GĐ1 `approved`. `factory-ori` ghi `approvals`.
 7. Người làm nhắc "mở GĐ2". Lặp bước 4 cho `factory-bard`.
 8. `factory-bard` tạo bộ SCN. Người duyệt `scenario` duyệt tất cả. `state approve` ghi biên bản duyệt vào `approvals.md`.
 9. `factory-ori` ghi `approvals` GĐ2.

@@ -145,7 +145,7 @@ def check_safety_code(root: Path):
     targets = []
     for directory in (
         root / "factory-scripts",
-        root / "factory-skills" / "factory-handoff" / "factory-scripts",
+        root / "factory-skills" / "factory-ori-handoff" / "factory-scripts",
     ):
         if directory.is_dir():
             targets.extend(sorted(directory.glob("*.py")))

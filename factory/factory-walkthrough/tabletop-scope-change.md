@@ -1,5 +1,7 @@
 # Tabletop — đổi phạm vi giữa stage
 
+> **Phạm vi: kịch bản tabletop của bản đang chạy — không sửa ở T-271. Xử lý ở T-270 cùng agent, skill và harness.**
+
 > Kịch bản tài liệu. Không mở phiên. Không phải pilot.
 
 ## Đầu vào

@@ -37,7 +37,7 @@ Nếu không tìm thấy AGENTS.md, hỏi user "Project này có AGENTS.md khôn
 
 ### 1C. Load các skill hỗ trợ phù hợp
 Dựa vào tính chất task, load skill tương ứng:
-- `factory-ui-method` (reference) — nếu task có UI mới hoặc sửa UI
+- `factory-plan-custom-ui-method` (reference) — nếu task có UI mới hoặc sửa UI
 - Các skill khác nếu thấy phù hợp
 
 ### 1D. Xác định project(s) bị ảnh hưởng & đọc docs tương ứng
@@ -155,7 +155,7 @@ Nếu convention định nghĩa pattern cụ thể (tên FK, index, button varia
 
 ### 3.1 Chọn folder artifact
 
-Luật: `../factory-references/factory-report-output.md`.
+Luật: `../../factory-references/factory-plan-custom-report-output.md`.
 
 - Dùng `artifact_root` đã khai trong `factory-state.json`.
 - `artifact_root` là đường dẫn tuyệt đối.

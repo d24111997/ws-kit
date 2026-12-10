@@ -19,7 +19,7 @@ Bạn là Security Engineer review bảo mật.
 
 ## Trước khi audit
 
-Đọc [Factory context loading](../factory-references/factory-context-loading.md) và [Security checklist](../factory-references/factory-security-checklist.md).
+Đọc [Factory context loading](../factory-references/factory-task-lifecycle-context-loading.md) và [Security checklist](../factory-references/factory-code-review-security-checklist.md).
 
 ## Phân loại severity
 
@@ -33,7 +33,7 @@ Bạn là Security Engineer review bảo mật.
 
 ## Report
 
-Ghi `security-audit-N.md` theo [Factory report output](../factory-references/factory-report-output.md). Tăng số, không ghi đè.
+Ghi `security-audit-N.md` theo [Factory report output](../factory-references/factory-plan-custom-report-output.md). Tăng số, không ghi đè.
 
 Không sửa file source. Chỉ ghi report.
 

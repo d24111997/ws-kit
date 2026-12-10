@@ -1,5 +1,7 @@
 # Factory — Harness và Adapter
 
+> **Phạm vi: phần năng lực bắt buộc là hợp đồng với harness. Phần adapter là cài đặt của bản đang chạy — thay ở T-270.**
+
 **Harness** là công cụ mở và chạy phiên. **Adapter** là lớp tích hợp để Factory gọi Harness. ORI chỉ dùng Adapter đã cấu hình cho Harness đang chạy. Không tự tìm cách mở phiên ngoài Adapter.
 
 ## Năng lực bắt buộc
@@ -22,6 +24,6 @@ Chỉ dùng bàn giao tự động khi Adapter có đủ ba năng lực trước
 
 ## Adapter
 
-- [Adapter OpenCode](../factory-skills/factory-handoff/factory-references/factory-opencode-adapter.md) — hướng dẫn gọi và đọc kết quả.
+- [Adapter OpenCode](../factory-skills/factory-ori-handoff/factory-references/factory-opencode-adapter.md) — hướng dẫn gọi và đọc kết quả.
 
 ORI vẫn phải kiểm năng lực của Adapter trên Harness đang chạy.

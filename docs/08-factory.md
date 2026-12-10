@@ -1,16 +1,16 @@
 # 08 — Factory
 
-> Factory chạy quy trình nhiều giai đoạn (GĐ0–GĐ3 và `direct`) trên OpenCode và TMS.
-> Gói `factory/` là nguồn duy nhất; trang này là điểm vào, chi tiết gói ở `factory/factory-readme.md`.
+> Factory là cách làm việc theo Task trên OpenCode và TMS.
+> Gói `factory/` là nguồn chuẩn mô tả; trang này là điểm vào, chi tiết gói ở `factory/factory-readme.md`.
 
 ---
 
 ## 1. Factory là gì
 
-- **ORI viết bản định hướng.** Người làm đưa ý định thô; Factory ORI viết bản định hướng và xin duyệt.
-- **Mỗi stage một phiên.** Mỗi giai đoạn chạy trong một phiên riêng, chỉ mở khi người làm nhắc.
-- **Bước duyệt GĐ3 do Factory giữ.** Quyền quyết định thuộc Factory, không thuộc tầng gọi.
-- **Bằng chứng nằm trong `artifact_root`.** Định hướng, đơn, trạng thái, handover cùng một chỗ.
+- **Task là đơn vị duy nhất.** Người làm chia việc thành danh sách Task. Mỗi stage ứng với một Task con.
+- **ORI chốt hướng với người làm.** Người làm đưa ý định thô; ORI liệt kê danh sách Task và tạo cả danh sách cùng lúc.
+- **Đóng Task thảo luận là duyệt hướng.** Danh sách luôn có Task thảo luận. Người làm bảo ORI đóng Task đó khi kết thúc thảo luận.
+- **Bàn giao và đóng Task.** Bàn giao là đổi `assignee`. Assignee làm xong phần của mình thì đổi `assignee` về `approver`; khi đó assignee là người duyệt và đóng Task.
 
 Đọc thêm: `factory/factory-readme.md`.
 
@@ -19,11 +19,12 @@
 | Thư mục | Nội dung |
 |---|---|
 | `factory-agents/` | 10 agent Factory. |
+| `factory-domain/` | Khái niệm: Task, stage, phiên, handover, scenario. |
+| `factory-example-workflows/` | Sáu luồng ví dụ theo trường hợp. |
 | `factory-profiles/` | Hai profile mẫu và hướng dẫn cài agent. |
-| `factory-references/` | Workflow, dữ liệu, stage, harness, evidence, session, testing. |
+| `factory-references/` | Cách làm việc chung, harness, session, testing. |
 | `factory-scripts/` | Store, validator, recorder, install-check. |
-| `factory-skills/` | 12 skill: 6 lõi Factory, 6 phương pháp GĐ3. |
-| `factory-templates/` | Mẫu direction, order, UI handover, scenario. |
+| `factory-skills/` | 12 skill: 6 lõi Factory, 6 phương pháp triển khai. |
 | `factory-tests/` | Test hành vi cho script. |
 | `factory-walkthrough/` | Kịch bản tabletop, bản ghi lịch sử. |
 
@@ -51,7 +52,7 @@ Hướng dẫn đầy đủ: `factory/factory-profiles/factory-agents-install.md
 ## 6. TMS
 
 - Task, thread, quyết định nằm ở TMS.
-- Artifact nằm trong `artifact_root`.
+- Handover nằm trong `output` của Task.
 - Nối client với TMS: `docs/07-task-store.md`.
 
 ## 7. Mở phiên
@@ -59,7 +60,7 @@ Hướng dẫn đầy đủ: `factory/factory-profiles/factory-agents-install.md
 - Chỉ ORI mở phiên stage khi người làm nhắc.
 - Lệnh mẫu: `opencode run --agent factory-ori --title <stage> --format json`.
 - Xác minh bằng `opencode api get /api/session/<id>`.
-- Chi tiết: `factory/factory-skills/factory-handoff/SKILL.md` và `factory/factory-references/factory-sessions.md`.
+- Chi tiết: `factory/factory-skills/factory-ori-handoff/SKILL.md` và `factory/factory-references/factory-sessions.md`.
 
 ## 8. Pilot direct
 
@@ -73,7 +74,7 @@ Hướng dẫn đầy đủ: `factory/factory-profiles/factory-agents-install.md
 python3 scripts/kit-check.py
 python3 scripts/kit-check.py --self-test
 python3 factory/factory-scripts/factory-check.py --root factory
-python3 -m pytest factory/factory-tests factory/factory-skills/factory-handoff/factory-tests -q
+python3 -m pytest factory/factory-tests factory/factory-skills/factory-ori-handoff/factory-tests -q
 ```
 
 `pytest` chạy 203 test; `kit-check --self-test` chứng minh luật của checker.

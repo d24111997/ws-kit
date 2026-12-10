@@ -143,7 +143,7 @@ intent.
 
 ### 4. Security
 
-For detailed security checks (secrets · authN · authZ · input · headers · CORS · data · dependency · error · OWASP Top 10), read `../factory-references/factory-security-checklist.md`.
+For detailed security checks (secrets · authN · authZ · input · headers · CORS · data · dependency · error · OWASP Top 10), read `../factory-references/factory-code-review-security-checklist.md`.
 
 Does the change introduce vulnerabilities?
 

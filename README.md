@@ -70,7 +70,7 @@ for f in <clone>/references/*.md; do
 done
 ```
 
-- Reference cũng là nội dung **sống**: agent đọc `~/.config/opencode/references/<file>.md`; thiếu symlink thì `Workflow Context` trỏ vào file không tồn tại. Xem [danh sách reference của Factory Z](factory/factory-readme.md).
+- Reference cũng là nội dung **sống**: agent đọc `~/.config/opencode/references/<file>.md`; thiếu symlink thì `Workflow Context` trỏ vào file không tồn tại. Xem [danh sách reference của Factory](factory/factory-readme.md).
 
 - Template của kit (`docs-template/`) trỏ bằng symlink để agent đọc được bằng đường dẫn ổn định:
 
@@ -116,11 +116,12 @@ ws-kit/
 ├─ skills/                 # các skill — bản generic, không gắn dự án
 ├─ factory/                # gói Factory — nguồn duy nhất (xem docs/08-factory.md)
 │  ├─ factory-agents/      # 10 agent
+│  ├─ factory-domain/      # khái niệm Factory: Task, stage, phiên, handover, scenario
+│  ├─ factory-example-workflows/ # sáu luồng ví dụ
 │  ├─ factory-profiles/    # hai profile mẫu + hướng dẫn cài
-│  ├─ factory-references/  # workflow, dữ liệu, stage, runtime
+│  ├─ factory-references/  # cách làm việc chung, phương pháp theo chủ sở hữu, runtime bản đang chạy
 │  ├─ factory-scripts/     # store, validator, recorder
 │  ├─ factory-skills/      # 12 skill Factory
-│  ├─ factory-templates/   # mẫu direction, order, UI handover, scenario
 │  ├─ factory-tests/       # test hành vi
 │  └─ factory-walkthrough/ # kịch bản tabletop
 ├─ docs-template/          # skeleton docs repo tham khảo — copy nếu muốn
