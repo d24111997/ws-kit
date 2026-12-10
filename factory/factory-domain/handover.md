@@ -1,11 +1,10 @@
 # Handover
 
-Handover là file trong `output` của Task.
+## Là gì
 
-Handover ghi các phần đã chốt và các phần cần bổ sung vào Task.
+Một phần của `output` của Task, ghi thay đổi giữa lúc stage bắt đầu và lúc stage kết thúc.
 
-Phần đã chốt nêu các quyết định đã đạt và các việc đã làm. Mỗi việc đã làm phải chỉ tới được thứ có thể kiểm chứng lại, chẳng hạn mã đã gửi lên kèm commit ID của lần gửi đó.
+## Gồm những phần nào
 
-Stage sau đọc handover của stage trước. Không có handover thì quyết định trong phiên trước mất. Stage sau phải hỏi lại.
-
-Handover của Jack là báo cáo đã xong, chẳng hạn các việc đã làm, mã đã gửi lên và tình trạng của mã.
+- **Đã chốt** — quyết định đã đạt và việc đã làm trong stage; mỗi việc chỉ tới được sản phẩm kiểm chứng lại được (ví dụ: commit ID).
+- **Cần bổ sung** — phát hiện mới, việc chưa làm và điểm lệch so với dự kiến ban đầu, để Task đọc tiếp hoặc người duyệt xử lý.
