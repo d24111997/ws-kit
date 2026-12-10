@@ -1,24 +1,56 @@
 # Factory — cách làm việc chung
 
-> **Phạm vi: mô tả Factory v0 — chốt ở T-271.**
+> Sửa file này theo tinh thần: chưa gặp lỗi thì cứ làm cách bình thường; chỉ thêm điều cấm khi lỗi đó đã xảy ra thật.
 
 File này mô tả cách làm việc chung của Factory. Khái niệm nằm trong [factory-domain](../factory-domain/README.md). Sáu trường hợp cụ thể nằm trong [factory-example-workflows](../factory-example-workflows/README.md).
 
 ## Các bước chung
 
-1. **Nêu ý định.** Người làm nêu việc với ORI. Hai bên bàn việc có cần làm không, có cần giao diện không, có cần kịch bản không.
-2. **Chia Task.** Người làm bảo ORI liệt kê danh sách Task. Danh sách luôn có Task tổng và Task thảo luận. Mỗi stage một Task con. ORI tạo cả danh sách cùng lúc. Task tổng và Task thảo luận mang `doing`. Task còn lại mang `todo`; `assignee` ghi sẵn người sẽ làm. Quan hệ chặn khai ở bước này.
-3. **Thảo luận và chốt hướng.** Hai bên thảo luận tiếp trên Task thảo luận. Người làm nói với ORI đóng Task thảo luận; ORI đóng Task thảo luận thành `done`. Đóng Task thảo luận là duyệt hướng.
-4. **Chạy từng stage.** ORI hoặc người làm mở phiên cho assignee của Task. Assignee đọc Task, `input` và handover có liên quan. Stage triển khai đọc handover trước, làm mã, gửi mã lên, rồi mới ghi handover.
-5. **Duyệt vật phẩm và bàn giao.** Trong stage, người duyệt duyệt từng vật phẩm trong `output` ngay khi có, chẳng hạn từng kịch bản hoặc từng màn hình. Assignee làm xong phần của mình thì trả `assignee` về `approver` (mặc định là người làm).
-6. **Đóng Task.** Sau khi bàn giao, `assignee` là người duyệt. Người duyệt đóng Task thành `done`. Task đã `done` không mở lại. Thiếu sót trên Task đã `done` ghi vào handover của Task đang mở hoặc tạo Task mới.
-7. **Đóng việc lớn.** Người làm đóng Task tổng ở mốc người làm chọn.
+**Bước 1 — Nêu ý định**
+
+- **1.1** Người làm nêu việc với ORI.
+- **1.2** Hai bên thảo luận xem việc cần làm gì.
+
+**Bước 2 — Chia Task**
+
+- **2.1** Người làm bảo ORI liệt kê danh sách Task để trình duyệt.
+- **2.2** ORI trình danh sách đề xuất.
+- **2.3** Người làm duyệt danh sách và bảo tạo.
+- **2.4** ORI tạo cả danh sách cùng lúc, gồm Task tổng, Task thảo luận và mỗi stage một Task con — giao diện, kịch bản, triển khai tuỳ việc có cần stage đó hay không.
+- **2.5** ORI đặt trạng thái ban đầu: Task tổng và Task thảo luận mang `doing`; Task còn lại mang `todo`, `assignee` ghi sẵn người sẽ làm.
+- **2.6** ORI khai quan hệ chặn trong danh sách.
+
+**Bước 3 — Thảo luận và chốt hướng**
+
+- **3.1** Hai bên thảo luận tiếp trên Task thảo luận.
+- **3.2** Người làm nói với ORI đóng Task thảo luận.
+- **3.3** ORI đóng Task thảo luận thành `done` (duyệt hướng).
+
+**Bước 4 — Chạy từng stage**
+
+- **4.1** ORI hoặc người làm mở phiên cho assignee của Task.
+- **4.2** Assignee đọc Task và toàn bộ `input` (input đã gồm output/handover liên quan nếu có).
+- **4.3** Người bắt đầu làm có thể đặt `doing` ở lần ghi đầu tiên.
+- **4.4** Assignee của Task triển khai viết mã theo `input` đã đọc ở 4.2.
+- **4.5** Assignee của Task triển khai gửi mã lên khi viết xong.
+- **4.6** Assignee của Task triển khai ghi handover sau khi gửi mã lên.
+
+**Bước 5 — Duyệt vật phẩm và bàn giao**
+
+- **5.1** Trong stage, người duyệt duyệt từng vật phẩm trong `output` ngay khi có, chẳng hạn từng kịch bản hoặc từng màn hình.
+- **5.2** Cuối stage, assignee ghi handover vào `output` của Task theo [Handover](../factory-domain/handover.md) (phần đã chốt trong stage; phần cần bổ sung).
+- **5.3** Assignee đổi `assignee` cho người tiếp theo (thường là `approver` nếu Task có `approver`; trống thì người làm quyết; bàn giao không đổi `approver`).
+
+**Bước 6 — Đóng Task**
+
+- **6.1** Đóng Task thành `done` khi người làm hoặc `approver` của Task nói đạt/đóng trong lượt đó.
+- **6.2** Ghi thiếu sót trên Task đã `done` vào handover của Task đang mở hoặc tạo Task mới.
+
+**Bước 7 — Đóng việc lớn**
+
+- **7.1** Người làm đóng Task tổng ở mốc người làm chọn.
 
 ## Nguyên tắc
 
-- Không có ma trận quyền. Assignee cũng đổi và đóng được Task của mình.
-- Người vừa hành động ghi. Không có người chuyên ghi trạng thái.
-- Một Task có nhiều phiên. Đổi phiên không đổi `assignee`. Phiên sau đọc `note` và các trường của Task.
-- Chờ Task khác là quan hệ chặn. Chờ người là `assignee` đã chuyển. Chờ thứ ngoài Factory ghi vào `note`.
-- Chỗ chặn thật nằm ngoài Factory: mã dừng ở pull request; tài liệu dừng ở lời duyệt của người làm.
-- Luật chỉ ghi khi chặn một lỗi đã xảy ra. Không có lỗi thì chỉ ghi chỉ dẫn.
+- Một Task có thể làm qua nhiều phiên. Đổi phiên không làm đổi `assignee`; vào phiên mới thì đọc `note` và các trường của Task trước khi làm tiếp.
+- Không chuyển lời giữa các phiên.
