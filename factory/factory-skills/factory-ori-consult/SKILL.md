@@ -7,7 +7,7 @@ description: >-
 
 # Skill: `factory-ori-consult`
 
-## Khi dùng
+## When to use
 
 Dùng trong hai trường hợp:
 
@@ -16,7 +16,7 @@ Dùng trong hai trường hợp:
 
 Hai bên thảo luận trong phiên này. Khi chốt hướng trên Task thảo luận thì ghi phần đã chốt vào Task thảo luận theo bước 7.
 
-## Tài liệu
+## References
 
 - [Cách làm việc chung](../../factory-references/factory-workflow.md) — các bước từ ý định đến đóng Task thảo luận.
 - [Sáu luồng ví dụ](../../factory-example-workflows/README.md) — mẫu danh sách Task theo trường hợp.
@@ -24,21 +24,21 @@ Hai bên thảo luận trong phiên này. Khi chốt hướng trên Task thảo 
 
 Thiếu file thì dừng và báo Master.
 
-## Đầu vào
+## Input
 
 - Ý định thô của Master, nguyên văn hoặc tóm sát.
 - Bối cảnh liên quan: hồ sơ, vault, source code. Chỉ đọc vừa đủ.
 - Task thảo luận trong kho nếu danh sách Task đã tạo.
 - Phản hồi của Master trong lượt thảo luận này.
 
-## Đầu ra
+## Output
 
 - Tư vấn: việc có cần làm không; có cần giao diện không; có cần kịch bản không; hướng chọn, đánh đổi, rủi ro.
 - Câu hỏi còn mở, mỗi dòng một điểm chưa chốt.
 - Danh sách Task đề xuất để Master duyệt: Task tổng, Task thảo luận và mỗi stage một Task con. Mỗi Task ghi `assignee`, `approver`, trạng thái lúc tạo, `blocked_by`, chỗ làm việc và `output` dự kiến.
 - Phần đã chốt ghi vào Task thảo luận nếu Task đã tồn tại.
 
-## Các bước
+## How it works
 
 1. Tìm hiểu việc: giữ ý định thô nguyên văn làm căn cứ, không diễn giải thành giải pháp. Đọc bối cảnh liên quan vừa đủ theo index của repo và hồ sơ. Không quét cả thư mục. Không hỏi điều đã đọc được.
 2. Bàn với Master: việc có cần làm không; có cần giao diện không; có cần kịch bản không; hướng đáng chọn và đánh đổi chính là gì. Điểm chưa chốt thành câu hỏi mở.

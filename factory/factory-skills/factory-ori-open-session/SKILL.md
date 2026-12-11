@@ -7,13 +7,13 @@ description: >-
 
 # Skill: `factory-ori-open-session`
 
-## Khi dùng
+## When to use
 
 Dùng khi cần mở **phiên cho một Task cụ thể**.
 
 Mở phiên chỉ cần mã Task. Prompt mở phiên chứa mã Task và yêu cầu người vào phiên đọc Task từ kho.
 
-## Tài liệu
+## References
 
 - [Cách làm việc chung](../../factory-references/factory-workflow.md) — bước chạy từng stage, mở phiên cho `assignee` của Task.
 - [Phiên](../../factory-domain/session.md) — phiên giữ `task_id`; một Task có thể có nhiều phiên.
@@ -21,16 +21,16 @@ Mở phiên chỉ cần mã Task. Prompt mở phiên chứa mã Task và yêu c�
 
 Thiếu file thì dừng và báo Master.
 
-## Đầu vào
+## Input
 
 - Mã Task do Master nhắc trong lượt này.
 
-## Đầu ra
+## Output
 
 - Phiên mới đúng agent của `assignee` và đúng thư mục làm việc của Task; hoặc lý do dừng.
 - Trường hợp không có Adapter: agent, thư mục làm việc và prompt mở phiên để Master tự mở phiên.
 
-## Các bước
+## How it works
 
 1. **Đọc Task.** Lấy mã Task từ lời nhắc của Master. Thiếu mã, hoặc nhắc chung chung không chỉ Task nào, thì dừng và hỏi lại. Đọc từ kho: `title`, `status`, `assignee`, `blocked_by`, `repo`, `branch`.
 2. **Kiểm điều kiện mở phiên:**
@@ -57,7 +57,7 @@ Thiếu file thì dừng và báo Master.
 
 Sau khi mở phiên xong, ORI dừng. Không theo dõi phiên, không đánh thức phiên khi phiên xong. Master hỏi tiến độ thì dùng skill `factory-ori-progress`.
 
-## Mở thủ công
+### Manual opening
 
 - ORI đưa agent, thư mục làm việc và prompt rồi dừng. Master mở phiên mới bằng đúng agent và thư mục đó.
 - Mở thủ công vẫn là phiên của `assignee` của Task.

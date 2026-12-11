@@ -7,25 +7,25 @@ description: >-
 
 # Skill: `factory-ori-create-tasks`
 
-## Khi dùng
+## When to use
 
 Dùng khi Master đã duyệt danh sách Task đề xuất và bảo tạo.
 
-## Tài liệu
+## References
 
 - [Cách làm việc chung](../../factory-references/factory-workflow.md) — bước chia Task.
 
-## Đầu vào
+## Input
 
 - Danh sách Task đã duyệt: Task tổng, Task thảo luận và các Task con, kèm `assignee`, `approver`, `blocked_by`, chỗ làm việc, `input`, `output` dự kiến và `acceptance_criteria` của từng Task.
 - Project đích trong kho Task.
 
-## Đầu ra
+## Output
 
 - Các Task trong kho với mã thật do kho cấp.
 - Báo cáo cho Master: mã của từng Task.
 
-## Các bước
+## How it works
 
 1. Kiểm danh sách trước lần ghi đầu tiên:
    - Có đúng một Task tổng và một Task thảo luận. Task thảo luận là con của Task tổng.
