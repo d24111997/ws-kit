@@ -46,6 +46,8 @@ Mỗi repo có bộ tài liệu riêng:
 - **Docs repo** = repo/folder tài liệu của **một dự án**: kiến trúc, ADRs, quyết định, tài liệu kỹ thuật, test docs… Tên folder do dự án tự đặt.
 - Docs repo giữ "khuôn" tổ chức (taxonomy + templates); `docs-template/` trong kit là skeleton tham khảo.
 - Template test docs (`scenario`, `validation-matrix`, `test-plan`, `traceability`, `e2e`) có trong kit (`references/{scenario,validation-matrix,test-plan,traceability-matrix,e2e-test-case,e2e-index}-template.md`).
+- Mẫu viết primary agent có trong kit (`references/agent-template.md`). Dùng mẫu này khi viết hoặc sửa primary agent ở `agents/` và trong Factory.
+- Mẫu viết skill có trong kit (`references/skill-template.md`). Dùng mẫu này khi viết hoặc sửa skill ở `skills/` và trong Factory.
 - **Khu vực test docs** do `AGENTS.md` của docs repo khai.
 
 ## 5. Ranh giới
