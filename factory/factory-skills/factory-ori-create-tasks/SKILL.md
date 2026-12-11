@@ -1,7 +1,7 @@
 ---
 name: factory-ori-create-tasks
 description: >-
-  Dùng skill này khi người làm đã duyệt danh sách Task và bảo tạo.
+  Dùng skill này khi Master đã duyệt danh sách Task và bảo tạo.
   Skill tạo cả danh sách Task trong kho Task cùng lúc.
 ---
 
@@ -9,7 +9,7 @@ description: >-
 
 ## Khi dùng
 
-Dùng khi người làm đã duyệt danh sách Task đề xuất và bảo tạo.
+Dùng khi Master đã duyệt danh sách Task đề xuất và bảo tạo.
 
 ## Tài liệu
 
@@ -23,16 +23,16 @@ Dùng khi người làm đã duyệt danh sách Task đề xuất và bảo tạ
 ## Đầu ra
 
 - Các Task trong kho với mã thật do kho cấp.
-- Báo cáo cho người làm: mã của từng Task.
+- Báo cáo cho Master: mã của từng Task.
 
 ## Các bước
 
 1. Kiểm danh sách trước lần ghi đầu tiên:
    - Có đúng một Task tổng và một Task thảo luận. Task thảo luận là con của Task tổng.
    - Mỗi stage đúng một Task con của Task tổng.
-   - `assignee` đúng một người theo bảng Người của domain. `approver` một người hoặc trống.
+   - `assignee` đúng một người. `approver` một người hoặc trống.
    - `blocked_by` chỉ tới Task trong danh sách, không trỏ chính nó, không tạo vòng.
-   Thiếu mục nào thì dừng và hỏi người làm. Không tự thêm Task, không tự đổi người giữ Task.
+   Thiếu mục nào thì dừng và hỏi Master. Không tự thêm Task, không tự đổi người giữ Task.
 2. Ghi nội dung từng Task vào kho.
 3. Tạo Task tổng trước, rồi Task thảo luận và các Task con theo thứ tự stage, gắn quan hệ cha–con đã khai. Mọi Task tạo ở trạng thái `todo`.
 4. Gắn quan hệ chặn bằng mã thật của Task chặn ở phía bị chặn.
