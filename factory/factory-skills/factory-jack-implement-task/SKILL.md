@@ -62,9 +62,9 @@ Sau khi thảo luận xong, chưng cất toàn bộ quyết định đã chốt 
 `plan-context.md` nằm cùng thư mục artifact với `plan.md` và các report của Task.
 Thư mục artifact do Jack chốt khi bắt đầu stage và ghi trong Task triển khai.
 
-#### 3.2. Spawn `factory-planner`. Prompt nêu rõ: mã Task, đọc `plan-context.md`, làm theo `factory-planner-plan-custom`, ghi `plan.md`.
+#### 3.2. Spawn `factory-planner`. Prompt nêu rõ: mã Task, đọc `plan-context.md`, làm theo `factory-planner-plan`, ghi `plan.md`.
 
-#### 3.3. Kiểm `plan.md` đúng mẫu của `factory-planner-plan-custom`. Sai mẫu thì resume `factory-planner` để làm lại.
+#### 3.3. Kiểm `plan.md` đúng mẫu của `factory-planner-plan`. Sai mẫu thì resume `factory-planner` để làm lại.
 
 #### 3.4. Chờ `approver` duyệt `plan.md`.
 
@@ -74,7 +74,7 @@ Thư mục artifact do Jack chốt khi bắt đầu stage và ghi trong Task tri
 
 #### 4.1. Spawn `factory-developer`. Prompt nêu rõ: mã Task, đọc `plan.md`, triển khai mã theo `plan.md`, báo BUILD DONE khi xong.
 
-#### 4.2. Lưu `session_id` của developer theo hướng dẫn của harness.
+#### 4.2. Cập nhật bản ghi phiên với `session_id` của developer.
 
 #### 4.3. Khi cần fix, resume đúng phiên của `factory-developer`. Không spawn mới khi phiên còn dùng được.
 
@@ -84,7 +84,7 @@ Thư mục artifact do Jack chốt khi bắt đầu stage và ghi trong Task tri
 
 #### 5.1. Spawn `factory-impl-reviewer`. Prompt nêu rõ: mã Task và đường dẫn `plan.md`.
 
-#### 5.2. Nhận report. Lưu kết luận theo hướng dẫn của harness.
+#### 5.2. Nhận report. Cập nhật bản ghi phiên với trạng thái và kết luận.
 
 #### 5.3. PASS thì sang Bước tiếp theo.
 
@@ -96,7 +96,7 @@ Thư mục artifact do Jack chốt khi bắt đầu stage và ghi trong Task tri
 
 #### 6.1. Spawn `factory-test-engineer`. Prompt nêu rõ: mã Task và đường dẫn `plan.md`.
 
-#### 6.2. Nhận report. Lưu kết luận theo hướng dẫn của harness.
+#### 6.2. Nhận report. Cập nhật bản ghi phiên với trạng thái và kết luận.
 
 #### 6.3. PASS thì sang Bước tiếp theo.
 
@@ -110,18 +110,20 @@ Thư mục artifact do Jack chốt khi bắt đầu stage và ghi trong Task tri
 
 Không cho `factory-developer` sửa khi một bên chưa trả report.
 
-#### 7.2. Nhận report. Lưu kết luận theo hướng dẫn của harness.
+#### 7.2. Nhận report. Cập nhật bản ghi phiên với trạng thái và kết luận.
 
 #### 7.3. PASS thì sang Bước tiếp theo.
 
 #### 7.4. Khi nhận đủ 2 report, nếu Fix Required thì gom issue của cả 2 report cho `factory-developer` fix, rồi resume `factory-code-reviewer` và `factory-security-auditor` để re-verify.
+
+#### 7.5. Hai report lệch snapshot thì chụp lại snapshot rồi chạy lại vòng.
 
 
 ### Bước 8 — VERIFY
 
 Chạy kiểm chứng cuối và kết thúc stage.
 
-#### 8.1. Chạy test, lint, type-check và build. Ghi kết quả vào sổ test run của harness ngay sau mỗi lần chạy.
+#### 8.1. Chạy test, lint, type-check và build. Ghi test run vào sổ test run của Task ngay sau mỗi lần chạy.
 
 #### 8.2. Kết thúc stage theo Cách làm việc chung: gửi mã lên theo `repo` và `branch` của Task, ghi handover vào `output` của Task, đổi `assignee` cho người tiếp theo.
 
@@ -137,7 +139,7 @@ Chạy kiểm chứng cuối và kết thúc stage.
 
 - Plan sai mẫu: resume `factory-planner` để làm lại. Không tự sửa plan.
 - Report trả Fix Required: chuyển issue cho `factory-developer` fix, rồi resume reviewer tương ứng để re-verify. Không bỏ qua.
-- Ba vòng fix và re-verify vẫn Fix Required: spawn `factory-developer` mới.
+- Ba vòng fix và re-verify vẫn Fix Required: spawn `factory-developer` mới và ghi lý do vào bản ghi phiên.
 - Spawn mới vẫn Fix Required: dừng và báo Master.
 - Security Critical hoặc High phải đổi kiến trúc: dừng và báo Master.
 - Test không chạy được: dừng và báo Master.
@@ -146,4 +148,5 @@ Chạy kiểm chứng cuối và kết thúc stage.
 ## Verification
 
 - [ ] Mỗi phase có PASS hoặc report tương ứng.
+- [ ] Mỗi vòng đều có test run trong sổ test run của Task.
 - [ ] Handover có commit ID và kết quả test.

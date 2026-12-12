@@ -226,15 +226,14 @@ Cách viết `description` đạt chuẩn:
 
 Thân bài nằm sau frontmatter. Spec không bắt buộc định dạng thân bài. Khung dưới đây là khung viết thống nhất được chọn cho workspace. Mỗi phần trả lời một câu hỏi riêng.
 
-1. **Goal.** Nêu kết quả skill tạo ra và người nhận kết quả. Phần này không quá hai câu.
-2. **When to use.** Nêu tình huống nên dùng skill và tình huống không dùng. Tình huống không dùng cần trỏ tới skill thay thế khi có.
-3. **Input.** Nêu việc skill nhận, tài liệu phải đọc trước và thứ tự đọc. Nêu điều kiện tiền đề nếu có.
-4. **Output.** Dán định dạng mẫu nguyên vẹn. Nêu các trạng thái kết quả hợp lệ. Nêu tiêu chí để kết quả được tính là đạt.
-5. **How it works.** Liệt kê từng bước theo thứ tự. Chỗ rẽ phức tạp dùng cây quyết định ngắn. Bảng tra dài liên kết tới `references/` tại bước cần.
-6. **Example.** Đưa một đến ba cặp đầu vào và đầu ra đúng mẫu. Mỗi ví dụ chọn một tình huống khác nhau.
-7. **Constraints.** Liệt kê việc skill không làm. Ràng buộc cứng đặt ở permissions và script. Thân bài giải thích nguyên tắc, không thay khóa quyền bằng máy.
-8. **Common errors and stop conditions.** Nêu lỗi hay gặp và cách xử lý. Nêu tình huống phải dừng và hỏi người làm.
-9. **Verification.** Liệt kê điểm phải rà trước khi báo xong. Điểm kiểm gồm định dạng đầu ra, điểm còn thiếu và liên kết tới file phụ.
+1. **When to use.** Nêu tình huống nên dùng skill và tình huống không dùng. Tình huống không dùng cần trỏ tới skill thay thế khi có.
+2. **Input.** Nêu việc skill nhận, tài liệu phải đọc trước và thứ tự đọc. Nêu điều kiện tiền đề nếu có.
+3. **Output.** Dán định dạng mẫu nguyên vẹn. Nêu các trạng thái kết quả hợp lệ. Nêu tiêu chí để kết quả được tính là đạt.
+4. **How it works.** Liệt kê từng bước theo thứ tự. Chỗ rẽ phức tạp dùng cây quyết định ngắn. Bảng tra dài liên kết tới `references/` tại bước cần.
+5. **Example.** Đưa một đến ba cặp đầu vào và đầu ra đúng mẫu. Mỗi ví dụ chọn một tình huống khác nhau.
+6. **Constraints.** Liệt kê việc skill không làm. Ràng buộc cứng đặt ở permissions và script. Thân bài giải thích nguyên tắc, không thay khóa quyền bằng máy.
+7. **Common errors and stop conditions.** Nêu lỗi hay gặp và cách xử lý. Nêu tình huống phải dừng và hỏi người làm.
+8. **Verification.** Liệt kê điểm phải rà trước khi báo xong. Điểm kiểm gồm định dạng đầu ra, điểm còn thiếu và liên kết tới file phụ.
 
 ## 6. Mức tối thiểu và mức đầy đủ
 
@@ -255,10 +254,6 @@ description: <skill làm gì>. Dùng khi <điều kiện kích hoạt>. Không d
 ---
 
 # Skill: `<tên-skill>`
-
-## Goal
-
-<kết quả skill tạo ra, cho ai>
 
 ## When to use
 
@@ -334,7 +329,7 @@ Quan sát tại ws-kit ngày 2026-12-11:
 - `scripts/kit-check.py` kiểm ba điểm: thư mục skill có `SKILL.md`, `name` trùng tên thư mục, `description` không rỗng.
 - Kit chưa kiểm độ dài 64 và 1024 ký tự. Kit chưa kiểm charset của `name`. Kit chưa kiểm các field tùy chọn của specification.
 - Thân bài của skill trong kit không có một khung duy nhất. Nhóm skill generic dùng mở đầu bằng Overview và When to Use. Nhóm `discuss-*` dùng Nguyên tắc và các Bước. Nhóm Factory ORI dùng Khi dùng, Tài liệu, Đầu vào, Đầu ra và Các bước.
-- Phần lớn skill trong kit chỉ có một file `SKILL.md`. Một số skill có file anh em liên kết bằng đường dẫn tương đối. Ví dụ: `factory-plan-custom/plan-template.md`. Ví dụ khác: `factory-handoff/factory-assets/` chứa khuôn bản bàn giao giai đoạn.
+- Phần lớn skill trong kit chỉ có một file `SKILL.md`. Một số skill có file anh em liên kết bằng đường dẫn tương đối. Ví dụ: `factory-planner-plan/assets/plan-template.md`. Ví dụ khác: `factory-handoff/factory-assets/` chứa khuôn bản bàn giao giai đoạn.
 - Skill mới trong kit nên dùng tên thư mục chuẩn ở mục 2 và mục 3: `references/`, `scripts/`, `assets/` và `examples/`.
 
 ## 11. Nguồn tham khảo
