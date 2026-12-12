@@ -114,11 +114,30 @@ python3 factory-implementation/factory-opencode-open.py \
 - `--title`: title phiên, phải chứa mã Task.
 - `--prompt`: prompt mở phiên, phải chứa mã Task và yêu cầu đọc Task từ kho.
 
+Người gọi không truyền `--model`. Adapter tự đọc model của phiên gọi — xem mục Kế thừa model bên dưới.
+
 Adapter từ chối workspace không phải directory, hoặc agent, title hay prompt rỗng. Khi đó Adapter không mở phiên.
+
+### Kế thừa model của phiên gọi
+
+Phiên do Adapter mở dùng model của phiên đang gọi Adapter. Cơ chế này chỉ áp dụng cho phiên do Adapter mở; phiên Master tự mở thủ công không thuộc phạm vi này.
+
+1. Đọc biến môi trường `OPENCODE_SESSION_ID` của tiến trình gọi. Biến thiếu hoặc không khớp `^ses_[A-Za-z0-9]+$` thì bỏ qua bước này.
+2. Đọc metadata phiên gọi bằng đúng endpoint `opencode api get /api/session/<id>` của Adapter, chỉ đọc.
+3. Ghép chuỗi model từ trường `data.model`: `providerID/id`, thêm `#variant` khi `variant` có giá trị và khác `default`.
+4. Truyền `--model "<chuỗi model>"` vào lệnh mở phiên.
+
+Luật:
+
+- Model của phiên gọi thắng model riêng đã khai cho agent đích.
+- Không đọc được model của phiên gọi — Adapter chạy ngoài một phiên, ID sai pattern, gọi API lỗi hoặc metadata thiếu model — thì Adapter không truyền `--model`. Phiên mới dùng model mặc định. Trường hợp này không phải lỗi và không chặn việc mở phiên.
+- Variant `default` không được ghi vào chuỗi: OpenCode hiểu `default` là không phủ biến thể, nên `provider/model#default` tương đương `provider/model`.
+- Adapter không so model khi xác minh phiên mới. `session-verified` vẫn chỉ dựa trên bốn trường `id`, `agent`, `location.directory`, `title`.
+- `--dry-run` đọc model giống lượt mở thật nhưng không mở phiên; kết quả có thêm trường `model` và `--model` nằm trong `command` để kiểm.
 
 ### Việc Adapter làm
 
-1. **`open`:** chạy lệnh mở phiên trong `--workdir`, foreground. Nội dung `--prompt` là prompt của phiên.
+1. **`open`:** chạy lệnh mở phiên trong `--workdir`, foreground, kèm `--model` của phiên gọi khi đọc được. Nội dung `--prompt` là prompt của phiên.
 2. **`identify`:** đọc output NDJSON. Tìm khoá `sessionID` hoặc `session_id` trong mọi dòng, kể cả object hoặc array lồng nhau. Bỏ giá trị rỗng và trùng.
 3. **Kiểm số ID:** cần đúng một ID phân biệt, khớp `^ses_[A-Za-z0-9]+$`. Nhiều ID trả `session-ambiguous`. Không có ID hợp lệ trả `session-unverified` hoặc `open-failed`. Không chọn dòng đầu, không chọn phiên mới nhất, không cắt output để đoán.
 4. **`inspect`:** đọc metadata đúng một lần bằng endpoint theo ID, trong workspace đã duyệt. So bốn trường: `data.id`, `data.agent`, `data.location.directory` và `data.title`. Lệch một trường là `session-unverified`.
@@ -144,11 +163,12 @@ Luật:
 ```bash
 opencode run --agent "<agent>" \
   --title "<mã Task> — <title Task>" \
+  --model "<provider>/<model>[#<variant>]" \
   --format json \
   "<prompt>"
 ```
 
-`--format json` trả NDJSON. Endpoint theo ID trả `{data: {...}}`. Adapter chỉ dùng endpoint theo ID:
+Dòng `--model` chỉ có khi Adapter đọc được model của phiên gọi. `--format json` trả NDJSON. Endpoint theo ID trả `{data: {...}}`. Adapter chỉ dùng endpoint theo ID:
 
 ```bash
 cd "$WORKSPACE" && opencode api get /api/session/<validated-session-id>

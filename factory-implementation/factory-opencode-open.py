@@ -6,6 +6,10 @@ Chỉ dùng Python 3 stdlib. Gọi đúng hai lệnh OpenCode, foreground, khôn
     factory-opencode-open.py --workdir <abs> --agent <id> --title <title> \
         --prompt "<prompt chứa mã Task>" [--dry-run]
 
+Phiên mới kế thừa model của phiên gọi Adapter: đọc `OPENCODE_SESSION_ID` rồi
+metadata phiên đó, truyền `--model <provider>/<model>[#<variant>]` vào lệnh mở.
+Không đọc được thì không truyền `--model` — phiên mới dùng model mặc định.
+
 Kết quả in ra stdout: một dòng JSON.
     0  {"status":"session-verified", session, agent, workdir, title}
     1  {"status":"session-unverified"|"session-ambiguous", ...}
@@ -26,6 +30,7 @@ from pathlib import Path
 
 SESSION_RE = re.compile(r"^ses_[A-Za-z0-9]+$")
 MAX_LOG = 2000
+MODEL_FORBIDDEN = set(" \t\r\n#")
 
 
 def emit(payload: dict, code: int) -> None:
@@ -36,6 +41,62 @@ def emit(payload: dict, code: int) -> None:
 def bounded(text: str) -> str:
     text = (text or "").strip()
     return text if len(text) <= MAX_LOG else text[:MAX_LOG] + "…[cắt]"
+
+
+def model_ref(data: dict) -> str | None:
+    """Ghép chuỗi `provider/model#variant` từ trường `model` của metadata phiên.
+
+    Variant thiếu, rỗng hoặc `default` thì bỏ: OpenCode hiểu variant `default`
+    là không phủ biến thể, nên `provider/model#default` tương đương `provider/model`.
+    """
+    model = data.get("model") if isinstance(data, dict) else None
+    if not isinstance(model, dict):
+        return None
+    provider = model.get("providerID")
+    model_id = model.get("id")
+    if not isinstance(provider, str) or not isinstance(model_id, str):
+        return None
+    provider, model_id = provider.strip(), model_id.strip()
+    if not provider or not model_id:
+        return None
+    if any(ch in MODEL_FORBIDDEN for ch in provider + model_id):
+        return None
+    ref = f"{provider}/{model_id}"
+    variant = model.get("variant")
+    if isinstance(variant, str):
+        variant = variant.strip()
+        if variant and variant != "default":
+            if any(ch in MODEL_FORBIDDEN for ch in variant):
+                return None
+            ref = f"{ref}#{variant}"
+    return ref
+
+
+def caller_model(workdir: Path) -> str | None:
+    """Đọc model của phiên gọi Adapter qua `OPENCODE_SESSION_ID`.
+
+    Không có biến, ID sai pattern, gọi API lỗi hoặc metadata thiếu model đều
+    trả None. Đó không phải lỗi và không chặn việc mở phiên.
+    """
+    session = (os.environ.get("OPENCODE_SESSION_ID") or "").strip()
+    if not session or not SESSION_RE.match(session):
+        return None
+    try:
+        lookup = subprocess.run(
+            ["opencode", "api", "get", f"/api/session/{session}"],
+            cwd=workdir, capture_output=True, text=True, check=False, timeout=15,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if lookup.returncode != 0:
+        return None
+    try:
+        data = json.loads(lookup.stdout)["data"]
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return None
+    if not isinstance(data, dict) or data.get("id") != session:
+        return None
+    return model_ref(data)
 
 
 def parse_session_ids(stdout: str) -> list[str]:
@@ -87,19 +148,22 @@ def main(argv: list[str] | None = None) -> int:
         emit({"status": "blocked", "reason": "prompt rỗng"}, 4)
 
     prompt = args.prompt
+    model = caller_model(workdir)
     cmd = [
         "opencode", "run",
         "--agent", args.agent,
         "--title", args.title,
         "--format", "json",
-        prompt,
     ]
+    if model:
+        cmd.extend(["--model", model])
+    cmd.append(prompt)
 
     if args.dry_run:
         emit({
             "status": "dry-run",
-            "command": ["opencode", "run", "--agent", args.agent, "--title", args.title,
-                        "--format", "json", prompt],
+            "command": list(cmd),
+            "model": model,
             "workdir": str(workdir),
         }, 0)
 
