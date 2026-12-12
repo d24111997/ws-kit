@@ -3,13 +3,11 @@ name: factory-incremental-implementation
 description: Delivers changes incrementally. Use when implementing any feature or change that touches more than one file. Use when you're about to write a large amount of code at once, or when a task feels too big to land in one step.
 ---
 
-# Incremental Implementation
+# Skill: `factory-incremental-implementation`
 
-## Overview
+Build in thin vertical slices — implement one piece, test it, verify it, then expand. Avoid implementing an entire feature in one pass. Each increment should leave the system in a working, testable state.
 
-Build in thin vertical slices — implement one piece, test it, verify it, then expand. Avoid implementing an entire feature in one pass. Each increment should leave the system in a working, testable state. This is the execution discipline that makes large features manageable.
-
-## When to Use
+## When to use
 
 - Implementing any multi-file change
 - Building a new feature from a task breakdown
@@ -18,228 +16,79 @@ Build in thin vertical slices — implement one piece, test it, verify it, then 
 
 **When NOT to use:** Single-file, single-function changes where the scope is already minimal.
 
-## The Increment Cycle
+## References
 
-```
-┌──────────────────────────────────────┐
-│                                      │
-│   Implement ──→ Test ──→ Verify ──┐  │
-│       ▲                           │  │
-│       └───── Commit ◄─────────────┘  │
-│              │                       │
-│              ▼                       │
-│          Next slice                  │
-│                                      │
-└──────────────────────────────────────┘
-```
+- [The Increment Cycle](factory-references/factory-incremental-implementation-cycle.md) — read when running a slice end to end, for the Implement → Test → Verify → Commit cycle.
+- [Slicing Strategies](factory-references/factory-incremental-implementation-slicing.md) — read when breaking the work into slices, before writing code for the first slice.
+- [Simplicity First](factory-references/factory-incremental-implementation-simplicity.md) — read before writing code for a slice.
+- [Scope Discipline](factory-references/factory-incremental-implementation-scope-discipline.md) — read before writing code for a slice.
+- [Slice Rules](factory-references/factory-incremental-implementation-slice-rules.md) — read when implementing a slice, for the rules that keep each increment separate, compilable, and revertable.
+- [Working with Agents](factory-references/factory-incremental-implementation-directing-agents.md) — read when directing another agent to implement a slice.
+- [Common Rationalizations and Red Flags](factory-references/factory-incremental-implementation-rationalizations.md) — read when tempted to test everything at the end, write the whole feature at once, or expand the scope mid-slice.
 
-For each slice:
+## Input
 
-1. **Implement** the smallest complete piece of functionality
-2. **Test** — run the test suite (or write a test if none exists)
-3. **Verify** — confirm the slice works as expected (tests pass, build succeeds, manual check)
-4. **Commit** -- save your progress with a descriptive message (see `git-workflow-and-versioning` for atomic commit guidance)
-5. **Move to the next slice** — carry forward, don't restart
+- The feature or change to implement, with the Task or plan breakdown given for the work.
+- The existing code and conventions of the repo, to slice along its real paths.
 
-## Slicing Strategies
+## Output
 
-### Vertical Slices (Preferred)
+- The implemented change, landed slice by slice — each increment tested, verified, and committed — in the repo of the project.
 
-Build one complete path through the stack:
+## How it works
 
-```
-Slice 1: Create a task (DB + API + basic UI)
-    → Tests pass, user can create a task via the UI
+### Step 1 — Read the slicing knowledge before writing code for the first slice
 
-Slice 2: List tasks (query + API + UI)
-    → Tests pass, user can see their tasks
+You need this knowledge to slice the work thin, keep each slice simple and in scope, and keep every increment separately revertable. Do not write code for the first slice before 1.1–1.5: code written without it tends to land as one large pass, with mixed concerns and no clean rollback point.
 
-Slice 3: Edit a task (update + API + UI)
-    → Tests pass, user can modify tasks
+#### 1.1. Read [The Increment Cycle](factory-references/factory-incremental-implementation-cycle.md).
 
-Slice 4: Delete a task (delete + API + UI + confirmation)
-    → Tests pass, full CRUD complete
-```
+#### 1.2. Read [Slicing Strategies](factory-references/factory-incremental-implementation-slicing.md).
 
-Each slice delivers working end-to-end functionality.
+#### 1.3. Read [Simplicity First](factory-references/factory-incremental-implementation-simplicity.md) and [Scope Discipline](factory-references/factory-incremental-implementation-scope-discipline.md).
 
-### Contract-First Slicing
+#### 1.4. Read [Slice Rules](factory-references/factory-incremental-implementation-slice-rules.md).
 
-When backend and frontend need to develop in parallel:
+#### 1.5. Read [Common Rationalizations and Red Flags](factory-references/factory-incremental-implementation-rationalizations.md).
 
-```
-Slice 0: Define the API contract (types, interfaces, OpenAPI spec)
-Slice 1a: Implement backend against the contract + API tests
-Slice 1b: Implement frontend against mock data matching the contract
-Slice 2: Integrate and test end-to-end
-```
+### Step 2 — Slice the work
 
-### Risk-First Slicing
+Pick the slicing strategy by the situation; the slice order follows from it.
 
-Tackle the riskiest or most uncertain piece first:
+#### 2.1. Vertical slices by default: one complete path through the stack per slice, each slice working end to end.
 
-```
-Slice 1: Prove the WebSocket connection works (highest risk)
-Slice 2: Build real-time task updates on the proven connection
-Slice 3: Add offline support and reconnection
-```
+#### 2.2. Contract-first when backend and frontend need to develop in parallel: define the contract first, implement each side against it, then integrate.
 
-If Slice 1 fails, you discover it before investing in Slices 2 and 3.
+#### 2.3. Risk-first when a piece is the riskiest or most uncertain: prove that piece in the first slice, before investing in the slices that depend on it.
 
-## Implementation Rules
+### Step 3 — Run the cycle for each slice
 
-### Rule 0: Simplicity First
+#### 3.1. Implement the smallest complete piece of the slice. Touch only what the slice requires.
 
-Before writing any code, ask: "What is the simplest thing that could work?"
+#### 3.2. Test — run the test suite, or write a test if none exists.
 
-After writing code, review it against these checks:
-- Can this be done in fewer lines?
-- Are these abstractions earning their complexity?
-- Would a staff engineer look at this and say "why didn't you just..."?
-- Am I building for hypothetical future requirements, or the current task?
+#### 3.3. Verify the slice works as expected: tests pass, build succeeds, manual check where relevant. After the increment, the project still builds and existing tests still pass.
 
-```
-SIMPLICITY CHECK:
-✗ Generic EventBus with middleware pipeline for one notification
-✓ Simple function call
+#### 3.4. Commit the slice with a descriptive message. One logical thing per commit — do not mix a refactor, a feature, and a config change in one commit.
 
-✗ Abstract factory pattern for two similar components
-✓ Two straightforward components with shared utilities
+#### 3.5. Move to the next slice — carry forward, don't restart. Loop back to 3.1.
 
-✗ Config-driven form builder for three forms
-✓ Three form components
-```
+### Step 4 — Direct another agent to implement a slice
 
-Three similar lines of code is better than a premature abstraction. Implement the naive, obviously-correct version first. Optimize only after correctness is proven with tests.
+Skip this step when you implement the slice yourself.
 
-### Rule 0.5: Scope Discipline
+#### 4.1. Read [Working with Agents](factory-references/factory-incremental-implementation-directing-agents.md).
 
-Touch only what the task requires.
-
-Do NOT:
-- "Clean up" code adjacent to your change
-- Refactor imports in files you're not modifying
-- Remove comments you don't fully understand
-- Add features not in the spec because they "seem useful"
-- Modernize syntax in files you're only reading
-
-If you notice something worth improving outside your task scope, note it — don't fix it:
-
-```
-NOTICED BUT NOT TOUCHING:
-- src/utils/format.ts has an unused import (unrelated to this task)
-- The auth middleware could use better error messages (separate task)
-→ Want me to create tasks for these?
-```
-
-### Rule 1: One Thing at a Time
-
-Each increment changes one logical thing. Don't mix concerns:
-
-**Bad:** One commit that adds a new component, refactors an existing one, and updates the build config.
-
-**Good:** Three separate commits — one for each change.
-
-### Rule 2: Keep It Compilable
-
-After each increment, the project must build and existing tests must pass. Don't leave the codebase in a broken state between slices.
-
-### Rule 3: Feature Flags for Incomplete Features
-
-If a feature isn't ready for users but you need to merge increments:
-
-```typescript
-// Feature flag for work-in-progress
-const ENABLE_TASK_SHARING = process.env.FEATURE_TASK_SHARING === 'true';
-
-if (ENABLE_TASK_SHARING) {
-  // New sharing UI
-}
-```
-
-This lets you merge small increments to the main branch without exposing incomplete work.
-
-### Rule 4: Safe Defaults
-
-New code should default to safe, conservative behavior:
-
-```typescript
-// Safe: disabled by default, opt-in
-export function createTask(data: TaskInput, options?: { notify?: boolean }) {
-  const shouldNotify = options?.notify ?? false;
-  // ...
-}
-```
-
-### Rule 5: Rollback-Friendly
-
-Each increment should be independently revertable:
-
-- Additive changes (new files, new functions) are easy to revert
-- Modifications to existing code should be minimal and focused
-- Database migrations should have corresponding rollback migrations
-- Avoid deleting something in one commit and replacing it in the same commit — separate them
-
-## Working with Agents
-
-When directing an agent to implement incrementally:
-
-```
-"Let's implement Task 3 from the plan.
-
-Start with just the database schema change and the API endpoint.
-Don't touch the UI yet — we'll do that in the next increment.
-
-After implementing, run `npm test` and `npm run build` to verify
-nothing is broken."
-```
-
-Be explicit about what's in scope and what's NOT in scope for each increment.
-
-## Increment Checklist
-
-After each increment, verify:
-
-- [ ] The change does one thing and does it completely
-- [ ] All existing tests still pass (`npm test`)
-- [ ] The build succeeds (`npm run build`)
-- [ ] Type checking passes (`npx tsc --noEmit`)
-- [ ] Linting passes (`npm run lint`)
-- [ ] The new functionality works as expected
-- [ ] The change is committed with a descriptive message
-
-**Note:** Run each verification command after a change that could affect it. After a successful run, don't repeat the same command unless the code has changed since — re-running on unchanged code adds no information.
-
-## Common Rationalizations
-
-| Rationalization | Reality |
-|---|---|
-| "I'll test it all at the end" | Bugs compound. A bug in Slice 1 makes Slices 2-5 wrong. Test each slice. |
-| "It's faster to do it all at once" | It *feels* faster until something breaks and you can't find which of 500 changed lines caused it. |
-| "These changes are too small to commit separately" | Small commits are free. Large commits hide bugs and make rollbacks painful. |
-| "I'll add the feature flag later" | If the feature isn't complete, it shouldn't be user-visible. Add the flag now. |
-| "This refactor is small enough to include" | Refactors mixed with features make both harder to review and debug. Separate them. |
-| "Let me run the build command again just to be sure" | After a successful run, repeating the same command adds nothing unless the code has changed since. Run it again after subsequent edits, not as reassurance. |
-
-## Red Flags
-
-- More than 100 lines of code written without running tests
-- Multiple unrelated changes in a single increment
-- "Let me just quickly add this too" scope expansion
-- Skipping the test/verify step to move faster
-- Build or tests broken between increments
-- Large uncommitted changes accumulating
-- Building abstractions before the third use case demands it
-- Touching files outside the task scope "while I'm here"
-- Creating new utility files for one-time operations
-- Running the same build/test command twice in a row without any intervening code change
+#### 4.2. State explicitly what is in scope and what is NOT in scope for this increment, and tell the agent to run the tests and build after implementing.
 
 ## Verification
 
-After completing all increments for a task:
-
-- [ ] Each increment was individually tested and committed
-- [ ] The full test suite passes
-- [ ] The build is clean
-- [ ] The feature works end-to-end as specified
+- [ ] Each increment does one thing and does it completely
+- [ ] Each increment was individually tested and committed, with a descriptive message
+- [ ] Existing tests still pass, and type checking and linting pass, under the repo's commands
+- [ ] The new functionality works as expected
+- [ ] The full test suite passes, the build is clean, and the feature works end to end as specified
 - [ ] No uncommitted changes remain
+- [ ] The references required by the steps taken were read
+
+**Note:** Run each verification command after a change that could affect it. After a successful run, don't repeat the same command unless the code has changed since — re-running on unchanged code adds no information.
