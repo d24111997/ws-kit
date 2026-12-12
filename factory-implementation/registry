@@ -1,0 +1,273 @@
+#!/usr/bin/env bash
+# registry — luật "code không đổi ⇒ không chạy lại" cho workflow Jack.
+#
+# Mã nguồn DUY NHẤT của luật chạy test: persona chỉ gọi file này, không chép lại
+# thuật toán. Băm nội dung, không dùng HEAD/git diff: cùng nội dung ⇒ cùng mã, ở
+# mọi nhánh, mọi worktree, mọi agent.
+#
+#   registry config      <registry.json>
+#   registry fingerprint <registry.json>
+#   registry check       <registry.json> <scope>
+#   registry write       <registry.json> <scope> <pass|fail> <giây> <dòng tổng kết>
+#
+# Mã thoát: 0 = chạy/ghi được · 10 = bỏ qua (check) · 1 = lỗi tham số/JSON · 2 = dùng sai
+
+set -u
+
+usage() {
+  cat >&2 <<'USAGE'
+registry — luật "code không đổi ⇒ không chạy lại"
+
+  registry config      <registry.json>                    kiểm test.config (cổng mở BUILD)
+  registry fingerprint <registry.json>                    in mã nội dung (12 ký tự)
+  registry check       <registry.json> <scope>            in "run" hoặc dòng "bỏ qua …"
+  registry write       <registry.json> <scope> <pass|fail> <giây> "<dòng tổng kết>"
+
+scope hợp lệ: full · <prefix>:full · <đường dẫn> · <đường dẫn>::<test>
+              (tiền tố <prefix> dùng cho task nhiều repo: fe:full · be:src/…)
+USAGE
+  exit 2
+}
+
+err() { printf '%s\n' "$*" >&2; }
+
+# Đọc 4 khoá của test.config thành hai mảng, giữ nguyên chuỗi (không eval).
+load_config() {
+  local reg=$1 line kind val
+  paths=()
+  excludes=()
+  local raw
+  raw=$(python3 - "$reg" <<'PY'
+import json, sys
+
+path = sys.argv[1]
+try:
+    with open(path, encoding="utf-8") as handle:
+        doc = json.load(handle)
+except FileNotFoundError:
+    print("[registry] không thấy file registry — Jack tạo nó ở bước mở BUILD", file=sys.stderr)
+    sys.exit(1)
+except ValueError:
+    print("[registry] JSON hỏng — không đọc, không ghi, báo người làm", file=sys.stderr)
+    sys.exit(1)
+
+config = (doc or {}).get("test", {}).get("config")
+if not isinstance(config, dict):
+    print(
+        "[registry] thiếu test.config — Jack chốt 4 khoá lúc mở flow "
+        "(fingerprint_paths · exclude · full_suite · scope_rule)",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+missing = [k for k in ("fingerprint_paths", "exclude", "full_suite", "scope_rule") if k not in config]
+if missing:
+    print("[registry] test.config thiếu khoá: " + ", ".join(missing), file=sys.stderr)
+    sys.exit(1)
+
+for item in config["fingerprint_paths"]:
+    if str(item).startswith("/"):
+        print(
+            "[registry] cảnh báo: đường dẫn tuyệt đối trong fingerprint_paths "
+            "(" + str(item) + ") — mã sẽ đổi theo worktree; nên dùng đường dẫn tương đối",
+            file=sys.stderr,
+        )
+    print("P\t" + str(item))
+for item in config["exclude"]:
+    print("E\t" + str(item))
+PY
+  ) || exit 1
+
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    kind=${line%%	*}
+    val=${line#*	}
+    case "$kind" in
+      P) paths+=("$val") ;;
+      E) excludes+=("$val") ;;
+    esac
+  done <<< "$raw"
+}
+
+# Mã nội dung: giống hệt khối bash cũ của persona (giữ tương thích mã đã ghi).
+fingerprint() {
+  local top skip=() pattern
+  top=$(git rev-parse --show-toplevel 2>/dev/null) || {
+    err "[registry] không ở trong git repo — không tính được mã nội dung"
+    exit 1
+  }
+
+  for pattern in ${excludes[@]+"${excludes[@]}"}; do
+    skip+=('!' -path "$pattern")
+  done
+
+  (
+    cd "$top" || exit 1
+    for p in ${paths[@]+"${paths[@]}"}; do
+      [ -e "$p" ] || err "[registry] không thấy $p — xem lại test.config"
+    done
+    find ${paths[@]+"${paths[@]}"} -type f ${skip[@]+"${skip[@]}"} -print0 2>/dev/null \
+      | LC_ALL=C sort -z \
+      | while IFS= read -r -d '' f; do
+          printf 'FILE %s\n' "$f"
+          sed -e '/^[[:space:]]*#/d' "$f"
+          printf 'END %s\n' "$f"
+        done | shasum -a 1 | cut -c1-12
+  )
+}
+
+check_scope() {
+  local scope=$1
+  python3 - "$scope" <<'PY'
+import re, sys
+
+scope = sys.argv[1]
+pattern = r"^(?:[a-z][a-z0-9]*:)?(?:full|[A-Za-z0-9_./-]+)(?:::[A-Za-z0-9_.\[\]=-]+)?$"
+if not scope or not re.fullmatch(pattern, scope):
+    print(
+        "[registry] scope không hợp lệ: " + repr(scope) +
+        " — dùng full · <prefix>:full · <đường dẫn> · <đường dẫn>::<test>, không khoảng trắng",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+PY
+}
+
+cmd=${1:-}
+[ -n "$cmd" ] || usage
+
+case "$cmd" in
+  config|fingerprint|check|write) : ;;
+  -h|--help|help) usage ;;
+  *) err "lệnh lạ: $cmd"; usage ;;
+esac
+shift
+
+case "$cmd" in
+  config)
+    reg=${1:-}; [ -n "$reg" ] || usage
+    load_config "$reg"
+    printf '[registry] test.config hợp lệ — %d path · %d exclude\n' "${#paths[@]}" "${#excludes[@]}"
+    printf '[registry] full_suite: %s\n' "$(python3 -c 'import json,sys;print((json.load(open(sys.argv[1])).get("test",{}).get("config",{}) or {}).get("full_suite",""))' "$reg")"
+    printf '[registry] scope_rule: %s\n' "$(python3 -c 'import json,sys;print((json.load(open(sys.argv[1])).get("test",{}).get("config",{}) or {}).get("scope_rule",""))' "$reg")"
+    ;;
+
+  fingerprint)
+    reg=${1:-}; [ -n "$reg" ] || usage
+    load_config "$reg"
+    fingerprint
+    ;;
+
+  check)
+    reg=${1:-}; scope=${2:-}; [ -n "$reg" ] && [ -n "$scope" ] || usage
+    load_config "$reg"
+    check_scope "$scope" || exit 1
+    fp=$(fingerprint) || exit 1
+    [ -n "$fp" ] || { err "[registry] mã nội dung rỗng — xem lại test.config"; exit 1; }
+    python3 - "$reg" "$fp" "$scope" <<'PY'
+import json, re, sys
+
+registry, fp, scope = sys.argv[1:4]
+
+try:
+    with open(registry, encoding="utf-8") as handle:
+        doc = json.load(handle)
+except ValueError:
+    print("[registry] JSON hỏng — không đọc, không ghi, báo người làm", file=sys.stderr)
+    sys.exit(1)
+
+runs = (doc.get("test") or {}).get("runs") or []
+
+
+def split_scope(value):
+    prefix = ""
+    match = re.match(r"^([a-z][a-z0-9]*):(.*)$", value)
+    if match:
+        prefix, value = match.group(1), match.group(2)
+    test = ""
+    if "::" in value:
+        value, test = value.split("::", 1)
+    return prefix, value, test
+
+
+def covers(previous, wanted):
+    """True nếu mục `previous` (đã pass) bao phủ `wanted`."""
+    if previous == wanted:
+        return True
+    pp, pr, _pt = split_scope(previous)
+    rp, rr, _rt = split_scope(wanted)
+    if pr == "full":
+        if pp == "":
+            return True          # full trần = mọi phạm vi
+        return pp == rp          # fe:full bao phủ fe:*
+    if pp == rp and pr == rr:
+        return True              # <file> bao phủ <file>::<test>
+    return False
+
+
+for index, entry in enumerate(runs):
+    if entry.get("fingerprint") != fp or entry.get("result") != "pass":
+        continue
+    if covers(str(entry.get("scope", "")), scope):
+        print(
+            "bỏ qua %s: mã %s = runs[%d] %s %s %s"
+            % (scope, fp, index, entry.get("at", ""), entry.get("scope", ""), entry.get("result", ""))
+        )
+        sys.exit(10)
+
+print("run")
+PY
+    ;;
+
+  write)
+    reg=${1:-}; scope=${2:-}; result=${3:-}; secs=${4:-}; summary=${5:-}
+    [ -n "$reg" ] && [ -n "$scope" ] && [ -n "$result" ] && [ -n "$secs" ] || usage
+    case "$result" in pass|fail) : ;; *) err "[registry] result phải là pass hoặc fail"; exit 1 ;; esac
+    load_config "$reg"
+    check_scope "$scope" || exit 1
+    fp=$(fingerprint) || exit 1
+    [ -n "$fp" ] || { err "[registry] mã nội dung rỗng — xem lại test.config"; exit 1; }
+    python3 - "$reg" "$fp" "$scope" "$result" "$secs" "$summary" <<'PY'
+import datetime, fcntl, json, sys
+
+registry, fp, scope, result, secs, summary = sys.argv[1:7]
+
+try:
+    float(secs)
+except ValueError:
+    print("[registry] số giây không hợp lệ: " + secs, file=sys.stderr)
+    sys.exit(1)
+
+with open(registry, "a+", encoding="utf-8") as handle:
+    fcntl.lockf(handle, fcntl.LOCK_EX)
+    handle.seek(0)
+    raw = handle.read()
+    try:
+        doc = json.loads(raw) if raw.strip() else {}
+        if not isinstance(doc, dict):
+            raise ValueError("không phải object")
+    except ValueError:
+        print("[registry] JSON hỏng — không ghi, báo người làm", file=sys.stderr)
+        sys.exit(1)
+
+    test = doc.setdefault("test", {})
+    entry = {
+        "fingerprint": fp,
+        "scope": scope,
+        "result": result,
+        "at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "duration_s": float(secs),
+        "summary": summary.strip()[:300],
+    }
+    test["runs"] = ([entry] + list(test.get("runs") or []))[:10]
+    test["last"] = entry
+
+    handle.seek(0)
+    handle.truncate()
+    json.dump(doc, handle, ensure_ascii=False, indent=2)
+    handle.write("\n")
+
+print("ok %s %s %s" % (fp, scope, result))
+PY
+    ;;
+esac
