@@ -2,7 +2,7 @@
 
 Folder này ghi sáu luồng làm việc cụ thể của Factory. Mỗi file một trường hợp.
 
-Đọc folder này để biết một trường hợp tương tự cần tạo Task nào, ai giữ, ai duyệt, trả `output` gì và đóng khi nào.
+Đọc folder này để biết một trường hợp tương tự cần tạo Task nào, phạm vi repo nào, ai giữ, ai duyệt, trả `output` gì và đóng khi nào.
 
 Cách làm việc chung nằm ở [factory-workflow.md](../factory-references/factory-workflow.md). Khái niệm nằm ở [factory-domain](../factory-domain/README.md).
 

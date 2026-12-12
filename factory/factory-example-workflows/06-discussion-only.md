@@ -6,10 +6,10 @@
 
 **Bảng Task**
 
-| Task | Việc | `assignee` lúc tạo | `approver` | Trạng thái lúc tạo | `output` | Đóng khi nào |
-|---|---|---|---|---|---|---|
-| Task 1 | Tìm hiểu thêm bộ lọc trạng thái cho trang đơn hàng | Master | — | `doing` | — | Master đóng khi việc đã quyết xong |
-| Task 2 | Thảo luận việc bộ lọc | Master | Master | `doing` | rỗng, hoặc một file tìm hiểu tuỳ chọn | Master nói kết thúc thảo luận |
+| Task | Việc | Phạm vi repo | `assignee` lúc tạo | `approver` | Trạng thái lúc tạo | `output` | Đóng khi nào |
+|---|---|---|---|---|---|---|---|
+| Task 1 | Tìm hiểu thêm bộ lọc trạng thái cho trang đơn hàng | Repo của việc | Master | — | `doing` | — | Master đóng khi việc đã quyết xong |
+| Task 2 | Thảo luận việc bộ lọc | Repo của việc | Master | Master | `doing` | rỗng, hoặc một file tìm hiểu tuỳ chọn | Master nói kết thúc thảo luận |
 
 **Các bước**
 

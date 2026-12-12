@@ -8,11 +8,11 @@
 
 **Bảng Task**
 
-| Task | Việc | `assignee` lúc tạo | `approver` | Trạng thái lúc tạo | `output` | Đóng khi nào |
-|---|---|---|---|---|---|---|
-| Task 1 | Sửa câu chữ thông báo lỗi khi lưu đơn thiếu mã hàng | Master | — | `doing` | — | Master quyết mốc đóng |
-| Task 2 | Thảo luận việc sửa thông báo lỗi | Master | Master | `doing` | file markdown tuỳ chọn ghi phần đã chốt | Master nói kết thúc thảo luận |
-| Task 3 | Sửa câu lỗi và thêm chỉ dẫn | Jack | Master | `todo` | mã đã gửi lên kèm handover là báo cáo đã xong | Master kiểm mã |
+| Task | Việc | Phạm vi repo | `assignee` lúc tạo | `approver` | Trạng thái lúc tạo | `output` | Đóng khi nào |
+|---|---|---|---|---|---|---|---|
+| Task 1 | Sửa câu chữ thông báo lỗi khi lưu đơn thiếu mã hàng | Repo của việc | Master | — | `doing` | — | Master quyết mốc đóng |
+| Task 2 | Thảo luận việc sửa thông báo lỗi | Repo của việc | Master | Master | `doing` | file markdown tuỳ chọn ghi phần đã chốt | Master nói kết thúc thảo luận |
+| Task 3 | Sửa câu lỗi và thêm chỉ dẫn | Repo của việc | Jack | Master | `todo` | mã đã gửi lên kèm handover là báo cáo đã xong | Master kiểm mã |
 
 **Các bước**
 

@@ -8,13 +8,13 @@ Luồng này không đổi bảng Task so với Luồng 1. Nó chỉ nói một 
 
 **Bảng Task**
 
-| Task | Việc | `assignee` lúc tạo | `approver` | Trạng thái lúc tạo | `output` | Đóng khi nào |
-|---|---|---|---|---|---|---|
-| Task 1 | Thêm bộ lọc trạng thái cho trang đơn hàng | Master | — | `doing` | — | Master quyết mốc đóng |
-| Task 2 | Thảo luận việc bộ lọc | Master | Master | `doing` | file markdown tuỳ chọn ghi phần đã chốt | Master nói kết thúc thảo luận |
-| Task 3 | Thiết kế giao diện bộ lọc | Rei | Master | `todo` | file thiết kế + handover | Master duyệt giao diện |
-| Task 4 | Bộ kịch bản cho bộ lọc | Bard | Master | `todo`, `blocked_by` Task 3 | các file kịch bản + handover | Master duyệt hết kịch bản |
-| Task 5 | Triển khai bộ lọc | Jack | Master | `todo`, `blocked_by` Task 4 | mã đã gửi lên kèm handover là báo cáo đã xong | Master kiểm mã |
+| Task | Việc | Phạm vi repo | `assignee` lúc tạo | `approver` | Trạng thái lúc tạo | `output` | Đóng khi nào |
+|---|---|---|---|---|---|---|---|
+| Task 1 | Thêm bộ lọc trạng thái cho trang đơn hàng | Repo của việc | Master | — | `doing` | — | Master quyết mốc đóng |
+| Task 2 | Thảo luận việc bộ lọc | Repo của việc | Master | Master | `doing` | file markdown tuỳ chọn ghi phần đã chốt | Master nói kết thúc thảo luận |
+| Task 3 | Thiết kế giao diện bộ lọc | Repo của việc | Rei | Master | `todo` | file thiết kế + handover | Master duyệt giao diện |
+| Task 4 | Bộ kịch bản cho bộ lọc | Repo của việc | Bard | Master | `todo`, `blocked_by` Task 3 | các file kịch bản + handover | Master duyệt hết kịch bản |
+| Task 5 | Triển khai bộ lọc | Repo của việc | Jack | Master | `todo`, `blocked_by` Task 4 | mã đã gửi lên kèm handover là báo cáo đã xong | Master kiểm mã |
 
 **Các bước**
 

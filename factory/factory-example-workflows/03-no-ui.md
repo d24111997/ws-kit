@@ -8,12 +8,12 @@
 
 **Bảng Task**
 
-| Task | Việc | `assignee` lúc tạo | `approver` | Trạng thái lúc tạo | `output` | Đóng khi nào |
-|---|---|---|---|---|---|---|
-| Task 1 | Kiểm tra trùng mã nhân viên khi tạo hồ sơ | Master | — | `doing` | — | Master quyết mốc đóng |
-| Task 2 | Thảo luận việc kiểm tra trùng mã | Master | Master | `doing` | file markdown tuỳ chọn ghi phần đã chốt | Master nói kết thúc thảo luận |
-| Task 3 | Bộ kịch bản cho kiểm tra trùng mã | Bard | Master | `todo` | các file kịch bản + handover | Master duyệt hết kịch bản |
-| Task 4 | Triển khai kiểm tra trùng mã | Jack | Master | `todo`, `blocked_by` Task 3 | mã đã gửi lên kèm handover là báo cáo đã xong | Master kiểm mã |
+| Task | Việc | Phạm vi repo | `assignee` lúc tạo | `approver` | Trạng thái lúc tạo | `output` | Đóng khi nào |
+|---|---|---|---|---|---|---|---|
+| Task 1 | Kiểm tra trùng mã nhân viên khi tạo hồ sơ | Repo của việc | Master | — | `doing` | — | Master quyết mốc đóng |
+| Task 2 | Thảo luận việc kiểm tra trùng mã | Repo của việc | Master | Master | `doing` | file markdown tuỳ chọn ghi phần đã chốt | Master nói kết thúc thảo luận |
+| Task 3 | Bộ kịch bản cho kiểm tra trùng mã | Repo của việc | Bard | Master | `todo` | các file kịch bản + handover | Master duyệt hết kịch bản |
+| Task 4 | Triển khai kiểm tra trùng mã | Repo của việc | Jack | Master | `todo`, `blocked_by` Task 3 | mã đã gửi lên kèm handover là báo cáo đã xong | Master kiểm mã |
 
 **Các bước**
 
