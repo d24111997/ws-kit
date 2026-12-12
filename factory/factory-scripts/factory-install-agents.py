@@ -123,7 +123,7 @@ def main(argv=None) -> int:
     if not CORE_SKILLS <= set(names) or not METHOD_SKILLS <= set(names):
         return fail("thiếu skill lõi hoặc skill phương pháp bắt buộc")
 
-    profile = package / "factory-implementation" / "factory-opencode.jsonc"
+    profile = package.parent / "factory-implementation" / "factory-opencode.jsonc"
     if not profile.is_file():
         return fail("thiếu profile ví dụ")
     text = profile.read_text(encoding="utf-8")

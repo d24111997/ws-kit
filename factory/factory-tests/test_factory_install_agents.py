@@ -50,8 +50,8 @@ def make_package(tmp):
         (directory / "SKILL.md").write_text(
             f"---\nname: {skill}\ndescription: d\n---\n", encoding="utf-8"
         )
-    (root / "factory-implementation").mkdir()
-    (root / "factory-implementation" / "factory-opencode.jsonc").write_text(
+    (root.parent / "factory-implementation").mkdir()
+    (root.parent / "factory-implementation" / "factory-opencode.jsonc").write_text(
         '{"skills": ["<abs>/factory/factory-skills"]}\n', encoding="utf-8"
     )
     return root

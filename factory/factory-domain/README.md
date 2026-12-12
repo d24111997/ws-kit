@@ -6,7 +6,7 @@ Mỗi khái niệm một file. Mỗi file nêu khái niệm gồm những trư�
 Harness nêu thêm các năng lực lõi của harness.
 
 Ở đây chỉ nêu khái niệm thuộc domain.
-Detail implementation (chỗ lưu, cách map trường) nằm ở [factory-implementation](../factory-implementation/README.md).
+Binding cụ thể (chỗ lưu, cách map trường sang kho/harness thật) do workspace cung cấp qua entry khai trong AGENTS.md/profile; Factory không chứa binding cụ thể.
 Hành vi cụ thể nằm trong workflow và prompt của từng agent.
 
 | File | Khái niệm |
