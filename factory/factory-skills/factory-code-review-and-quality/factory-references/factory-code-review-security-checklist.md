@@ -1,6 +1,6 @@
 # Security Checklist
 
-> **Phạm vi: dùng trong skill `factory-code-review-and-quality` và security-auditor. Tên gọi và phạm vi chốt ở T-271; nội dung rà soát ở T-270 cùng chủ sở hữu.**
+> Chủ sở hữu: skill `factory-code-review-and-quality` và security-auditor dùng chung.
 
 Quick reference for web application security. Use alongside `factory-workflow.md` and this checklist.
 
