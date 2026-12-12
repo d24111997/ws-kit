@@ -14,17 +14,14 @@ description: >-
 
 Không dùng khi việc không có giao diện. Không dùng cho code backend hoặc API không có phần hiển thị.
 
-## References
-
-- [Component](factory-references/factory-ui-develop-component.md) — đọc khi tạo hoặc sửa component.
-- [Layout](factory-references/factory-ui-develop-layout.md) — đọc khi làm layout, token, màu, khoảng cách hoặc responsive.
-- [UI state](factory-references/factory-ui-develop-ui-state.md) — đọc khi giữ state hiển thị hoặc làm loading, empty, error.
-- [Accessibility checklist](factory-references/factory-ui-develop-accessibility-checklist.md) — đọc khi giao diện có điều khiển tương tác, biểu mẫu hoặc nội dung động.
-
 ## Input
 
 - Design system của repo: token màu, khoảng cách, bo góc, bóng, typography, component có sẵn.
 - `package.json`, index của repo và source code hiện tại, để biết stack, cấu trúc file và component pattern của repo.
+- Cần luật component: đọc [Component](factory-references/factory-ui-develop-component.md) khi dựng hoặc sửa component.
+- Cần luật layout: đọc [Layout](factory-references/factory-ui-develop-layout.md) khi làm layout, token, màu, khoảng cách hoặc responsive.
+- Cần luật UI state: đọc [UI state](factory-references/factory-ui-develop-ui-state.md) khi giữ state hiển thị hoặc làm loading, empty, error.
+- Cần kiểm accessibility: đọc [Accessibility checklist](factory-references/factory-ui-develop-accessibility-checklist.md) khi giao diện có điều khiển tương tác, biểu mẫu hoặc nội dung động.
 
 ## Output
 

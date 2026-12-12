@@ -11,14 +11,11 @@ description: >-
 
 Dùng khi Master đã duyệt danh sách Task đề xuất và bảo tạo.
 
-## References
-
-- [Cách làm việc chung](../../factory-references/factory-workflow.md) — bước chia Task.
-
 ## Input
 
 - Danh sách Task đã duyệt: Task tổng, Task thảo luận và các Task con, kèm `assignee`, `approver`, `blocked_by`, chỗ làm việc, `input`, `output` dự kiến và `acceptance_criteria` của từng Task.
 - Project đích trong kho Task.
+- [Cách làm việc chung](../../factory-references/factory-workflow.md) — bước chia Task.
 
 ## Output
 
@@ -27,15 +24,32 @@ Dùng khi Master đã duyệt danh sách Task đề xuất và bảo tạo.
 
 ## How it works
 
-1. Kiểm danh sách trước lần ghi đầu tiên:
+1. **Kiểm danh sách trước lần ghi đầu tiên.** Kiểm các điểm sau. Sang bước 2 khi danh sách đạt mọi điểm kiểm và không thiếu mục.
    - Có đúng một Task tổng và một Task thảo luận. Task thảo luận là con của Task tổng.
    - Mỗi stage đúng một Task con của Task tổng.
    - `assignee` đúng một người. `approver` một người hoặc trống.
    - `blocked_by` chỉ tới Task trong danh sách, không trỏ chính nó, không tạo vòng.
-   Thiếu mục nào thì dừng và hỏi Master. Không tự thêm Task, không tự đổi người giữ Task.
-2. Ghi nội dung từng Task vào kho.
-3. Tạo Task tổng trước, rồi Task thảo luận và các Task con theo thứ tự stage, gắn quan hệ cha–con đã khai. Mọi Task tạo ở trạng thái `todo`.
-4. Gắn quan hệ chặn bằng mã thật của Task chặn ở phía bị chặn.
-5. Chuyển Task tổng và Task thảo luận sang `doing`.
-6. Tạo xong thì đọc lại vài Task để kiểm `assignee`, trạng thái, quan hệ cha–con và quan hệ chặn.
-7. Báo mã các Task và dừng.
+2. **Ghi nội dung từng Task.** Ghi nội dung từng Task trong danh sách đã duyệt vào kho Task. Sang bước 3 khi nội dung từng Task đã ghi vào kho.
+3. **Tạo Task tổng và các Task con.** Tạo Task tổng trước, rồi Task thảo luận và các Task con theo thứ tự stage, gắn quan hệ cha–con đã khai. Sang bước 4 khi mọi Task đã tạo và đã gắn quan hệ cha–con.
+4. **Gắn quan hệ chặn.** Gắn quan hệ chặn bằng mã thật của Task chặn ở phía bị chặn. Sang bước 5 khi quan hệ chặn đã gắn bằng mã thật.
+5. **Chuyển trạng thái khởi đầu.** Chuyển Task tổng và Task thảo luận sang `doing`. Sang bước 6 khi hai Task này đã sang `doing`.
+6. **Đọc lại để kiểm.** Đọc lại vài Task để kiểm `assignee`, trạng thái, quan hệ cha–con và quan hệ chặn. Sang bước 7 khi đã đọc lại và đối chiếu các mục này.
+7. **Báo mã Task và dừng.** Báo mã các Task cho Master rồi dừng.
+
+## Don'ts
+
+- Không tự thêm Task.
+- Không tự đổi người giữ Task.
+
+## Rules
+
+- Mọi Task tạo ở trạng thái `todo`.
+
+## Stop and escalate
+
+- Thiếu mục nào trong danh sách đã duyệt thì dừng và hỏi Master.
+
+## Verification
+
+- [ ] Đã tạo mọi Task trong danh sách đã duyệt và đưa Task tổng, Task thảo luận sang `doing`. Chưa tạo đủ Task hoặc chưa đưa hai Task này sang `doing` thì chưa báo xong.
+- [ ] Đã đọc lại vài Task để kiểm `assignee`, trạng thái, quan hệ cha–con và quan hệ chặn. Chưa đọc lại đủ bốn mục này thì chưa báo xong.

@@ -17,22 +17,10 @@ Write a failing test before writing the code that makes it pass. For bug fixes, 
 
 **When NOT to use:** Pure configuration changes, documentation updates, or static content changes that have no behavioral impact.
 
-## References
-
-- [The TDD Cycle](factory-references/factory-test-driven-development-cycle.md) — read when starting new logic or behavior, for the RED → GREEN → REFACTOR steps and examples.
-- [The Prove-It Pattern](factory-references/factory-test-driven-development-prove-it.md) — read when fixing a bug, before attempting the fix.
-- [The Test Pyramid](factory-references/factory-test-driven-development-pyramid.md) — read when choosing the test level for a behavior, or sizing the test suite.
-- [Writing Good Tests](factory-references/factory-test-driven-development-writing-good-tests.md) — read when writing or revising a test.
-- [Test Anti-Patterns](factory-references/factory-test-driven-development-anti-patterns.md) — read when a test is flaky, breaks on refactor, or looks suspicious.
-- [Common Rationalizations and Red Flags](factory-references/factory-test-driven-development-rationalizations.md) — read when tempted to skip tests, write tests after the code, or rely on manual checks.
-- [Browser Testing with DevTools](factory-references/factory-test-driven-development-browser-testing.md) — read when the change runs in a browser and needs runtime verification.
-- [Testing — chiến lược và pattern](factory-references/factory-test-driven-development-testing.md) — read when layer order or tooling by BE/FE/E2E is needed.
-- [Testing patterns](../../factory-references/factory-testing-patterns.md) — read when code examples by stack are needed.
-
 ## Input
 
-- The behavior to implement or bug to fix, with the Task or plan context given for the work.
-- Existing tests in the repo, to follow local patterns and tooling.
+- The behavior to implement or bug to fix, and the Task or plan context for the work.
+- Existing tests in the repo, for local patterns and tooling.
 
 ## Output
 
@@ -40,67 +28,37 @@ Write a failing test before writing the code that makes it pass. For bug fixes, 
 
 ## How it works
 
-### Step 1 — Read the testing knowledge before writing any test
-
-You need this knowledge to know what a good test is, at which level to write it, and which traps to avoid. Do not write the first test before 1.1–1.4: a test written without it tends to test implementation details, sit at the wrong level, or prove nothing.
-
-#### 1.1. Read [The TDD Cycle](factory-references/factory-test-driven-development-cycle.md).
-
-#### 1.2. Read [Writing Good Tests](factory-references/factory-test-driven-development-writing-good-tests.md).
-
-#### 1.3. Read [The Test Pyramid](factory-references/factory-test-driven-development-pyramid.md) and [Testing — chiến lược và pattern](factory-references/factory-test-driven-development-testing.md).
-
-#### 1.4. Read [Test Anti-Patterns](factory-references/factory-test-driven-development-anti-patterns.md) and [Common Rationalizations and Red Flags](factory-references/factory-test-driven-development-rationalizations.md).
-
-#### 1.5. Read [Testing patterns](../../factory-references/factory-testing-patterns.md) when you need code examples for the repo's stack.
-
-### Step 2 — Pick the path by the kind of work
-
-Both paths run RED → GREEN → REFACTOR. What RED must prove differs between them.
-
-#### 2.1. New feature or new behavior → Step 3.
-
-#### 2.2. Bug fix → Step 4.
-
-### Step 3 — New feature: RED → GREEN → REFACTOR
-
-#### 3.1. RED: write one failing test for the next behavior, at the smallest level that proves it. Write one test, run it, move on — do not write a whole suite in one go.
-
-#### 3.2. Run the test and confirm it fails because the behavior does not exist yet. A test that passes immediately proves nothing — rewrite it.
-
-#### 3.3. GREEN: write the minimum code to make the test pass. Don't over-engineer.
-
-#### 3.4. If the change runs in a browser 
- 3.4.1. Read [Browser Testing with DevTools](factory-references/factory-test-driven-development-browser-testing.md)
- 3.4.2. Verify at runtime at the same time: the page behaves as expected and the console is clean. A green test alone is not proof for browser behavior.
-
-#### 3.5. REFACTOR: with the test green, clean up the implementation without changing behavior. Run the tests after every refactor step.
-
-#### 3.6. Loop back to 3.1 for the next behavior.
-
-### Step 4 — Bug fix (Prove-It): RED proves the bug, GREEN proves the fix
-
-#### 4.1. Read [The Prove-It Pattern](factory-references/factory-test-driven-development-prove-it.md) before writing the reproduction test.
-
-#### 4.2. RED: write a test that reproduces the reported bug. Do not start by fixing.
-
-#### 4.3. Run the test on the current code and confirm it **fails**. That failure proves the bug exists; without it, there is nothing proven to fix.
-
-#### 4.4. Complex bug → spawn a subagent to write the reproduction test without knowledge of the fix. Confirm the test fails (4.3) before fixing.
-
-#### 4.5. If bug visible in a browser 
- 4.5.1. Read [Browser Testing with DevTools](factory-references/factory-test-driven-development-browser-testing.md) 
- 4.5.2. Reproduce the bug in the browser, and note the steps taken. Step 4.9 re-checks the same steps.
-
-#### 4.6. GREEN: implement the fix.
-
-#### 4.7. Rerun the reproduction test and confirm it **passes**. That pass proves the fix works.
-
-#### 4.8. Run the full test suite and check for regressions.
-
-#### 4.9. Bug visible in a browser → repeat the browser steps from 4.5, reload, and confirm the behavior is fixed and the console is clean.
-
-#### 4.10. REFACTOR: if the fix needs cleanup, refactor with the test green and rerun it. The reproduction test stays as the regression guard for the bug.
+1. **Read the testing knowledge before writing any test.** You need this knowledge to know what a good test is, at which level to write it, and which traps to avoid. Do not write the first test before the reading sub-bullets of this step. A test written without it tends to test implementation details, sit at the wrong level, or prove nothing. Move to the next step when you have read the testing knowledge in every sub-bullet of this step.
+   - **Read [The TDD Cycle](factory-references/factory-test-driven-development-cycle.md).**
+   - **Read [Writing Good Tests](factory-references/factory-test-driven-development-writing-good-tests.md).**
+   - **Read [The Test Pyramid](factory-references/factory-test-driven-development-pyramid.md) and [Testing — chiến lược và pattern](factory-references/factory-test-driven-development-testing.md).**
+   - **Read [Test Anti-Patterns](factory-references/factory-test-driven-development-anti-patterns.md) and [Common Rationalizations and Red Flags](factory-references/factory-test-driven-development-rationalizations.md).**
+   - **Read [Testing patterns](../../factory-references/factory-testing-patterns.md) when you need code examples for the repo's stack.**
+2. **Pick the path by the kind of work.** Both paths run RED → GREEN → REFACTOR. What RED must prove differs between them. Move to the next step when the path is picked.
+   - **New feature or new behavior: go to Step 3 below.**
+   - **Bug fix: go to Step 4 below.**
+3. **New feature: RED → GREEN → REFACTOR.**
+   - **RED: write one failing test for the next behavior, at the smallest level that proves it.** Write one test, run it, move on — do not write a whole suite in one go.
+   - **Run the test and confirm it fails because the behavior does not exist yet.** A test that passes immediately proves nothing — rewrite it.
+   - **GREEN: write the minimum code to make the test pass.** Don't over-engineer.
+   - **If the change runs in a browser:**
+     - Read [Browser Testing with DevTools](factory-references/factory-test-driven-development-browser-testing.md).
+     - Verify at runtime at the same time: the page behaves as expected and the console is clean. A green test alone is not proof for browser behavior.
+   - **REFACTOR: with the test green, clean up the implementation without changing behavior.** Run the tests after every refactor step.
+   - **Loop back to the RED sub-bullet of this step for the next behavior.**
+4. **Bug fix (Prove-It): RED proves the bug, GREEN proves the fix.**
+   - **Read [The Prove-It Pattern](factory-references/factory-test-driven-development-prove-it.md) before writing the reproduction test.**
+   - **RED: write a test that reproduces the reported bug.** Do not start by fixing.
+   - **Run the test on the current code and confirm it fails.** That failure proves the bug exists; without it, there is nothing proven to fix.
+   - **Complex bug: spawn a subagent to write the reproduction test without knowledge of the fix.** Confirm the test fails in the RED sub-bullet above before fixing.
+   - **If bug visible in a browser:**
+     - Read [Browser Testing with DevTools](factory-references/factory-test-driven-development-browser-testing.md).
+     - Reproduce the bug in the browser, and note the steps taken. The browser re-check sub-bullet at the end of this step re-checks the same steps.
+   - **GREEN: implement the fix.**
+   - **Rerun the reproduction test and confirm it passes.** That pass proves the fix works.
+   - **Run the full test suite and check for regressions.**
+   - **Bug visible in a browser: repeat the browser steps from the browser sub-bullets above, reload, and confirm the behavior is fixed and the console is clean.**
+   - **REFACTOR: if the fix needs cleanup, refactor with the test green and rerun it.** The reproduction test stays as the regression guard for the bug.
 
 ## Verification
 
