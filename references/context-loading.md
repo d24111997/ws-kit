@@ -1,6 +1,6 @@
 # Nạp context trước khi làm — dùng chung
 
-> Bản duy nhất cho phần nạp context chung. Mỗi persona chỉ thêm các bước riêng của vai mình (load skill, đọc `plan-context.md`, đọc docs repo…), không chép lại các bước dưới.
+> Bản duy nhất cho phần nạp context chung. Mỗi persona chỉ thêm các bước riêng của mình (load skill, đọc `plan-context.md`, đọc docs repo…), không chép lại các bước dưới.
 
 ## Thứ tự
 

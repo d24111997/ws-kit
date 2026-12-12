@@ -227,13 +227,15 @@ Cách viết `description` đạt chuẩn:
 Thân bài nằm sau frontmatter. Spec không bắt buộc định dạng thân bài. Khung dưới đây là khung viết thống nhất được chọn cho workspace. Mỗi phần trả lời một câu hỏi riêng.
 
 1. **When to use.** Nêu tình huống nên dùng skill và tình huống không dùng. Tình huống không dùng cần trỏ tới skill thay thế khi có.
-2. **Input.** Nêu việc skill nhận, tài liệu phải đọc trước và thứ tự đọc. Nêu điều kiện tiền đề nếu có.
-3. **Output.** Dán định dạng mẫu nguyên vẹn. Nêu các trạng thái kết quả hợp lệ. Nêu tiêu chí để kết quả được tính là đạt.
-4. **How it works.** Liệt kê từng bước theo thứ tự. Chỗ rẽ phức tạp dùng cây quyết định ngắn. Bảng tra dài liên kết tới `references/` tại bước cần.
-5. **Example.** Đưa một đến ba cặp đầu vào và đầu ra đúng mẫu. Mỗi ví dụ chọn một tình huống khác nhau.
-6. **Constraints.** Liệt kê việc skill không làm. Ràng buộc cứng đặt ở permissions và script. Thân bài giải thích nguyên tắc, không thay khóa quyền bằng máy.
-7. **Common errors and stop conditions.** Nêu lỗi hay gặp và cách xử lý. Nêu tình huống phải dừng và hỏi người làm.
-8. **Verification.** Liệt kê điểm phải rà trước khi báo xong. Điểm kiểm gồm định dạng đầu ra, điểm còn thiếu và liên kết tới file phụ.
+2. **Input.** Ghi danh từ thuần. Mỗi gạch là một thứ skill nhận hoặc đọc được. Tài liệu đọc trước kèm link và gloss điều kiện đọc. Điều kiện tiền đề ghi dạng danh từ thuần khi có. Mục này không chứa chỉ thị đọc. Thứ tự đọc và mức đọc vừa đủ thuộc Bước 1 của How it works. Không có mục References riêng trong thân bài. Tài liệu tra cứu link ngay tại bước cần đọc trong How it works.
+3. **Output.** Ghi danh từ thuần. Mỗi gạch là một sản phẩm của skill. Có mẫu thì ghi `theo [mẫu](assets/<mẫu>)`. File mẫu ở `assets/` nêu verdict và trạng thái kết quả hợp lệ. Thân bài chỉ trỏ tới mẫu. Mục này không nêu tiêu chí kết quả đạt.
+4. **How it works.** Dùng danh sách số phẳng toàn bộ. Mỗi bước viết theo hình "N. **Tên bước.** Việc phải làm. Sang bước sau khi <điều kiện>." Phase là dòng in đậm trong danh sách số. Substep là gạch đầu dòng thụt lề dưới bước cha. Không dùng heading `###` hay `####` trong thân bài. Không dùng checkbox cho bước.
+5. **Don'ts.** Ghi mọi câu cấm làm của skill. Ràng buộc cứng đặt ở permissions và script. Thân bài giải thích nguyên tắc. Thân bài không thay khóa quyền bằng máy.
+6. **Rules.** Ghi luật luôn đúng riêng của skill. Ghi định nghĩa hành động dùng chung trong skill.
+7. **Stop and escalate.** Nêu lỗi hay gặp kèm cách xử lý. Nêu tình huống phải dừng. Nêu người cần hỏi khi phải dừng.
+8. **Verification.** Ghi gạch checkbox dạng tự rà. Mỗi gạch viết theo mẫu "- [ ] Đã X. Chưa X thì chưa báo xong." Điểm kiểm lấy từ Rules, Output và bước cuối. Mục này chống báo xong khi làm ẩu hoặc làm sơ sài.
+
+Không đưa ví dụ vào thân bài. Ví dụ thuộc `examples/` của skill. Mục chỉ xuất hiện khi có nội dung thật.
 
 ## 6. Mức tối thiểu và mức đầy đủ
 
@@ -262,44 +264,39 @@ description: <skill làm gì>. Dùng khi <điều kiện kích hoạt>. Không d
 
 ## Input
 
-- Nhận: <...>
-- Đọc trước khi làm, theo thứ tự: <...>
-- Cần bảng <X>: đọc `references/<x>.md`
-- Cần điều kiện tiền đề: <môi trường, quyền, dữ liệu>
+- <thứ skill nhận được>
+- [Tên tài liệu đọc trước](references/<tài-liệu>.md) — đọc khi <điều kiện đọc>
 
 ## Output
 
-<dán định dạng mẫu nguyên vẹn>
-
-Trạng thái kết quả: <các trạng thái hợp lệ>. Đạt khi: <tiêu chí>
+- <sản phẩm> theo [mẫu](assets/<mẫu>).
 
 ## How it works
 
-- [ ] Bước 1: <...>
-- [ ] Bước 2: <...> — cần <X> thì đọc `references/<x>.md`
-- [ ] Bước 3: chạy `scripts/<x>.py --help`, rồi chạy lệnh chính
-- [ ] Bước 4: điền khuôn `assets/<mẫu>` thành sản phẩm
+1. **<Tên bước một.** <Việc phải làm. Sang bước sau khi <điều kiện>.>
+2. **<Tên bước hai.** <Việc phải làm.> Cần <X> thì đọc [tài liệu <X>](references/<x>.md) — <gloss điều kiện đọc>. Sang bước sau khi <điều kiện>.
+3. **<Tên bước ba.** Chạy `scripts/<x>.py --help`, rồi chạy lệnh chính. Sang bước sau khi <điều kiện>.
+4. **<Tên bước bốn.** Điền khuôn [mẫu](assets/<mẫu>) thành sản phẩm. Sang bước sau khi <điều kiện>.
 
-## Example
-
-Đầu vào: <...>
-Đầu ra: <...>
-
-## Constraints
+## Don'ts
 
 - Không làm: <...>
-- Không chứa secret trong thư mục skill: <điều kiện tiền đề về quyền nằm ở đâu>
+- Không chứa secret trong thư mục skill.
 
-## Common errors and stop conditions
+## Rules
+
+- <Quy tắc luôn đúng riêng của skill.>
+- `<tên-hành-động>`: <định nghĩa hành động dùng chung trong skill>.
+
+## Stop and escalate
 
 - <tình huống lỗi>: <cách xử lý>
-- Dừng và hỏi khi: <tình huống thiếu thông tin quyết định>
+- Dừng và hỏi <người nhận leo thang> khi: <tình huống thiếu thông tin quyết định>
 
 ## Verification
 
-- [ ] Đầu ra khớp định dạng mẫu
-- [ ] Đã đọc đúng file `references/` của bước cần
-- [ ] Sản phẩm được tạo từ khuôn `assets/` không còn dấu đánh dấu <...>
+- [ ] Đã <kiểm một tiêu chí đã có trong Rules, Output hoặc bước cuối>. Chưa <kiểm tiêu chí đó> thì chưa báo xong.
+- [ ] Đã <kiểm tiêu chí thứ hai đã có trong Rules, Output hoặc bước cuối>. Chưa <kiểm tiêu chí đó> thì chưa báo xong.
 ```
 
 ## 8. Đặt tên và nơi đặt thư mục skill

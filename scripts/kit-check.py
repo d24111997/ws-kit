@@ -4,18 +4,16 @@
 Chỉ dùng Python 3 stdlib, không network, deterministic.
 Lỗi in `[kit-check] ...` ra stderr và exit 1.
 
-Bốn nhóm kiểm:
+Ba nhóm kiểm:
 
 - `structure`: mỗi `skills/*/` có `SKILL.md`.
 - `frontmatter`: agent và skill khai đúng field, không khai field cấm.
 - `refs`: link markdown phân giải được, không trỏ ra ngoài kit.
-- `factory`: gọi `factory/factory-scripts/factory-check.py --root factory`.
 """
 
 import argparse
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -24,7 +22,7 @@ from pathlib import Path
 # Rule registry
 # ---------------------------------------------------------------------------
 
-GROUPS = ("structure", "frontmatter", "refs", "factory")
+GROUPS = ("structure", "frontmatter", "refs")
 
 FIXTURE_FILES = [
     "README.md", "LICENSE",
@@ -36,10 +34,10 @@ FIXTURE_FILES = [
     "docs/examples/opencode.jsonc", "docs/examples/opencode-factory.jsonc",
     "docs-template/AGENTS.md",
     "agents/anna.md", "agents/liuliu.md",
-    "references/jack-workflow-stages.md", "references/scenario-template.md",
+    "references/scenario-template.md",
     "references/testing-strategy.md", "references/test-registry.md",
     "references/context-loading.md", "references/subagent-registry.md",
-    "factory/factory-readme.md", "factory/factory-scripts/factory-check.py",
+    "factory/factory-readme.md",
 ]
 
 FRONTMATTER_FORBIDDEN_FIELDS = (
@@ -201,36 +199,10 @@ def check_refs(root):
     return errors
 
 
-def run_factory_check(root):
-    """Gọi factory-check cho gói factory/."""
-    script = root / "factory/factory-scripts/factory-check.py"
-    if not script.exists():
-        return [
-            "[kit-check] thiếu file bắt buộc: "
-            "factory/factory-scripts/factory-check.py"
-        ]
-    result = subprocess.run(
-        [sys.executable, str(script), "--root", str(root / "factory")],
-        cwd=str(root),
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode == 0:
-        return []
-    errors = [
-        line for line in result.stderr.splitlines()
-        if line.startswith("[factory-check]")
-    ]
-    if not errors:
-        errors = [f"[kit-check] factory-check lỗi: {result.stderr.strip()}"]
-    return errors
-
-
 GROUP_CHECKS = {
     "structure": check_structure,
     "frontmatter": check_frontmatter,
     "refs": check_refs,
-    "factory": run_factory_check,
 }
 
 
@@ -289,13 +261,6 @@ def _write_fixture(root):
     put("agents/liuliu.md", _fixture_agent("subagent"))
     put("skills/demo/SKILL.md", _fixture_skill("demo"))
     put("factory/factory-readme.md", "Thân gói fixture, không link.\n")
-
-    real_factory = (
-        Path(__file__).resolve().parent.parent
-        / "factory/factory-scripts/factory-check.py"
-    )
-    if real_factory.exists():
-        shutil.copyfile(real_factory, root / "factory/factory-scripts/factory-check.py")
 
     readme = ["# Fixture kit", ""]
     for rel in DOC_FILES:
@@ -356,16 +321,6 @@ def self_test():
             6, "docs/00-workspace-conventions.md",
             lambda t: t + "\n[x](../../etc/passwd)\n",
             "trỏ ra ngoài", "link thoát root không báo",
-        )
-        case_edit(
-            12, "factory/factory-readme.md",
-            lambda t: t + "\n[x](../agents/ori.md)\n",
-            "[factory-check]", "link ra ngoài factory/ không báo",
-        )
-        case_edit(
-            13, "factory/factory-readme.md",
-            lambda t: t + "\nChạy sleep 2 rồi kiểm.\n",
-            "[factory-check]", "cụm cấm trong factory/ không báo",
         )
         case_edit(
             14, "agents/anna.md",

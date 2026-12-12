@@ -24,7 +24,7 @@ tags:
 | `01_Project/` | Tổng quan dự án, tech stack |
 | `02_Architecture/` | Kiến trúc, DB schema, API contract, ADRs |
 | `<khu vực testing>/` | Test docs của repo — **dự án tự đặt tên** (`testing/`, `00_Testing/`… tên tuỳ repo) và khai ở `AGENTS.md` |
-| `plans/<task>/` | Artifact của task (plan · report · registry · handover giữa giai đoạn) |
+| `plans/<task>/` | Artifact của task (plan · report · registry · handover giữa các stage) |
 | `_templates/` | Template tài liệu (note, ADR, overview-doc) |
 | `_diagrams/` | Sơ đồ |
 

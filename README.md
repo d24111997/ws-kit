@@ -12,7 +12,7 @@
 | **Skills** | bộ skill (`discuss-*`, `spec-driven-development`, `to-test-scenario`…) — bản generic, không gắn dự án |
 | **Hướng dẫn** | `docs/00` → `docs/09`: workspace convention, cài base tools, headroom, config, secrets, docs repo, troubleshooting, task store, factory, máy mới |
 | **Agent · command · reference** | `agents/` · `commands/` · `references/` — nội dung **sống**: máy đọc thẳng từ kit (xem §Dùng agent của kit). Agent không mang `model`. Không ghi số lượng |
-| **Ví dụ tham chiếu** | `docs/examples/opencode.jsonc` (config) + `docs/examples/opencode-factory.jsonc` (profile Factory) + `docs/examples/opencode/` (plugins · `cli.json` · `package.json` · `AGENTS.md`) + `docs/examples/tms/` (file luật cứng + đoạn `instructions`) — **để đọc, không để cài** |
+| **Ví dụ tham chiếu** | `docs/examples/opencode.jsonc` (config) + `docs/examples/opencode/` (plugins · `cli.json` · `package.json` · `AGENTS.md`) + `docs/examples/tms/` (file luật cứng + đoạn `instructions`) — **để đọc, không để cài** |
 | **Docs repo skeleton** | `docs-template/`: taxonomy + templates + `plans/` (artifact theo task) — repo markdown, không cần app |
 | **Snippets** | `snippets/zsh-ws.zsh` — helper git đa repo (lazygit + tmux: `lgall`/`wsst`) |
 
@@ -94,9 +94,8 @@ ln -sfn <clone>/docs-template ~/.config/opencode/docs-template
 ## Factory
 
 - Gói `factory/` là nguồn duy nhất của Factory.
-- Cài agent theo `factory/factory-profiles/factory-agents-install.md`.
-- Đọc `factory/factory-readme.md`.
-- Hướng dẫn đầy đủ ở [docs/08-factory.md](docs/08-factory.md).
+- Cài agent theo `factory-implementation/factory-agents-install.md`.
+- Đọc `factory/factory-readme.md` — hướng dẫn đầy đủ của Factory nằm ở đó; `docs/08-factory.md` chỉ trỏ tới file này.
 
 ## Cấu trúc repo
 
@@ -107,23 +106,21 @@ ws-kit/
 │  ├─ 00…09                # hướng dẫn setup + quy ước + Factory + máy mới
 │  └─ examples/            # VÍ DỤ THAM CHIẾU — để đọc, không để cài
 │     ├─ opencode.jsonc
-│     ├─ opencode-factory.jsonc  # profile Factory
 │     └─ opencode/         # plugins/ cli.json package.json AGENTS.md
 ├─ agents/                 # các agent — description/mode (permissions được phép); KHÔNG khai model/prompt
 ├─ commands/               # các slash command
 ├─ references/             # checklist + template agent đọc khi cần
-├─ scripts/                # kit-check.py — kiểm cấu trúc kit generic + gọi factory-check cho gói factory/
+├─ scripts/                # kit-check.py — kiểm cấu trúc kit generic
 ├─ skills/                 # các skill — bản generic, không gắn dự án
 ├─ factory/                # gói Factory — nguồn duy nhất (xem docs/08-factory.md)
 │  ├─ factory-agents/      # 10 agent
 │  ├─ factory-domain/      # khái niệm Factory: Task, stage, phiên, handover, scenario
 │  ├─ factory-example-workflows/ # sáu luồng ví dụ
-│  ├─ factory-profiles/    # hai profile mẫu + hướng dẫn cài
 │  ├─ factory-references/  # cách làm việc chung, phương pháp theo chủ sở hữu, runtime bản đang chạy
-│  ├─ factory-scripts/     # store, validator, recorder
-│  ├─ factory-skills/      # 12 skill Factory
-│  ├─ factory-tests/       # test hành vi
-│  └─ factory-walkthrough/ # kịch bản tabletop
+│  ├─ factory-scripts/     # script cài agent vào project
+│  ├─ factory-skills/      # 15 skill Factory
+│  └─ factory-tests/       # test hành vi
+├─ factory-implementation/ # chi tiết cài đặt Factory trên OpenCode + TMS (ngoài gói factory/)
 ├─ docs-template/          # skeleton docs repo tham khảo — copy nếu muốn
 └─ snippets/               # zsh-ws.zsh — helper git đa repo (lgall/wsst)
 ```
@@ -150,8 +147,8 @@ ws-kit/
 | [docs/05-docs-repo-setup.md](docs/05-docs-repo-setup.md) | Docs repo: skeleton · editor · agent đọc bằng filesystem |
 | [docs/06-troubleshooting.md](docs/06-troubleshooting.md) | Log paths, rollback, lỗi thường gặp |
 | [docs/07-task-store.md](docs/07-task-store.md) | Task store qua MCP `tms` (tuỳ chọn): 6 tool · đọc/ghi theo mục · key · đường ghi/đọc · lỗi |
-| [docs/08-factory.md](docs/08-factory.md) | Factory: là gì · cài agent · profile · kênh · TMS · mở phiên · pilot |
-| [docs/09-new-machine.md](docs/09-new-machine.md) | Checklist máy mới: clone kit → OpenCode → config → secrets → TMS → repo → kiểm → pilot |
+| [docs/08-factory.md](docs/08-factory.md) | Factory: trang trỏ tới `factory/factory-readme.md` |
+| [docs/09-new-machine.md](docs/09-new-machine.md) | Checklist máy mới: clone kit → OpenCode → config → secrets → TMS → repo → kiểm |
 
 ## License
 

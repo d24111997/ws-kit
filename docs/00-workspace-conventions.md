@@ -57,19 +57,12 @@ Mỗi repo có bộ tài liệu riêng:
 - **Artifact** (plan · review report · registry · handover giữa các stage): ghi tại thời điểm, không sửa lại — để truy vết quyết định. Gom **một folder `plans/<task>/`**: ưu tiên trong **docs repo** của dự án; dự án chưa có docs repo thì đặt trong **prj folder** (`<NN>-<dự án>/plans/<task>/`).
 - **Artifact Factory** nằm cùng folder đó: handover giữa các stage là file trong `output` của Task. Task, thread và quyết định nằm ở TMS.
 - **Thảo luận** tại thread của TMS.
-
-## 6. Vòng đời task
-
-Nhận task → làm rõ → các phase → chốt quyết định. **Luồng làm việc do bộ agent + skill của kit thực thi** (`agents/` · `factory/factory-skills` · `skills/discuss-*`) — kit là nguồn của cách làm, không phải của dữ liệu.
-
 - Trạng thái task, quyết định, thảo luận nằm trong **TMS** (task store, MCP `tms`). Cách dùng TMS — tool, đường vào, key, mã lỗi — đọc ở guide của nó: `GET https://<tms-host>/guide`, hoặc `docs/07-task-store.md` cho phần nối client.
 - Ranh giới: kit nói **cách làm**; TMS nói **cách dùng TMS** và giữ dữ liệu. Không chép nội dung bên này sang bên kia.
 
-**Factory — cách làm việc theo Task.** Người làm đưa ý định thô; ORI chốt hướng với người làm (chốt hướng là ORI đóng Task thảo luận khi người làm nói kết thúc thảo luận) và tạo danh sách Task cùng lúc — mỗi stage một Task con. ORI mở phiên cho assignee khi bắt đầu stage; người làm cũng tự mở được. Bàn giao là đổi `assignee` về `approver`; khi đó assignee là người duyệt và đóng Task. Khái niệm nằm ở `factory/factory-domain/`; cách làm việc chung ở `factory/factory-references/factory-workflow.md`; sáu trường hợp ví dụ ở `factory/factory-example-workflows/`. Chuỗi việc của Jack nằm ở `references/jack-workflow-stages.md`.
-
 ---
 
-## 7. Git đa repo — lazygit + tmux
+## 6. Git đa repo — lazygit + tmux
 
 Quản lý git nhiều repo cùng lúc bằng **một tmux session duy nhất** — mỗi repo một window chạy `lazygit`:
 

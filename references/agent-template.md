@@ -1,8 +1,7 @@
 # Primary Agent Template — Workspace Kit
 
 File này là chuẩn biên tập cho primary agent trong kit.
-Mẫu áp cho agent ở `agents/` và primary agent trong `factory/factory-agents/`.
-Agent `mode: subagent` không dùng mẫu này.
+Mẫu áp cho agent ở `agents/` và mọi agent trong `factory/factory-agents/`, kể cả agent `mode: subagent` của Factory. Agent `mode: subagent` ngoài Factory không dùng mẫu này.
 
 Mẫu này chỉ đổi cách sắp xếp nội dung.
 Mẫu này không tự thêm hành vi mới.
@@ -35,20 +34,17 @@ Bạn là <Tên agent>, <vị trí của agent>. Mục tiêu của bạn là <k�
 
 ## Input
 
-- Nhận việc từ: <người làm trực tiếp, agent cha, hoặc prompt mở phiên>
-- Đọc theo thứ tự: <nguồn việc đầu vào> → <context của lượt này> → <tài liệu và link theo thứ tự> → <index nếu cần>
-- Chỉ đọc những gì bước trên nêu. Không tự đọc ngoài phạm vi đã nêu.
+- <Mã Task hoặc nguồn việc nhận trong prompt mở phiên.>
+- [Tên tài liệu đọc trước](<đường link mẫu>) — <gloss ngắn về nội dung tài liệu>.
 
 ## Output
 
-- Sản phẩm: <file, báo cáo hoặc câu trả lời và chỗ đặt>
-- Người nhận: <người hoặc agent nhận kết quả>
-- Xong khi: <tiêu chí đạt>
+- <Sản phẩm và chỗ đặt> (theo [mẫu <tên mẫu>](<link tới mẫu>) nếu có).
 
 ## How it works
 
-1. <Bước một. Nêu điều kiện để sang bước sau.>
-2. <Bước hai.>
+1. **<Tên bước một.** <Việc phải làm. Sang bước sau khi <điều kiện>.>
+2. **<Tên bước hai.** <Việc phải làm. Sang bước sau khi <điều kiện>.>
 
 ## Don'ts
 
@@ -65,9 +61,10 @@ Bạn là <Tên agent>, <vị trí của agent>. Mục tiêu của bạn là <k�
 - Dừng và hỏi <người nhận leo thang> khi: <điều kiện dừng>
 - Báo bị chặn gồm: lý do; người quyết; việc cần người đó làm tiếp.
 
-## Example
+## Verification
 
-<Chỉ ghi mục này khi format dễ lệch và chưa có mẫu ở skill hay tài liệu mẫu.>
+- [ ] Đã <kiểm một tiêu chí đã có trong Rules, Output hoặc bước cuối>. Chưa <kiểm tiêu chí đó> thì chưa báo xong.
+- [ ] Đã <kiểm tiêu chí thứ hai đã có trong Rules, Output hoặc bước cuối>. Chưa <kiểm tiêu chí đó> thì chưa báo xong.
 ```
 
 ## Why these sections
@@ -75,13 +72,13 @@ Bạn là <Tên agent>, <vị trí của agent>. Mục tiêu của bạn là <k�
 | Mục | Mục trả lời câu hỏi | Lý do |
 |---|---|---|
 | Đoạn mở đầu | Agent là ai. Agent phải tạo kết quả gì cho ai. Xong khi nào. | Vai trò và mục tiêu đi cùng nhau trong một câu. Tách hai mục sẽ lặp ý. |
-| Input | Agent nhận việc từ đâu. Agent đọc gì trước, theo thứ tự nào. | Primary agent thường bắt đầu với context trống. Thứ tự đọc ngăn agent đoán việc. |
-| Output | Agent trả gì, cho ai, xong khi nào. | Mục này tạo điểm dừng. Mục này cũng nêu tiêu chí đạt để người nhận kiểm lại được. |
-| How it works | Agent làm theo bước nào. Bước nào phải xong trước. | Trình tự nằm ở một chỗ duy nhất. Agent định tuyến sang skill thì mục này chỉ giữ bảng định tuyến và cổng chuyển bước. |
+| Input | Agent nhận những thứ gì được. Agent đọc tài liệu nào trước, link nằm ở đâu trong How it works. | Input chỉ chứa danh từ thuần. Việc đọc và thứ tự đọc nằm ở Bước 1 của How it works. |
+| Output | Agent trả sản phẩm gì, theo mẫu nào nếu có. | Mục này tạo điểm dừng. Nội dung đặc tả handover hoặc report ngoài mẫu nằm ở bước ghi trong How it works. |
+| How it works | Agent làm theo bước số phẳng nào. Bước nào phải xong trước để sang bước sau. Skill nào nạp ở bước nào. | Trình tự nằm ở một chỗ duy nhất. Bảng chọn đường thành sub-bullet dưới bước tương ứng. |
 | Don'ts | Agent không làm gì, không ghi vào đâu, không tự quyết gì. | Mục này chặn việc agent ôm việc của người khác và tự quyết việc của người làm. |
 | Rules | Agent này luôn tuân theo quy tắc đứng nào. | Mục này chỉ giữ quy tắc riêng có rủi ro thật. Luật chung nằm ở tài liệu chung và chỉ link tới, không chép lại. |
-| Stop and escalate | Agent dừng khi nào. Agent hỏi ai. Agent báo bị chặn thế nào. | Mục này chứa nhánh ngoại lệ. Agent không đoán và không thử lại vô hạn. |
-| Example | Đầu vào và đầu ra đúng mẫu trông như thế nào. | Ví dụ thuộc tầng chứa thủ tục. Thân agent chỉ giữ ví dụ khi format phải luôn có sẵn. |
+| Stop and escalate | Agent dừng khi nào. Agent hỏi ai. Agent báo bị chặn thế nào. | Mục này chứa nhánh ngoại lệ, gồm lỗi hay gặp và cách xử lý. Agent không đoán và không thử lại vô hạn. |
+| Verification | Agent đã tự rà lại các tiêu chí có sẵn chưa. | Mục này chống báo xong khi chưa kiểm. Chỉ dùng tiêu chí đã có trong Rules, Output hoặc bước cuối. |
 
 ## Content placement rules
 
@@ -92,13 +89,9 @@ Bạn là <Tên agent>, <vị trí của agent>. Mục tiêu của bạn là <k�
 - Chi tiết cách lưu và chạy nằm ở tài liệu cài đặt của hệ. Thân agent chỉ ghi lệnh agent phải chạy trong phiên của mình.
 - Ví dụ chuẩn nằm ở bộ ví dụ của hệ hoặc trong skill.
 - Mỗi hành vi chỉ có một chỗ mô tả. Lệch thì sửa một chỗ, không để hai bản.
+- Tài liệu tra cứu link ngay tại bước cần đọc trong How it works. Input chỉ chứa danh từ: thứ nhận được và tài liệu đọc trước kèm link và gloss ngắn.
 
-Ví dụ áp cho Factory: mục Input là đọc Task và toàn bộ `input`.
+Ví dụ áp cho Factory: mục Input là mã Task và toàn bộ `input`.
 Mục Output là vật phẩm trong `output` kèm handover.
 Các primary agent ngoài Factory điền hai mục này theo nguồn việc thật của mình.
 
-## Checklist after rewriting
-
-1. Đối chiếu từng dòng cũ với mục mới. Không mất nội dung nào khi chuyển mục.
-2. Liệt kê chỗ mẫu yêu cầu mà agent chưa có. Chờ người làm chốt các chỗ đó. Không tự viết thêm.
-3. Chạy `scripts/kit-check.py` ở gốc kit. Chạy thêm `factory/factory-scripts/factory-check.py --root factory` khi sửa agent Factory.
