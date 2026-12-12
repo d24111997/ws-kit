@@ -30,7 +30,7 @@ Task Factory tạo mới mang các mục `body_md` chuẩn trong bảng dưới.
 | `links` cha–con | Trường native `parent_id` | Khai ở phía con. Một nguồn sự thật duy nhất ở cột native; không ghi quan hệ cha vào `body_md` |
 | `links` chặn | `body_md` mục `## Liên kết`, dòng `- blocked_by: T-<n>, ...` | Trống ghi `- blocked_by: —`. Khai ở phía bị chặn. Lý do ghi body: migration V3 của TMS đã gỡ cột `blocked_by` |
 | `input` | `body_md` mục `## Đầu vào` | Danh sách tài liệu, file và Task trước. Điền thêm khi Task trước xong |
-| `output` | `body_md` mục `## Output` | Dự kiến lúc tạo; chốt lúc bắt đầu. Xong thì ghi danh sách file, commit hoặc link đã trả lại. Handover là một file trong danh sách này |
+| `output` | `body_md` mục `## Output` | Dự kiến lúc tạo; chốt lúc bắt đầu. Xong thì ghi danh sách file, commit hoặc link đã trả lại. Handover là một file trong danh sách này, của chính Task này |
 | `acceptance_criteria` | `body_md` mục `## AC` | Điều kiện trên `output` |
 | `status` | Trường native `status` | `todo` / `doing` / `done`. Xem mục Trạng thái `cancelled` |
 | `note` | Trường native `status_note` | Tình hình hiện tại. Ghi đè |
@@ -40,6 +40,8 @@ Task Factory tạo mới mang các mục `body_md` chuẩn trong bảng dưới.
 Chỗ tài liệu của Task triển khai (quy ước tầng cài đặt, không phải trường domain thứ 15): mục `body_md` chuẩn `## Thư mục artifact` giữ một dòng đường dẫn cụ thể trong doc repo/vault của dự án (theo quy ước của repo đó, ví dụ `plans/<task>/` trong vault TMS) tới thư mục chứa tài liệu làm việc của stage triển khai (plan, report, hai file runtime). Thư mục không nằm trong code repo: artifact không commit lên code repo, cùng lắm lưu ở doc repo. Jack chốt thư mục khi bắt đầu và ghi vào đúng mục này; mọi persona đọc đường dẫn từ đây, không suy từ chỗ khác. Khi kho tài liệu có thật (ví dụ TMS giữ tài liệu), mục này giữ tham chiếu tới kho thay cho đường dẫn; persona vẫn chỉ đọc mục này. Các file trong thư mục được liệt kê vào `## Output` khi bàn giao.
 
 Thiếu sót triển khai hiện còn: lệnh ghi Task qua MCP chưa có tham số đặt cha, dù kho TMS đã có cột `parent_id`. Bổ sung tham số này ở tầng kho là việc riêng ngoài gói Factory; trong lúc thiếu, không dùng `body_md` thay thế cột native.
+
+Task của stage khác stage triển khai (giao diện, kịch bản) dùng cùng quy ước `plans/<task>/` cho thư mục tài liệu của chính nó; không ghi vào thư mục của Task triển khai. Đường dẫn file handover ghi vào `## Output` của chính Task đó, theo [Handover](../factory/factory-domain/handover.md).
 
 ### Trạng thái `cancelled`
 
@@ -60,7 +62,7 @@ TMS chỉ có ba trạng thái: `todo`, `doing`, `done`. Task không làm nữa 
 ### Session và handover khi nối
 
 - Phiên giữ `task_id`: title phiên chứa mã Task, prompt mở phiên chứa mã Task. Cách mở phiên và kiểm Adapter nằm ở Phần 2 dưới đây và skill `factory-ori-open-session`.
-- Handover hiện lưu thành một file trong `output` của Task và được liệt kê trong mục `## Output` của Task. Phần domain chỉ chốt nội dung hai phần của handover; nơi lưu khác sau này (ví dụ bản ghi trong kho Task) vẫn dùng được khi Task vẫn trỏ tới được handover và Task đọc tiếp đưa handover vào `## Đầu vào` theo cách chia đã duyệt. Xem [Handover](../factory/factory-domain/handover.md).
+- Handover lưu thành một file trong `output` của chính Task của stage, được liệt kê ở mục `## Output` kèm đường dẫn cụ thể. `## Đầu vào` của Task đọc tiếp ghi đường dẫn đó. Nơi lưu khác sau này (ví dụ bản ghi trong kho Task) vẫn dùng được khi Task vẫn trỏ tới được handover. Xem [Handover](../factory/factory-domain/handover.md).
 - Báo cáo của sáu subagent trong phiên Jack (plan, impl-review, test-coverage, code-review, security-audit) là file trong thư mục artifact, được liệt kê ở `## Output` khi Task triển khai xong. Chúng là sản phẩm Jack đọc để làm tiếp và để bàn giao về người duyệt; không có hàng duyệt riêng ghi vào kho.
 
 ### Registry của subagent — `subagent-registry.json`

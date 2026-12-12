@@ -30,6 +30,7 @@ Dùng khi Master đã duyệt danh sách Task đề xuất và bảo tạo.
    - `assignee` đúng một người. `approver` một người hoặc trống.
    - `blocked_by` chỉ tới Task trong danh sách, không trỏ chính nó, không tạo vòng.
 2. **Ghi nội dung từng Task.** Ghi nội dung từng Task trong danh sách đã duyệt vào kho Task. Sang bước 3 khi nội dung từng Task đã ghi vào kho.
+   - Handover của mỗi stage thuộc `output` của chính Task của stage đó; Task đọc tiếp tham chiếu tới handover đó trong `input` của nó. Xem [Handover](../../factory-domain/handover.md).
 3. **Tạo Task tổng và các Task con.** Tạo Task tổng trước, rồi Task thảo luận và các Task con theo thứ tự stage, gắn quan hệ cha–con đã khai. Sang bước 4 khi mọi Task đã tạo và đã gắn quan hệ cha–con.
 4. **Gắn quan hệ chặn.** Gắn quan hệ chặn bằng mã thật của Task chặn ở phía bị chặn. Sang bước 5 khi quan hệ chặn đã gắn bằng mã thật.
 5. **Chuyển trạng thái khởi đầu.** Chuyển Task tổng và Task thảo luận sang `doing`. Sang bước 6 khi hai Task này đã sang `doing`.

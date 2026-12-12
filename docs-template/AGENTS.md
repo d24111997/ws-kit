@@ -22,7 +22,7 @@ tags:
 | `01_Project/` | Tổng quan dự án, tech stack |
 | `02_Architecture/` | System architecture, DB schema, API contract, ADRs |
 | `<khu vực testing>/` | Test docs của repo — **đặt tên theo dự án** (`testing/`, `00_Testing/`… tên tuỳ repo) và khai đúng tên ở đây |
-| `plans/<task>/` (docs nội bộ) | Artifact của task: `plan.md` · `plan-context.md` · report · `subagent-registry.json` · handover giữa các stage (file trong `output` của Task) |
+| `plans/<task>/` (docs nội bộ) | Artifact của task: `plan.md` · `plan-context.md` · report · `subagent-registry.json` · handover (file trong `output` của chính task đó) |
 | `_templates/` | Template tài liệu (note, ADR, overview-doc) |
 | `_diagrams/` | Sơ đồ (export) |
 | `_Index.md` | MOC — danh sách toàn bộ file trong docs repo |
