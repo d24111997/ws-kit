@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""factory-install-check — kiểm cấu trúc cài agent Factory vào stage root.
+"""factory-install-agents — chép các file agent Factory vào thư mục project và kiểm lại cấu trúc đã chép.
 
-Chỉ dùng Python 3 stdlib. Không chạy OpenCode, không mở phiên, không ghi config ngoài stage.
+Chỉ dùng Python 3 stdlib. Không chạy OpenCode, không mở phiên, không ghi config ngoài thư mục đích.
 
-    factory-install-check.py --package-root <abs factory> --stage-dir <abs stage> \
+    factory-install-agents.py --package-root <abs factory> --target-dir <abs dir> \
         --mode copy|symlink
 """
 
@@ -16,39 +16,28 @@ import shutil
 import sys
 from pathlib import Path
 
-AGENT_MODES = {
-    "factory-ori": "primary",
-    "factory-rei": "primary",
-    "factory-bard": "primary",
-    "factory-jack": "primary",
-    "factory-developer": "subagent",
-    "factory-planner": "subagent",
-    "factory-impl-reviewer": "subagent",
-    "factory-test-engineer": "subagent",
-    "factory-code-reviewer": "subagent",
-    "factory-security-auditor": "subagent",
-}
 CORE_SKILLS = {
-    "factory-ori-direction",
-    "factory-ori-create-orders",
+    "factory-ori-consult",
+    "factory-ori-create-tasks",
     "factory-ori-progress",
-    "factory-ori-handoff",
-    "factory-ori-verify-session",
-    "factory-ori-check-manual-evidence",
+    "factory-ori-open-session",
 }
 METHOD_SKILLS = {
-    "factory-task-lifecycle",
-    "factory-jack-re-verify-loop",
-    "factory-plan-custom",
+    "factory-jack-implement-task",
+    "factory-subagent-load-context",
+    "factory-planner-plan",
     "factory-test-driven-development",
     "factory-incremental-implementation",
     "factory-code-review-and-quality",
+    "factory-impl-reviewer-review",
+    "factory-test-engineer-coverage",
+    "factory-security-auditor-audit",
 }
 FORBIDDEN_FIELDS = ("model", "tools", "prompt", "maxSteps")
 
 
 def fail(message: str) -> int:
-    print(f"[factory-install-check] {message}", file=sys.stderr)
+    print(f"[factory-install-agents] {message}", file=sys.stderr)
     return 1
 
 
@@ -68,56 +57,51 @@ def frontmatter(text: str):
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="factory-install-check.py", description=__doc__)
+    parser = argparse.ArgumentParser(prog="factory-install-agents.py", description=__doc__)
     parser.add_argument("--package-root", required=True)
-    parser.add_argument("--stage-dir", required=True)
+    parser.add_argument("--target-dir", required=True)
     parser.add_argument("--mode", choices=("copy", "symlink"), required=True)
     args = parser.parse_args(argv)
 
     package = Path(args.package_root)
-    stage = Path(args.stage_dir)
+    target = Path(args.target_dir)
     if not package.is_absolute() or not package.is_dir():
         return fail("package-root phải là directory tuyệt đối")
-    if not stage.is_absolute():
-        return fail("stage-dir phải là đường dẫn tuyệt đối")
-    stage.mkdir(parents=True, exist_ok=True)
-    agents_dir = stage / ".opencode" / "agents"
+    if not target.is_absolute():
+        return fail("target-dir phải là đường dẫn tuyệt đối")
+    target.mkdir(parents=True, exist_ok=True)
+    agents_dir = target / ".opencode" / "agents"
     agents_dir.mkdir(parents=True, exist_ok=True)
 
     sources = {p.stem: p for p in sorted((package / "factory-agents").glob("factory-*.md"))}
-    if set(sources) != set(AGENT_MODES):
-        return fail(f"package thiếu/thừa agent: {sorted(set(sources) ^ set(AGENT_MODES))}")
+    if not sources:
+        return fail("package không có agent nào trong factory-agents")
 
     for agent_id, source in sources.items():
-        target = agents_dir / source.name
-        if target.exists() or target.is_symlink():
-            target.unlink()
+        staged_path = agents_dir / source.name
+        if staged_path.exists() or staged_path.is_symlink():
+            staged_path.unlink()
         if args.mode == "copy":
-            shutil.copy2(source, target)
+            shutil.copy2(source, staged_path)
         else:
-            os.symlink(source, target)
+            os.symlink(source, staged_path)
 
-    staged = {p.stem for p in agents_dir.glob("*.md")}
-    if staged != set(AGENT_MODES):
-        return fail(f"stage có agent lạ/thiếu: {sorted(staged ^ set(AGENT_MODES))}")
-
-    for agent_id, expected_mode in AGENT_MODES.items():
-        target = agents_dir / f"{agent_id}.md"
-        if not target.exists():
-            return fail(f"thiếu agent staged: {agent_id}")
-        if target.is_symlink():
-            expected = (package / "factory-agents" / f"{agent_id}.md").resolve()
-            if target.resolve() != expected:
+    for agent_id, source in sources.items():
+        staged_path = agents_dir / f"{agent_id}.md"
+        if not staged_path.exists():
+            return fail(f"thiếu agent trong thư mục đích: {agent_id}")
+        if staged_path.is_symlink():
+            if staged_path.resolve() != source.resolve():
                 return fail(f"symlink sai target: {agent_id}")
-        elif not target.is_file():
+        elif not staged_path.is_file():
             return fail(f"agent không phải regular file: {agent_id}")
-        meta, body = frontmatter(target.read_text(encoding="utf-8", errors="replace"))
+        meta, body = frontmatter(staged_path.read_text(encoding="utf-8", errors="replace"))
         if meta is None:
             return fail(f"{agent_id} thiếu frontmatter")
         if not meta.get("description"):
             return fail(f"{agent_id} thiếu description")
-        if meta.get("mode") != expected_mode:
-            return fail(f"{agent_id} mode phải là {expected_mode}")
+        if meta.get("mode") not in ("primary", "subagent"):
+            return fail(f"{agent_id} mode phải là primary hoặc subagent")
         if not body:
             return fail(f"{agent_id} body rỗng")
         for field in FORBIDDEN_FIELDS:
@@ -137,9 +121,9 @@ def main(argv=None) -> int:
     if len(names) != len(set(names)):
         return fail("trùng skill ID")
     if not CORE_SKILLS <= set(names) or not METHOD_SKILLS <= set(names):
-        return fail("thiếu 6 skill lõi hoặc 6 skill phương pháp")
+        return fail("thiếu skill lõi hoặc skill phương pháp bắt buộc")
 
-    profile = package / "factory-profiles" / "factory-opencode.jsonc"
+    profile = package / "factory-implementation" / "factory-opencode.jsonc"
     if not profile.is_file():
         return fail("thiếu profile ví dụ")
     text = profile.read_text(encoding="utf-8")
@@ -148,7 +132,7 @@ def main(argv=None) -> int:
     if "ws-kit/skills" in text:
         return fail("profile không được trỏ skills của kit")
 
-    print(f"[factory-install-check] pass — {args.mode}, {len(staged)} agent")
+    print(f"[factory-install-agents] pass — {args.mode}, {len(sources)} agent")
     return 0
 
 

@@ -33,7 +33,6 @@ Write a failing test before writing the code that makes it pass. For bug fixes, 
    - **Read [Writing Good Tests](factory-references/factory-test-driven-development-writing-good-tests.md).**
    - **Read [The Test Pyramid](factory-references/factory-test-driven-development-pyramid.md) and [Testing — chiến lược và pattern](factory-references/factory-test-driven-development-testing.md).**
    - **Read [Test Anti-Patterns](factory-references/factory-test-driven-development-anti-patterns.md) and [Common Rationalizations and Red Flags](factory-references/factory-test-driven-development-rationalizations.md).**
-   - **Read [Testing patterns](../../factory-references/factory-testing-patterns.md) when you need code examples for the repo's stack.**
 2. **Pick the path by the kind of work.** Both paths run RED → GREEN → REFACTOR. What RED must prove differs between them. Move to the next step when the path is picked.
    - **New feature or new behavior: go to Step 3 below.**
    - **Bug fix: go to Step 4 below.**

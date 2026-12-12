@@ -3,7 +3,6 @@
 > Chủ sở hữu: skill `factory-test-driven-development` dùng; developer và test-engineer trong phiên Jack đọc khi cần.
 
 > Gộp chiến lược test và pattern viết test cho Factory. Không phụ thuộc tooling của kit.
-> Ví dụ code theo stack: [Factory testing patterns](../../../factory-references/factory-testing-patterns.md).
 
 ## Layer và thứ tự
 
