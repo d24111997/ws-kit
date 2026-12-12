@@ -1,0 +1,149 @@
+---
+name: factory-jack-implement-task
+description: >-
+  Chạy lifecycle triển khai đầy đủ cho một Task triển khai: collect context, plan, build, impl-review, QA, review và security song song, verify, rồi bàn giao về approver.
+  Dùng khi Factory Jack nhận Task triển khai nhiều file hoặc chạm vùng nhạy cảm.
+---
+
+# Skill: `factory-jack-implement-task`
+
+## When to use
+
+- Dùng khi `factory-jack` nhận một Task triển khai chạm vùng nhạy cảm, còn cần làm rõ hoặc cần plan trước khi code.
+- Không dùng khi việc đã rõ và không chạm vùng nhạy cảm. Jack làm thẳng theo TDD và incremental khi đó.
+
+## References
+
+- [Cách làm việc chung](../../factory-references/factory-workflow.md) — các bước chạy stage, bàn giao, đóng Task.
+- [Harness và Adapter](../../factory-domain/harness.md) — khái niệm harness, Adapter và các năng lực của harness.
+
+Thiếu file thì dừng và báo Master.
+
+## Input
+
+- Task triển khai theo mã Jack nhận: `description`, `input`, `output` dự kiến, `acceptance_criteria`, `repo`, `branch`, `base`.
+- `repo`, `branch`, `base` đã chốt với Master.
+
+## Output
+
+- `plan-context.md` theo [mẫu plan-context](assets/plan-context-template.md).
+- `plan.md` đã duyệt.
+- Report từng phase, tăng số mỗi vòng: `impl-review-N.md`, `test-coverage-N.md`, `code-review-N.md`, `security-audit-N.md`.
+- Mã đã chạy test và gửi lên kèm commit ID.
+- Handover trong `output` của Task.
+
+## How it works
+
+Bảng subagent của lifecycle:
+
+| Phase | Agent | Kiểu | Report |
+|---|---|---|---|
+| PLAN | `factory-planner` | transient | `plan.md` |
+| BUILD / fix | `factory-developer` | persistent | không report; báo BUILD DONE hoặc FIX DONE |
+| IMPL-REVIEW | `factory-impl-reviewer` | resumable | `impl-review-N.md` |
+| QA | `factory-test-engineer` | resumable | `test-coverage-N.md` |
+| REVIEW | `factory-code-reviewer` | resumable | `code-review-N.md` |
+| SECURITY | `factory-security-auditor` | resumable | `security-audit-N.md` |
+
+### Bước 1 — COLLECT CONTEXT
+
+Dùng skill `factory-subagent-load-context` để lấy context task, dự án.
+
+### Bước 2 — DISCUSS
+
+Dùng các skill thảo luận để trao đổi với Master qua các kênh trao đổi, làm rõ các điểm mơ hồ, trade-off và quyết định.
+
+### Bước 3 — PLAN
+
+Sau khi thảo luận xong, chưng cất toàn bộ quyết định đã chốt thành `plan-context.md` rồi lập plan.
+
+#### 3.1. Viết `plan-context.md` theo [mẫu plan-context](assets/plan-context-template.md). 
+
+`plan-context.md` nằm cùng thư mục artifact với `plan.md` và các report của Task.
+Thư mục artifact do Jack chốt khi bắt đầu stage và ghi trong Task triển khai.
+
+#### 3.2. Spawn `factory-planner`. Prompt nêu rõ: mã Task, đọc `plan-context.md`, làm theo `factory-planner-plan-custom`, ghi `plan.md`.
+
+#### 3.3. Kiểm `plan.md` đúng mẫu của `factory-planner-plan-custom`. Sai mẫu thì resume `factory-planner` để làm lại.
+
+#### 3.4. Chờ `approver` duyệt `plan.md`.
+
+### Bước 4 — BUILD
+
+`factory-developer` viết mã theo `plan.md` đã duyệt và chỉ báo BUILD DONE hoặc FIX DONE, không trả report file.
+
+#### 4.1. Spawn `factory-developer`. Prompt nêu rõ: mã Task, đọc `plan.md`, triển khai mã theo `plan.md`, báo BUILD DONE khi xong.
+
+#### 4.2. Lưu `session_id` của developer theo hướng dẫn của harness.
+
+#### 4.3. Khi cần fix, resume đúng phiên của `factory-developer`. Không spawn mới khi phiên còn dùng được.
+
+### Bước 5 — IMPL-REVIEW
+
+`factory-impl-reviewer` soát mã so với `plan.md`.
+
+#### 5.1. Spawn `factory-impl-reviewer`. Prompt nêu rõ: mã Task và đường dẫn `plan.md`.
+
+#### 5.2. Nhận report. Lưu kết luận theo hướng dẫn của harness.
+
+#### 5.3. PASS thì sang Bước tiếp theo.
+
+#### 5.4. Fix Required thì chuyển issue cho `factory-developer` fix, rồi resume `factory-impl-reviewer` để re-verify.
+
+### Bước 6 — QA
+
+`factory-test-engineer` soát theo `plan.md` và trả report độ phủ test.
+
+#### 6.1. Spawn `factory-test-engineer`. Prompt nêu rõ: mã Task và đường dẫn `plan.md`.
+
+#### 6.2. Nhận report. Lưu kết luận theo hướng dẫn của harness.
+
+#### 6.3. PASS thì sang Bước tiếp theo.
+
+#### 6.4. Fix Required thì chuyển issue cho `factory-developer` fix, rồi resume `factory-test-engineer` để re-verify.
+
+### Bước 7 — REVIEW + SECURITY
+
+`factory-code-reviewer` và `factory-security-auditor` soát trên cùng một snapshot mã.
+
+#### 7.1. Spawn `factory-code-reviewer` và `factory-security-auditor` để review trên cùng một snapshot. Prompt nêu rõ: mã Task và đường dẫn `plan.md` và snapshot chung. 
+
+Không cho `factory-developer` sửa khi một bên chưa trả report.
+
+#### 7.2. Nhận report. Lưu kết luận theo hướng dẫn của harness.
+
+#### 7.3. PASS thì sang Bước tiếp theo.
+
+#### 7.4. Khi nhận đủ 2 report, nếu Fix Required thì gom issue của cả 2 report cho `factory-developer` fix, rồi resume `factory-code-reviewer` và `factory-security-auditor` để re-verify.
+
+
+### Bước 8 — VERIFY
+
+Chạy kiểm chứng cuối và kết thúc stage.
+
+#### 8.1. Chạy test, lint, type-check và build. Ghi kết quả vào sổ test run của harness ngay sau mỗi lần chạy.
+
+#### 8.2. Kết thúc stage theo Cách làm việc chung: gửi mã lên theo `repo` và `branch` của Task, ghi handover vào `output` của Task, đổi `assignee` cho người tiếp theo.
+
+## Constraints
+
+- Không qua phase khi chưa có PASS từ subagent của phase đó. PASS là điều kiện chuyển phase, không phải duyệt Task.
+- Không bỏ phase khi đã chọn chạy lifecycle đầy đủ.
+- Vùng nhạy cảm luôn chạy lifecycle đầy đủ.
+- Không tự thay đổi cấu hình máy. Gửi mã lên chỉ theo `repo` và `branch` của Task đã chốt.
+- Tại bước 7, không cho `factory-developer` sửa khi một bên chưa trả report.
+
+## Common errors and stop conditions
+
+- Plan sai mẫu: resume `factory-planner` để làm lại. Không tự sửa plan.
+- Report trả Fix Required: chuyển issue cho `factory-developer` fix, rồi resume reviewer tương ứng để re-verify. Không bỏ qua.
+- Ba vòng fix và re-verify vẫn Fix Required: spawn `factory-developer` mới.
+- Spawn mới vẫn Fix Required: dừng và báo Master.
+- Security Critical hoặc High phải đổi kiến trúc: dừng và báo Master.
+- Test không chạy được: dừng và báo Master.
+- Thiếu subagent để spawn: dừng và báo Master.
+
+## Verification
+
+- [ ] Mỗi phase có PASS hoặc report tương ứng.
+- [ ] Handover có commit ID và kết quả test.
