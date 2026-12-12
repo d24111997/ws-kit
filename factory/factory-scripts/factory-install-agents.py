@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""factory-install-agents — chép các file agent Factory vào thư mục project và kiểm lại cấu trúc đã chép.
+"""factory-install-agents — chép các file agent Factory vào một thư mục agent và kiểm lại cấu trúc đã chép.
 
 Chỉ dùng Python 3 stdlib. Không chạy OpenCode, không mở phiên, không ghi config ngoài thư mục đích.
 
-    factory-install-agents.py --package-root <abs factory> --target-dir <abs dir> \
+    factory-install-agents.py --package-root <abs factory> --agents-dir <abs dir> \
         --mode copy|symlink
+
+`--agents-dir` là thư mục agent đích, ví dụ `~/.config/opencode/agents` cho cả máy
+hoặc `<project>/.opencode/agents` cho một project.
 """
 
 from __future__ import annotations
@@ -59,18 +62,16 @@ def frontmatter(text: str):
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="factory-install-agents.py", description=__doc__)
     parser.add_argument("--package-root", required=True)
-    parser.add_argument("--target-dir", required=True)
+    parser.add_argument("--agents-dir", required=True)
     parser.add_argument("--mode", choices=("copy", "symlink"), required=True)
     args = parser.parse_args(argv)
 
     package = Path(args.package_root)
-    target = Path(args.target_dir)
+    agents_dir = Path(args.agents_dir).expanduser()
     if not package.is_absolute() or not package.is_dir():
         return fail("package-root phải là directory tuyệt đối")
-    if not target.is_absolute():
-        return fail("target-dir phải là đường dẫn tuyệt đối")
-    target.mkdir(parents=True, exist_ok=True)
-    agents_dir = target / ".opencode" / "agents"
+    if not agents_dir.is_absolute():
+        return fail("agents-dir phải là đường dẫn tuyệt đối")
     agents_dir.mkdir(parents=True, exist_ok=True)
 
     sources = {p.stem: p for p in sorted((package / "factory-agents").glob("factory-*.md"))}
@@ -123,7 +124,7 @@ def main(argv=None) -> int:
     if not CORE_SKILLS <= set(names) or not METHOD_SKILLS <= set(names):
         return fail("thiếu skill lõi hoặc skill phương pháp bắt buộc")
 
-    profile = package.parent / "factory-implementation" / "factory-opencode.jsonc"
+    profile = package.parent / "references" / "factory-opencode.jsonc"
     if not profile.is_file():
         return fail("thiếu profile ví dụ")
     text = profile.read_text(encoding="utf-8")

@@ -1,10 +1,105 @@
-# OpenCode — Adapter mở phiên cho Factory
+# Factory — dữ liệu kho Task và Adapter OpenCode
 
-Tài liệu này chỉ dùng cho ORI trong lượt mở phiên khi Harness là OpenCode. Đây không phải tài liệu OpenCode chung.
+Tài liệu cài đặt của binding đang dùng, gồm hai phần: Task giữ ở đâu trong kho Task, và ORI mở phiên qua Adapter OpenCode như thế nào.
 
-ORI không gọi OpenCode trực tiếp. ORI gọi Adapter `factory-implementation/factory-opencode-open.py`. Adapter làm ba năng lực trong một lần gọi: mở phiên (`open`), lấy Session ID (`identify`) và đọc metadata (`inspect`).
+Khái niệm không đổi ở đây: mô tả Factory nằm trong [factory-domain](../factory/factory-domain/README.md); Harness, Adapter và bốn năng lực nằm ở [domain harness](../factory/factory-domain/harness.md).
 
-## Gọi Adapter
+## Phần 1 — Dữ liệu: nối Task sang kho Task
+
+### Kho Task
+
+- Kho dùng trong workspace này là **TMS**. ORI, Rei, Bard và Jack đọc và ghi Task qua các lệnh của tầng gọi cấp (MCP `tms_*`). Agent dùng tên lệnh mà tầng gọi cấp cho phiên của mình.
+- Factory không quy định kho. Nơi không dùng TMS thì kho đó phải giữ đủ 14 trường của Task. Chỗ giữ từng trường đổi theo kho, nhưng không được mất trường nào.
+- Không có kho trạng thái riêng ngoài Task. Trạng thái nằm trên Task trong kho.
+- Người vừa hành động ghi phần của mình; không có người chuyên ghi trạng thái.
+
+### Ánh xạ 14 trường sang TMS
+
+Task Factory tạo mới mang các mục `body_md` chuẩn trong bảng dưới. Task có thân tự do từ trước: đọc `description` là toàn bộ `body_md` trừ các mục chuẩn nhận diện được.
+
+| Trường domain | Chỗ giữ trong TMS | Quy ước |
+|---|---|---|
+| `id` | Trường native `id` (ref `T-<id>`) | Kho cấp lúc tạo |
+| `title` | Trường native `title` | Một dòng |
+| `description` | `body_md` mục `## Mô tả` | Ý định, bối cảnh, ràng buộc |
+| `repo` | `body_md` mục `## Chỗ làm việc`, dòng `- repo: ...` | Đường dẫn repo hoặc tên repo chung của workspace |
+| `branch` | `body_md` mục `## Chỗ làm việc`, dòng `- branch: ...` | Nhánh làm việc |
+| `base` | `body_md` mục `## Chỗ làm việc`, dòng `- base: ...` | Nhánh tách ra từ đâu |
+| `assignee` | Trường native `assignee` | Đúng một người. Chỗ lưu chuẩn là tên theo bảng Người của domain: `Master`, `ORI`, `Rei`, `Bard`, `Jack`. Giá trị dạng agent id (`factory-ori`, `factory-rei`, `factory-bard`, `factory-jack`) được hiểu tương đương khi đọc; map sang agent của phiên theo cả hai dạng |
+| `approver` | `body_md` mục `## Người duyệt`, dòng `- approver: ...` | Một người; trống ghi `- approver: —` |
+| `links` cha–con | Trường native `parent_id` | Khai ở phía con. Một nguồn sự thật duy nhất ở cột native; không ghi quan hệ cha vào `body_md` |
+| `links` chặn | `body_md` mục `## Liên kết`, dòng `- blocked_by: T-<n>, ...` | Trống ghi `- blocked_by: —`. Khai ở phía bị chặn. Lý do ghi body: migration V3 của TMS đã gỡ cột `blocked_by` |
+| `input` | `body_md` mục `## Đầu vào` | Danh sách tài liệu, file và Task trước. Điền thêm khi Task trước xong |
+| `output` | `body_md` mục `## Output` | Dự kiến lúc tạo; chốt lúc bắt đầu. Xong thì ghi danh sách file, commit hoặc link đã trả lại. Handover là một file trong danh sách này |
+| `acceptance_criteria` | `body_md` mục `## AC` | Điều kiện trên `output` |
+| `status` | Trường native `status` | `todo` / `doing` / `done`. Xem mục Trạng thái `cancelled` |
+| `note` | Trường native `status_note` | Tình hình hiện tại. Ghi đè |
+
+`links` có hai quan hệ con: cha–con giữ ở cột native `parent_id`; chặn giữ ở mục `## Liên kết` của `body_md`. Quan hệ `blocks` suy ngược từ `blocked_by` của Task khác; không khai hai phía.
+
+Chỗ tài liệu của Task triển khai (quy ước tầng cài đặt, không phải trường domain thứ 15): mục `body_md` chuẩn `## Thư mục artifact` giữ một dòng đường dẫn cụ thể trong doc repo/vault của dự án (theo quy ước của repo đó, ví dụ `plans/<task>/` trong vault TMS) tới thư mục chứa tài liệu làm việc của stage triển khai (plan, report, hai file runtime). Thư mục không nằm trong code repo: artifact không commit lên code repo, cùng lắm lưu ở doc repo. Jack chốt thư mục khi bắt đầu và ghi vào đúng mục này; mọi persona đọc đường dẫn từ đây, không suy từ chỗ khác. Khi kho tài liệu có thật (ví dụ TMS giữ tài liệu), mục này giữ tham chiếu tới kho thay cho đường dẫn; persona vẫn chỉ đọc mục này. Các file trong thư mục được liệt kê vào `## Output` khi bàn giao.
+
+Thiếu sót triển khai hiện còn: lệnh ghi Task qua MCP chưa có tham số đặt cha, dù kho TMS đã có cột `parent_id`. Bổ sung tham số này ở tầng kho là việc riêng ngoài gói Factory; trong lúc thiếu, không dùng `body_md` thay thế cột native.
+
+### Trạng thái `cancelled`
+
+TMS chỉ có ba trạng thái: `todo`, `doing`, `done`. Task không làm nữa đóng như sau:
+
+1. Đặt `status` thành `done`.
+2. Ghi `status_note` bắt đầu bằng `Huỷ — ` rồi viết lý do.
+
+Đọc Task là `cancelled` khi `status_note` bắt đầu bằng `Huỷ — `. `done` thường không có dấu này. Khi TMS thêm trạng thái `cancelled`, sửa mapping ở mục này và ở bảng Ánh xạ 14 trường sang TMS.
+
+### Đọc và ghi bằng lệnh TMS
+
+- **Đọc một Task:** `task_get` theo ref. Mặc định trả metadata và `body_md`. Chỉ lấy vài mục thì dùng `sections`. Cần quyết định đã ghi thì dùng `decision_list` có phân trang.
+- **Tạo danh sách Task:** `task_create` từng Task với `project`, `title`, `status` và `body_md` theo các mục chuẩn. Tạo cả danh sách cùng lúc, đúng `assignee` và trạng thái đã chốt.
+- **Sửa một trường:** `task_update`, mỗi lần đúng một trường: `assignee` khi bàn giao, `status` khi chuyển trạng thái, `status_note` khi ghi `note`, `body_sections` khi sửa một mục trong `body_md`. Các phép trên mục áp theo thứ tự trong một transaction.
+- **Đóng Task thảo luận:** ORI đặt `status` thành `done` khi Master bảo đóng.
+
+### Session và handover khi nối
+
+- Phiên giữ `task_id`: title phiên chứa mã Task, prompt mở phiên chứa mã Task. Cách mở phiên và kiểm Adapter nằm ở Phần 2 dưới đây và skill `factory-ori-open-session`.
+- Handover hiện lưu thành một file trong `output` của Task và được liệt kê trong mục `## Output` của Task. Phần domain chỉ chốt nội dung hai phần của handover; nơi lưu khác sau này (ví dụ bản ghi trong kho Task) vẫn dùng được khi Task vẫn trỏ tới được handover và Task đọc tiếp đưa handover vào `## Đầu vào` theo cách chia đã duyệt. Xem [Handover](../factory/factory-domain/handover.md).
+- Báo cáo của sáu subagent trong phiên Jack (plan, impl-review, test-coverage, code-review, security-audit) là file trong thư mục artifact, được liệt kê ở `## Output` khi Task triển khai xong. Chúng là sản phẩm Jack đọc để làm tiếp và để bàn giao về người duyệt; không có hàng duyệt riêng ghi vào kho.
+
+### Registry của subagent — `subagent-registry.json`
+
+Bản ghi phiên và sổ test run là **một file**: `subagent-registry.json`, nằm cạnh `plan.md` trong thư mục ở mục `## Thư mục artifact` của Task. Một Task đúng một file, không có file thứ hai cho test run.
+
+| Nhánh | Nội dung | Ai ghi |
+|---|---|---|
+| `subagents` | mỗi persona một mục: `session_id`, `role`, `status`, `round`, `last_result`, `notes` | Chỉ Jack, ngay sau mỗi lần spawn hoặc resume |
+| `test.config` | 4 khoá chốt lúc mở flow: `fingerprint_paths`, `exclude`, `full_suite`, `scope_rule` | Jack, lúc mở flow |
+| `test.runs` · `test.last` | mỗi lần chạy thật: `fingerprint`, `scope`, `result`, `at`, `duration_s`, `summary`; mới nhất ở đầu, tối đa 10 | Người chạy test, qua script `registry write` ngay sau khi chạy |
+
+Luật đầy đủ, khuôn từng khoá và thuật toán bỏ qua trùng nằm ở hai file đã có trong kit:
+
+- [`subagent-registry.md`](subagent-registry.md) — cấu trúc file, vòng đời `status`, luật ba vòng, resume.
+- [`test-registry.md`](test-registry.md) — `test.config`, ba lệnh `registry config|check|write`, quy ước `scope`, luật bỏ qua.
+
+Ba điều binding cần nhớ:
+
+- Trước khi chạy test, gọi `registry check`: trả `run` thì chạy; trả `bỏ qua …` thì không chạy, không ghi.
+- `fail` ở cùng mã nội dung chặn mọi lần bỏ qua.
+- Script nguồn trong kit là `factory-implementation/registry`; cài vào `~/.config/opencode/bin/registry` một lần theo [`docs/09-new-machine.md`](../docs/09-new-machine.md) §3. Persona gọi theo đường dẫn cài, chạy từ gốc code repo nơi test chạy, không chạy từ docs repo.
+
+## Phần 2 — Mở phiên qua Adapter OpenCode
+
+Phần này dùng cho ORI trong lượt mở phiên khi Harness là OpenCode. Đây không phải tài liệu OpenCode chung.
+
+ORI không gọi OpenCode trực tiếp. ORI gọi Adapter `factory-implementation/factory-opencode-open.py`. Adapter làm ba năng lực trong một lần gọi: mở phiên (`open`), lấy Session ID (`identify`) và đọc metadata (`inspect`). Năng lực thứ tư `resume-session` dùng ở phiên Jack — xem mục Resume phiên bên dưới.
+
+### Chính sách mở phiên
+
+- Mở phiên chỉ cần mã Task. Prompt mở phiên chứa mã Task và yêu cầu người vào phiên đọc Task từ kho Task. Title phiên chứa mã Task để đối chiếu ngược. Không có file brief riêng và không có mã lượt giao.
+- Chạy foreground và giới hạn output. Không chạy nền, không chuyển hướng output, không chờ cố định. Không poll hoặc đánh thức phiên sau khi mở.
+- Không dùng cờ bỏ qua kiểm tra của Harness.
+- Biết trước thiếu năng lực thì báo cần mở thủ công. Không gọi Adapter để mở phiên.
+- Sau khi gọi, chỉ nhận thành công khi Adapter trả đúng một Session ID và metadata khớp agent, thư mục và title đã gửi. Thiếu ID, nhiều ID, phiên chưa sẵn sàng hoặc metadata lệch đều không phải thành công.
+- Không xác minh được thì dừng. Không thử lại, không mở thêm phiên, không tự đổi agent hay thư mục. Chỉ đề nghị mở thủ công khi chắc chắn chưa có phiên.
+
+### Gọi Adapter
 
 ```bash
 python3 factory-implementation/factory-opencode-open.py \
@@ -21,7 +116,7 @@ python3 factory-implementation/factory-opencode-open.py \
 
 Adapter từ chối workspace không phải directory, hoặc agent, title hay prompt rỗng. Khi đó Adapter không mở phiên.
 
-## Việc Adapter làm
+### Việc Adapter làm
 
 1. **`open`:** chạy lệnh mở phiên trong `--workdir`, foreground. Nội dung `--prompt` là prompt của phiên.
 2. **`identify`:** đọc output NDJSON. Tìm khoá `sessionID` hoặc `session_id` trong mọi dòng, kể cả object hoặc array lồng nhau. Bỏ giá trị rỗng và trùng.
@@ -30,7 +125,21 @@ Adapter từ chối workspace không phải directory, hoặc agent, title hay p
 
 ORI đọc trường `session` trong JSON output. ORI không tự parse NDJSON. Adapter không ghi vào kho Task.
 
-## Lệnh bên trong Adapter
+### Resume phiên — năng lực thứ tư
+
+`resume-session` không thuộc script Adapter, vì Adapter chỉ mở phiên primary cho ORI. Năng lực này dùng ở phiên Jack cho subagent, qua tool `subagent` của Harness:
+
+1. Đọc `session_id` của persona trong nhánh `subagents` của `subagent-registry.json`.
+2. Gọi `subagent(sessionID="<session_id>", prompt="<việc tiếp>")` — truyền lại đúng ID đã lưu.
+3. Sau khi nhận report, Jack cập nhật `status`, `round`, `last_result` của mục đó.
+
+Luật:
+
+- `round` đã đủ ba vòng `Fix Required` thì không resume; spawn subagent mới và ghi lý do vào `notes`.
+- Không resume bằng title, bằng log hay bằng cách chọn phiên gần nhất. Không trộn `session_id` của Task này sang Task khác.
+- Subagent chỉ làm việc trên snapshot code của lượt trước; resume không cho phép đổi phạm vi.
+
+### Lệnh bên trong Adapter
 
 ```bash
 opencode run --agent "<agent>" \
@@ -47,7 +156,7 @@ cd "$WORKSPACE" && opencode api get /api/session/<validated-session-id>
 
 Lệnh đọc chỉ đọc. Không thêm flag, header, body hay param. Không đọc `messages` hay output của tool. Không dùng endpoint danh sách session.
 
-## Kết quả và hành động
+### Kết quả và hành động
 
 | `status` | Exit | Nghĩa | ORI làm |
 |---|---|---|---|
@@ -62,8 +171,8 @@ Tùy chọn `--dry-run` chỉ in lệnh, không mở phiên. Kết quả là `st
 
 Exit khác 0 không chứng minh phiên chưa mở. Adapter có thể đã tạo phiên trước khi lỗi. Khi chưa rõ, ORI dừng để Master đối soát. Không thử lại, không mở phiên khác, không tự chuyển sang mở thủ công.
 
-## Giới hạn
+### Giới hạn
 
-Áp chính sách ở [Factory harness](factory-harness.md): foreground, không chạy nền, không poll, không dùng cờ bỏ qua kiểm tra. Không dùng cơ chế phiên cha cho phiên primary.
+Không dùng cơ chế phiên cha cho phiên primary.
 
 Cờ cấm của lệnh mở phiên: `--auto`, `--server`, `--standalone`, `--fork`, `--archived`, `-c`, `--continue`, `-w`, `--worktree`, `--file`, `--session`.

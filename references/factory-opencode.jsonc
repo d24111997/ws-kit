@@ -1,7 +1,7 @@
 {
   // Profile ví dụ cho gói Factory. Không phải file cài.
   // Mục agents chỉ merge model/permissions theo ID; không nạp body agent.
-  // Cài 10 file Markdown theo factory-agents-install.md.
+  // Cài 10 file Markdown agent một lần cho cả máy theo docs/09-new-machine.md §3.
   // Thay <provider>/<model> bằng model thật của máy.
   "default_agent": "factory-ori",
   "skills": ["<abs-path>/factory/factory-skills"],

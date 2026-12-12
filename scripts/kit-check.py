@@ -31,12 +31,13 @@ FIXTURE_FILES = [
     "docs/04-secrets.md", "docs/05-docs-repo-setup.md",
     "docs/06-troubleshooting.md", "docs/07-task-store.md",
     "docs/08-factory.md", "docs/09-new-machine.md",
-    "docs/examples/opencode.jsonc", "docs/examples/opencode-factory.jsonc",
+    "docs/examples/opencode.jsonc",
     "docs-template/AGENTS.md",
     "agents/anna.md", "agents/liuliu.md",
     "references/scenario-template.md",
-    "references/testing-strategy.md", "references/test-registry.md",
-    "references/context-loading.md", "references/subagent-registry.md",
+    "references/testing-strategy.md",
+    "references/context-loading.md",
+    "factory-implementation/subagent-registry.md", "factory-implementation/test-registry.md",
     "factory/factory-readme.md",
 ]
 

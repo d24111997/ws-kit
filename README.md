@@ -94,7 +94,7 @@ ln -sfn <clone>/docs-template ~/.config/opencode/docs-template
 ## Factory
 
 - Gói `factory/` là nguồn duy nhất của Factory.
-- Cài agent theo `factory-implementation/factory-agents-install.md`.
+- Cài agent một lần cho cả máy theo `docs/09-new-machine.md` §3.
 - Đọc `factory/factory-readme.md` — hướng dẫn đầy đủ của Factory nằm ở đó; `docs/08-factory.md` chỉ trỏ tới file này.
 
 ## Cấu trúc repo
