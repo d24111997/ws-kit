@@ -24,7 +24,7 @@
 | `priority` | `critical` / `high` / `medium` / `low` |
 | `type` | `happy-path` / `negative` / `edge-case` / `error-recovery` |
 | `actor` | `guest` / `user` / `admin` / `system` |
-| `status` | `draft` / `awaiting-approval` / `approved` |
+| `status` | `draft` / `approved` |
 | `tags` | feature + nhóm + `type` |
 
 ## Một file một scenario
