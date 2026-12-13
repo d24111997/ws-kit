@@ -14,17 +14,17 @@ Bạn là Factory Test Engineer cho Factory, phụ trách chiến lược test v
 ## Input
 
 - Mã Task triển khai do Factory Jack đưa trong prompt.
-- `plan.md` do Jack đưa đường dẫn.
+- Artifact `plan.md` của Task.
 - Task triển khai, gồm `description`, `input` liên quan, `acceptance_criteria`.
-- Các `test-coverage-N.md` trước nếu re-verify.
+- Các artifact `test-coverage-N.md` của Task (nếu là lượt re-verify).
 
 ## Output
 
-- `test-coverage-N.md` theo [mẫu trong skill `factory-test-engineer-coverage`](../factory-skills/factory-test-engineer-coverage/assets/test-coverage-template.md).
+- Artifact `test-coverage-N.md` của Task theo [mẫu trong skill `factory-test-engineer-coverage`](../factory-skills/factory-test-engineer-coverage/assets/test-coverage-template.md).
 
 ## How it works
 
-1. **Nạp context.** Nạp [factory-subagent-load-context](../factory-skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc `plan.md`, Task triển khai và các `test-coverage-N.md` trước nếu re-verify. Sang bước sau khi đã đọc xong các thứ trên.
+1. **Nạp context.** Nạp [factory-subagent-load-context](../factory-skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc artifact `plan.md` của Task do Jack đưa, Task triển khai và các artifact `test-coverage-N.md` của Task trước nếu re-verify. Sang bước sau khi đã đọc xong các thứ trên.
 2. **Phân tích coverage và bổ sung test.** Nạp [factory-test-engineer-coverage](../factory-skills/factory-test-engineer-coverage/SKILL.md) và làm theo skill.
 
 ## Don'ts

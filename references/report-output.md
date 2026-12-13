@@ -1,29 +1,19 @@
-# Ghi report vào folder chứa `plan.md`
+# Ghi report lên task TMS
 
-> **Phạm vi:** persona ngoài phiên Jack. Trong phiên Jack, hành động Ghi report trong Rules của `factory-jack` (thư mục do Jack chốt, ghi ở mục `## Thư mục artifact` của Task triển khai) thắng file này.
+> **Phạm vi:** persona ngoài phiên Jack. Trong phiên Jack, hành động Ghi report trong Rules của `factory-jack` thắng file này.
 
 > Dùng chung cho các report: `impl-review-*` · `code-review-*` · `security-audit-*` · `test-coverage-*`. Mỗi persona chỉ đổi `<prefix>` và format nội dung của mình.
 
 ## Cách ghi
 
-```bash
-# Chạy trong folder artifact của task (đường dẫn lấy từ task TMS — mục `## Artifact folder`)
-plan_dir=.
-
-# Đếm số file <prefix>-*.md hiện có
-count=$(ls -1 "$plan_dir"/<prefix>-*.md 2>/dev/null | wc -l | tr -d ' ')
-next=$((count + 1))
-
-# Ghi output
-cat > "$plan_dir/<prefix>-$next.md" << 'OUTPUT'
-<nội dung report>
-OUTPUT
-```
+1. Gọi `artifact_list` theo ref của task. Lấy mọi tên đã có.
+2. Lọc tên dạng `<prefix>-<N>.md`. Số kế tiếp là số lớn nhất đã có cộng một. Chưa có tên nào cùng tiền tố thì số là một.
+3. Gọi `artifact_put` với ref của task, tên `<prefix>-<N>.md`, nội dung là chuỗi markdown.
 
 ## Luật
 
-- **Chỉ ghi đúng file report của mình.** Không sửa source code, không sửa `plan.md`, không sửa report của persona khác.
-- Không ghi đè file đã có — luôn tăng số.
-- Folder không có `plan.md` ⇒ dừng, báo người làm; không tự chọn chỗ khác.
-- Folder artifact của task là **`plans/<task>/`** (tên chữ thường: `plans/t117/`): ưu tiên trong **docs repo** của dự án; chưa có docs repo thì trong **prj folder** (`<NN>-<dự án>/plans/<task>/`). Không tạo trong code repo. Stage chưa có `plan.md` (stage giao diện) dùng đúng folder này.
-- Đường dẫn đó chốt **một lần** rồi ghi vào task TMS — mục `## Artifact folder` trong `body_md`. Persona đọc từ task, không suy lại luật. Task chưa có mục đó (task cũ chỉ làm giao diện) ⇒ dùng mặc định: `plans/<task>/` trong docs repo của dự án.
+- **Chỉ ghi đúng report của mình.** Không sửa source code, không sửa `plan.md`, không sửa report của persona khác.
+- Không ghi đè: store append-only; vẫn phải tăng số, không ghi lại cùng tên để "sửa" bản cũ.
+- Task chưa có artifact `plan.md` (kiểm bằng `artifact_list`) ⇒ dừng, báo người làm; không tự chọn chỗ khác.
+- Report là artifact của task. Không tạo file trong code repo.
+- Task cũ còn mục `## Thư mục artifact`: đọc `plan.md` và ghi report ở thư mục đó (tương thích ngược), không di trú.

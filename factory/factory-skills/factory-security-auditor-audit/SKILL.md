@@ -9,18 +9,19 @@ description: >-
 
 ## When to use
 
-- Factory Jack giao Factory Security Auditor audit bảo mật theo `plan.md` do Jack đưa đường dẫn.
+- Factory Jack giao Factory Security Auditor audit bảo mật theo artifact `plan.md` của Task do Jack đưa.
 - Cần tạo `security-audit-N.md` theo mẫu trong skill này.
 
 ## Input
 
 - Mã Task do Factory Jack đưa trong prompt.
-- `plan.md`/snapshot theo đường dẫn do Factory Jack đưa trong prompt, cùng phần liên quan của Task nằm trong `input`.
-- Các `security-audit` trước nếu re-verify.
+- Artifact `plan.md` của Task hoặc snapshot do Jack đưa.
+- Phần liên quan của Task nằm trong `input`.
+- Các artifact `security-audit-N.md` của Task trước nếu re-verify.
 
 ## Output
 
-- `security-audit-N.md` theo [Mẫu security audit](assets/security-audit-template.md).
+- Artifact `security-audit-N.md` của Task theo [Mẫu security audit](assets/security-audit-template.md).
 
 ## How it works
 
@@ -43,8 +44,8 @@ description: >-
    - **Viết kịch bản khai thác cho finding Critical và High.**
      - Critical hoặc High phải có kịch bản khai thác.
 3. **Viết report.**
-   - **Ghi `security-audit-N.md` theo mẫu.**
-     - Ghi `security-audit-N.md` theo [Mẫu security audit](assets/security-audit-template.md) vào cùng chỗ với `plan.md` do Jack đưa đường dẫn; tăng số khi re-verify, không ghi đè.
+   - **Ghi artifact `security-audit-N.md` của Task theo mẫu.**
+     - Ghi artifact `security-audit-N.md` của Task theo [Mẫu security audit](assets/security-audit-template.md). N là số kế tiếp sau các report cùng tiền tố; tăng số khi re-verify, không ghi đè.
 
 ## Don'ts
 

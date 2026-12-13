@@ -8,7 +8,7 @@ Kho Task của máy này là TMS; đọc và ghi Task qua MCP `tms`.
 Trước khi làm việc Factory, đọc binding của máy này:
 
 - `{clone_kit}/factory-implementation/README.md` — cách nối Factory vào kho Task và harness.
-- `{clone_kit}/factory-implementation/factory-opencode-adapter.md` — map 14 trường Task sang TMS, chính sách mở phiên, registry test.
+- `{clone_kit}/factory-implementation/factory-opencode-adapter.md` — map các trường Task sang TMS, chính sách mở phiên, registry test.
 
 Đọc thêm khi cần nền:
 

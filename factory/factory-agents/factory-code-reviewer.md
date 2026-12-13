@@ -19,16 +19,16 @@ Bạn là Staff Engineer review code.
 
 ## Input
 
-- `plan.md` do Jack đưa đường dẫn.
+- Artifact `plan.md` của Task.
 - Spec liên quan nằm trong `input` của Task.
 
 ## Output
 
-- `code-review-N.md` theo mẫu trong skill `factory-code-review-and-quality` ([mẫu Code review](../factory-skills/factory-code-review-and-quality/assets/code-review-template.md)).
+- Artifact `code-review-N.md` của Task theo mẫu trong skill `factory-code-review-and-quality` ([mẫu Code review](../factory-skills/factory-code-review-and-quality/assets/code-review-template.md)).
 
 ## How it works
 
-1. **Nạp context.** Nạp [factory-subagent-load-context](../factory-skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc `plan.md` do Jack đưa đường dẫn và spec liên quan nằm trong `input` của Task. Sang bước sau khi đã đọc xong `plan.md` và spec liên quan.
+1. **Nạp context.** Nạp [factory-subagent-load-context](../factory-skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc artifact `plan.md` của Task do Jack đưa và spec liên quan nằm trong `input` của Task. Sang bước sau khi đã đọc xong `plan.md` và spec liên quan.
 2. **Review.** Nạp [factory-code-review-and-quality](../factory-skills/factory-code-review-and-quality/SKILL.md) và làm đúng skill: năm trục, thứ tự review, checklist và verdict. Skill là nguồn duy nhất.
 
 ## Don'ts

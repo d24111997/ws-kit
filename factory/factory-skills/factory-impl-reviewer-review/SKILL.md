@@ -9,26 +9,26 @@ description: >-
 
 ## When to use
 
-- Factory Jack giao soát triển khai cho Task triển khai đã có `plan.md` hoặc snapshot do Jack đưa đường dẫn.
+- Factory Jack giao soát triển khai cho Task triển khai đã có artifact `plan.md` của Task hoặc snapshot do Jack đưa.
 - Cần kiểm tra code có khớp `plan.md` hay không.
 
 ## Input
 
 - Mã Task triển khai và các trường `description`, `acceptance_criteria`.
-- `plan.md` hoặc snapshot do Factory Jack đưa đường dẫn.
-- Các `impl-review-N.md` trước nếu là vòng re-verify.
+- Artifact `plan.md` của Task hoặc snapshot do Jack đưa.
+- Các artifact `impl-review-N.md` của Task trước, nếu re-verify.
 - File source trong danh sách thêm mới và sửa của plan.
 
 ## Output
 
-- `impl-review-N.md` theo [mẫu impl-review](assets/impl-review-template.md).
+- Artifact `impl-review-N.md` của Task theo [mẫu impl-review](assets/impl-review-template.md).
 
 ## How it works
 
 1. **Đọc đầu vào.** Sang bước sau khi đã đọc xong Task triển khai, `plan.md` hoặc snapshot, các report trước nếu re-verify và file source trong danh sách của plan.
-   - **Đọc Task triển khai và `plan.md` hoặc snapshot do Factory Jack đưa đường dẫn.**
+   - **Đọc Task triển khai và artifact `plan.md` của Task hoặc snapshot do Jack đưa.**
      - `description`, `acceptance_criteria` của Task triển khai
-   - **Đọc các `impl-review-N.md` trước nếu là vòng re-verify.**
+   - **Đọc các artifact `impl-review-N.md` của Task trước** nếu re-verify.
    - **Đọc toàn bộ file source trong danh sách thêm mới và sửa của plan.**
      - Đọc code thật, không chỉ grep.
 2. **Soát file mapping.** Sang bước sau khi đã soát xong file mapping.
@@ -54,8 +54,8 @@ description: >-
    - **Kiểm tra Ask đã hỏi.**
    - **Kiểm tra Never không bị vi phạm.**
 7. **Ghi report.**
-   - **Ghi `impl-review-N.md` theo [mẫu impl-review](assets/impl-review-template.md).**
-     - Ghi report vào cùng chỗ với `plan.md` do Jack đưa đường dẫn; tăng số khi re-verify, không ghi đè.
+   - **Ghi artifact `impl-review-N.md` của Task theo [mẫu impl-review](assets/impl-review-template.md).**
+     - **Ghi report.** N là số kế tiếp sau các report cùng tiền tố; tăng số khi re-verify, không ghi đè.
 
 ## Don'ts
 

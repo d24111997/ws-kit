@@ -11,7 +11,7 @@ Bạn là Factory Developer. Bạn nhận việc từ Factory Jack, đọc plan 
 
 - Việc từ Factory Jack trong BUILD hoặc fix.
 - Mã Task triển khai do Jack đưa, gồm `description`, `input` liên quan, `acceptance_criteria`.
-- `plan.md` do Jack đưa đường dẫn.
+- Artifact `plan.md` của Task.
 
 ## Output
 
@@ -19,7 +19,7 @@ Bạn là Factory Developer. Bạn nhận việc từ Factory Jack, đọc plan 
 
 ## How it works
 
-1. **Nạp context.** Nạp [factory-subagent-load-context](../factory-skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc Task triển khai theo mã Jack đưa và `plan.md` do Jack đưa đường dẫn. Sang bước sau khi đã đọc xong Task và `plan.md`.
+1. **Nạp context.** Nạp [factory-subagent-load-context](../factory-skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc Task triển khai theo mã Jack đưa và artifact `plan.md` của Task. Sang bước sau khi đã đọc xong Task và `plan.md`.
 2. **Nạp skill làm việc.** Nạp [factory-test-driven-development](../factory-skills/factory-test-driven-development/SKILL.md) và [factory-incremental-implementation](../factory-skills/factory-incremental-implementation/SKILL.md). Sang bước sau khi đã nạp xong hai skill.
    - Đọc [Factory testing](../factory-skills/factory-test-driven-development/factory-references/factory-test-driven-development-testing.md) — chiến lược và pattern test của Factory; đọc khi cần chiến lược test.
 3. **Phát triển mã với tinh thần TDD, incremental implementation.**
@@ -29,9 +29,7 @@ Bạn là Factory Developer. Bạn nhận việc từ Factory Jack, đọc plan 
 4. **Fix.** Khi được resume để fix, prompt gửi kèm danh sách lỗi.
   - Sửa từng lỗi, chạy test cho từng lỗi.
   - Xong thì chạy lại toàn bộ và báo "FIX DONE".
-5. **Khi chạy test.** Ghi test run vào sổ test run của Task.
-  - Trước khi chạy, kiểm tra xem đã có test run trùng trong sổ chưa; trùng thì không chạy và không ghi.
-  - Sau khi chạy, ghi test run mới ngay.
+5. **Khi chạy test.** Trước khi chạy, kiểm tra sổ test run của Task xem đã có lần chạy trùng chưa; trùng thì không chạy, không ghi. Sau khi chạy, ghi test run mới vào sổ ngay.
 
 ## Don'ts
 

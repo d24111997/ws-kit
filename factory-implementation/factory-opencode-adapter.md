@@ -9,11 +9,11 @@ Khái niệm không đổi ở đây: mô tả Factory nằm trong [factory-doma
 ### Kho Task
 
 - Kho dùng trong workspace này là **TMS**. ORI, Rei, Bard và Jack đọc và ghi Task qua các lệnh của tầng gọi cấp (MCP `tms_*`). Agent dùng tên lệnh mà tầng gọi cấp cho phiên của mình.
-- Factory không quy định kho. Nơi không dùng TMS thì kho đó phải giữ đủ 14 trường của Task. Chỗ giữ từng trường đổi theo kho, nhưng không được mất trường nào.
+- Factory không quy định kho. Nơi không dùng TMS thì kho đó phải giữ đủ các trường của Task. Chỗ giữ từng trường đổi theo kho, nhưng không được mất trường nào.
 - Không có kho trạng thái riêng ngoài Task. Trạng thái nằm trên Task trong kho.
 - Người vừa hành động ghi phần của mình; không có người chuyên ghi trạng thái.
 
-### Ánh xạ 14 trường sang TMS
+### Ánh xạ các trường sang TMS
 
 Task Factory tạo mới mang các mục `body_md` chuẩn trong bảng dưới. Task có thân tự do từ trước: đọc `description` là toàn bộ `body_md` trừ các mục chuẩn nhận diện được.
 
@@ -31,13 +31,14 @@ Task Factory tạo mới mang các mục `body_md` chuẩn trong bảng dưới.
 | `links` chặn | `body_md` mục `## Liên kết`, dòng `- blocked_by: T-<n>, ...` | Trống ghi `- blocked_by: —`. Khai ở phía bị chặn. Lý do ghi body: migration V3 của TMS đã gỡ cột `blocked_by` |
 | `input` | `body_md` mục `## Đầu vào` | Danh sách tài liệu, file và Task trước. Điền thêm khi Task trước xong |
 | `output` | `body_md` mục `## Output` | Dự kiến lúc tạo; chốt lúc bắt đầu. Xong thì ghi danh sách file, commit hoặc link đã trả lại. Handover là một file trong danh sách này, của chính Task này |
+| `artifact` | Object artifact gắn task trong TMS | Đọc/ghi bằng `artifact_put` · `artifact_get`; liệt kê bằng `artifact_list`; append-only |
 | `acceptance_criteria` | `body_md` mục `## AC` | Điều kiện trên `output` |
 | `status` | Trường native `status` | `todo` / `doing` / `done`. Xem mục Trạng thái `cancelled` |
 | `note` | Trường native `status_note` | Tình hình hiện tại. Ghi đè |
 
 `links` có hai quan hệ con: cha–con giữ ở cột native `parent_id`; chặn giữ ở mục `## Liên kết` của `body_md`. Quan hệ `blocks` suy ngược từ `blocked_by` của Task khác; không khai hai phía.
 
-Chỗ tài liệu của Task triển khai (quy ước tầng cài đặt, không phải trường domain thứ 15): mục `body_md` chuẩn `## Thư mục artifact` giữ một dòng đường dẫn cụ thể trong doc repo/vault của dự án (theo quy ước của repo đó, ví dụ `plans/<task>/` trong vault TMS) tới thư mục chứa tài liệu làm việc của stage triển khai (plan, report, hai file runtime). Thư mục không nằm trong code repo: artifact không commit lên code repo, cùng lắm lưu ở doc repo. Jack chốt thư mục khi bắt đầu và ghi vào đúng mục này; mọi persona đọc đường dẫn từ đây, không suy từ chỗ khác. Khi kho tài liệu có thật (ví dụ TMS giữ tài liệu), mục này giữ tham chiếu tới kho thay cho đường dẫn; persona vẫn chỉ đọc mục này. Các file trong thư mục được liệt kê vào `## Output` khi bàn giao.
+Tài liệu của stage triển khai là **artifact trên task TMS**. Tên cố định: `plan-context.md`, `plan.md`, `impl-review-N.md`, `test-coverage-N.md`, `code-review-N.md`, `security-audit-N.md`, `subagent-registry.json`. `.md` là chuỗi markdown; `.json` là đối tượng. `rev` do store cấp. Persona đọc bằng `artifact_get` theo ref của Task, ghi bằng `artifact_put`, liệt kê tên đã có bằng `artifact_list`; Task mới **không** khai mục `## Thư mục artifact`. Task cũ còn mục `## Thư mục artifact`: persona đọc file ở thư mục đó (tương thích ngược), không di trú. Danh sách artifact liệt kê vào `## Output` khi bàn giao.
 
 Thiếu sót triển khai hiện còn: lệnh ghi Task qua MCP chưa có tham số đặt cha, dù kho TMS đã có cột `parent_id`. Bổ sung tham số này ở tầng kho là việc riêng ngoài gói Factory; trong lúc thiếu, không dùng `body_md` thay thế cột native.
 
@@ -50,7 +51,7 @@ TMS chỉ có ba trạng thái: `todo`, `doing`, `done`. Task không làm nữa 
 1. Đặt `status` thành `done`.
 2. Ghi `status_note` bắt đầu bằng `Huỷ — ` rồi viết lý do.
 
-Đọc Task là `cancelled` khi `status_note` bắt đầu bằng `Huỷ — `. `done` thường không có dấu này. Khi TMS thêm trạng thái `cancelled`, sửa mapping ở mục này và ở bảng Ánh xạ 14 trường sang TMS.
+Đọc Task là `cancelled` khi `status_note` bắt đầu bằng `Huỷ — `. `done` thường không có dấu này. Khi TMS thêm trạng thái `cancelled`, sửa mapping ở mục này và ở bảng Ánh xạ các trường sang TMS.
 
 ### Đọc và ghi bằng lệnh TMS
 
@@ -63,17 +64,17 @@ TMS chỉ có ba trạng thái: `todo`, `doing`, `done`. Task không làm nữa 
 
 - Phiên giữ `task_id`: title phiên chứa mã Task, prompt mở phiên chứa mã Task. Cách mở phiên và kiểm Adapter nằm ở Phần 2 dưới đây và skill `factory-ori-open-session`.
 - Handover lưu thành một file trong `output` của chính Task của stage, được liệt kê ở mục `## Output` kèm đường dẫn cụ thể. `## Đầu vào` của Task đọc tiếp ghi đường dẫn đó. Nơi lưu khác sau này (ví dụ bản ghi trong kho Task) vẫn dùng được khi Task vẫn trỏ tới được handover. Xem [Handover](../factory/factory-domain/handover.md).
-- Báo cáo của sáu subagent trong phiên Jack (plan, impl-review, test-coverage, code-review, security-audit) là file trong thư mục artifact, được liệt kê ở `## Output` khi Task triển khai xong. Chúng là sản phẩm Jack đọc để làm tiếp và để bàn giao về người duyệt; không có hàng duyệt riêng ghi vào kho.
+- Báo cáo của sáu subagent trong phiên Jack (plan, impl-review, test-coverage, code-review, security-audit) là artifact trên task, tên `<prefix>-N.md`, liệt kê ở `## Output` khi Task triển khai xong. Chúng là sản phẩm Jack đọc để làm tiếp và để bàn giao về người duyệt; không có hàng duyệt riêng ghi vào kho.
 
 ### Registry của subagent — `subagent-registry.json`
 
-Bản ghi phiên và sổ test run là **một file**: `subagent-registry.json`, nằm cạnh `plan.md` trong thư mục ở mục `## Thư mục artifact` của Task. Một Task đúng một file, không có file thứ hai cho test run.
+Bản ghi phiên và sổ test run là **một artifact** trên task: `subagent-registry.json`. Một Task đúng một artifact loại này, không có file thứ hai cho test run. Store append-only: mỗi lần ghi sinh `rev` mới; ghi theo kiểu đọc-sửa-ghi.
 
 | Nhánh | Nội dung | Ai ghi |
 |---|---|---|
-| `subagents` | mỗi persona một mục: `session_id`, `role`, `status`, `round`, `last_result`, `notes` | Chỉ Jack, ngay sau mỗi lần spawn hoặc resume |
-| `test.config` | 4 khoá chốt lúc mở flow: `fingerprint_paths`, `exclude`, `full_suite`, `scope_rule` | Jack, lúc mở flow |
-| `test.runs` · `test.last` | mỗi lần chạy thật: `fingerprint`, `scope`, `result`, `at`, `duration_s`, `summary`; mới nhất ở đầu, tối đa 10 | Người chạy test, qua script `registry write` ngay sau khi chạy |
+| `subagents` | mỗi persona một mục: `session_id`, `role`, `status`, `round`, `last_result`, `notes` | Chỉ Jack, bằng `artifact_put`, ngay sau mỗi lần spawn hoặc resume |
+| `test.config` | 4 khoá chốt lúc mở flow: `fingerprint_paths`, `exclude`, `full_suite`, `scope_rule` | Jack, bằng `artifact_put`, lúc mở flow |
+| `test.runs` · `test.last` | mỗi lần chạy thật: `fingerprint`, `scope`, `result`, `at`, `duration_s`, `summary`; mới nhất ở đầu, tối đa 10 | Người chạy test, qua `registry write <ref>` ngay sau khi chạy |
 
 Luật đầy đủ, khuôn từng khoá và thuật toán bỏ qua trùng nằm ở hai file đã có trong kit:
 
@@ -82,9 +83,9 @@ Luật đầy đủ, khuôn từng khoá và thuật toán bỏ qua trùng nằm
 
 Ba điều binding cần nhớ:
 
-- Trước khi chạy test, gọi `registry check`: trả `run` thì chạy; trả `bỏ qua …` thì không chạy, không ghi.
+- Trước khi chạy test, gọi `registry check <ref>`: trả `run` thì chạy; trả `bỏ qua …` thì không chạy, không ghi.
 - `fail` ở cùng mã nội dung chặn mọi lần bỏ qua.
-- Script nguồn trong kit là `factory-implementation/registry`; cài vào `~/.config/opencode/bin/registry` một lần theo [`docs/09-new-machine.md`](../docs/09-new-machine.md) §3. Persona gọi theo đường dẫn cài, chạy từ gốc code repo nơi test chạy, không chạy từ docs repo.
+- Script đọc key máy từ `TMS_API_KEY` hoặc `TMS_API_KEY_FILE` (mặc định `~/.secrets/tms-api-key`), gốc REST từ `TMS_BASE_URL` (mặc định `https://tms.markp.space`); cấu hình ở [`docs/09-new-machine.md`](../docs/09-new-machine.md) §3. Script nguồn trong kit là `factory-implementation/registry`, cài vào `~/.config/opencode/bin/registry`. Persona gọi theo đường dẫn cài, chạy từ gốc code repo nơi test chạy, không chạy từ docs repo.
 
 ## Phần 2 — Mở phiên qua Adapter OpenCode
 
@@ -150,7 +151,7 @@ ORI đọc trường `session` trong JSON output. ORI không tự parse NDJSON. 
 
 `resume-session` không thuộc script Adapter, vì Adapter chỉ mở phiên primary cho ORI. Năng lực này dùng ở phiên Jack cho subagent, qua tool `subagent` của Harness:
 
-1. Đọc `session_id` của persona trong nhánh `subagents` của `subagent-registry.json`.
+1. Đọc `session_id` của persona trong nhánh `subagents` của artifact `subagent-registry.json` trên task (bằng `artifact_get`, bản mới nhất).
 2. Gọi `subagent(sessionID="<session_id>", prompt="<việc tiếp>")` — truyền lại đúng ID đã lưu.
 3. Sau khi nhận report, Jack cập nhật `status`, `round`, `last_result` của mục đó.
 

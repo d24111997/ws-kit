@@ -21,9 +21,9 @@ description: >-
 
 ## Output
 
-- `plan-context.md` theo [mẫu plan-context](assets/plan-context-template.md).
-- `plan.md` đã duyệt.
-- Report từng phase, tăng số mỗi vòng: `impl-review-N.md`, `test-coverage-N.md`, `code-review-N.md`, `security-audit-N.md`.
+- Artifact `plan-context.md` của Task theo [mẫu plan-context](assets/plan-context-template.md).
+- Artifact `plan.md` của Task đã duyệt.
+- Report từng phase: các artifact `impl-review-N.md`, `test-coverage-N.md`, `code-review-N.md`, `security-audit-N.md` của Task.
 - Mã đã chạy test và gửi lên kèm commit ID.
 - Handover trong `output` của Task.
 
@@ -43,26 +43,27 @@ Bảng subagent của lifecycle:
 1. **COLLECT CONTEXT.** Dùng skill `factory-subagent-load-context` để lấy context task, dự án. Sang bước sau khi lấy xong context của Task và dự án.
 2. **DISCUSS.** Dùng các skill thảo luận để trao đổi với Master qua các kênh trao đổi. Làm rõ các điểm mơ hồ, trade-off và quyết định. Sang bước sau khi Master đã chốt các điểm mơ hồ, trade-off và quyết định.
 3. **PLAN.** Sau khi thảo luận xong, chưng cất toàn bộ quyết định đã chốt thành `plan-context.md` rồi lập plan. Sang bước sau khi `approver` duyệt `plan.md`.
-   - **Viết `plan-context.md` theo [mẫu plan-context](assets/plan-context-template.md).** `plan-context.md` nằm cùng thư mục artifact với `plan.md` và các report của Task. Thư mục artifact do Jack chốt khi bắt đầu stage và ghi trong Task triển khai.
-   - **Spawn `factory-planner`.** Prompt nêu rõ: mã Task, đọc `plan-context.md`, làm theo `factory-planner-plan`, ghi `plan.md`.
-   - **Kiểm `plan.md` đúng mẫu của `factory-planner-plan`.** Sai mẫu thì resume `factory-planner` để làm lại.
+   - **Viết artifact `plan-context.md` của Task theo [mẫu plan-context](assets/plan-context-template.md).** Ghi artifact `plan-context.md` của Task.
+   - **Mở bản ghi phiên và sổ test run của Task** trước khi spawn `factory-developer`.
+   - **Spawn `factory-planner`.** Prompt nêu rõ: mã Task, đọc artifact `plan-context.md` của Task, làm theo `factory-planner-plan`, ghi artifact `plan.md` của Task.
+   - **Kiểm artifact `plan.md` của Task** đúng mẫu của `factory-planner-plan`. Sai mẫu thì resume `factory-planner` để làm lại.
    - **Chờ `approver` duyệt `plan.md`.**
 4. **BUILD.** `factory-developer` viết mã theo `plan.md` đã duyệt. Developer chỉ báo BUILD DONE hoặc FIX DONE, không trả report file. Sang bước sau khi nhận BUILD DONE.
-   - **Spawn `factory-developer`.** Prompt nêu rõ: mã Task, đọc `plan.md`, triển khai mã theo `plan.md`, báo BUILD DONE khi xong.
+   - **Spawn `factory-developer`.** Prompt nêu rõ: mã Task, đọc artifact `plan.md` của Task, triển khai mã theo `plan.md`, báo BUILD DONE khi xong.
    - **Cập nhật bản ghi phiên với `session_id` của developer.**
    - **Khi cần fix, resume đúng phiên của `factory-developer`.** Không spawn mới khi phiên còn dùng được.
 5. **IMPL-REVIEW.** `factory-impl-reviewer` soát mã so với `plan.md`. Sang bước sau khi nhận PASS.
-   - **Spawn `factory-impl-reviewer`.** Prompt nêu rõ: mã Task và đường dẫn `plan.md`.
+   - **Spawn `factory-impl-reviewer`.** Prompt nêu rõ: mã Task và artifact `plan.md` của Task.
    - **Nhận report.** Cập nhật bản ghi phiên với trạng thái và kết luận.
    - PASS thì sang Bước tiếp theo.
    - Fix Required thì chuyển issue cho `factory-developer` fix, rồi resume `factory-impl-reviewer` để re-verify.
 6. **QA.** `factory-test-engineer` soát theo `plan.md` và trả report độ phủ test. Sang bước sau khi nhận PASS.
-   - **Spawn `factory-test-engineer`.** Prompt nêu rõ: mã Task và đường dẫn `plan.md`.
+   - **Spawn `factory-test-engineer`.** Prompt nêu rõ: mã Task và artifact `plan.md` của Task.
    - **Nhận report.** Cập nhật bản ghi phiên với trạng thái và kết luận.
    - PASS thì sang Bước tiếp theo.
    - Fix Required thì chuyển issue cho `factory-developer` fix, rồi resume `factory-test-engineer` để re-verify.
 7. **REVIEW + SECURITY.** `factory-code-reviewer` và `factory-security-auditor` soát trên cùng một snapshot mã. Sang bước sau khi cả hai report đều PASS.
-   - **Spawn `factory-code-reviewer` và `factory-security-auditor` để review trên cùng một snapshot.** Prompt nêu rõ: mã Task và đường dẫn `plan.md` và snapshot chung. Không cho `factory-developer` sửa khi một bên chưa trả report.
+   - **Spawn `factory-code-reviewer` và `factory-security-auditor` để review trên cùng một snapshot.** Prompt nêu rõ: mã Task, artifact `plan.md` của Task và snapshot chung. Không cho `factory-developer` sửa khi một bên chưa trả report.
    - **Nhận report.** Cập nhật bản ghi phiên với trạng thái và kết luận.
    - PASS thì sang Bước tiếp theo.
    - Khi nhận đủ 2 report, nếu Fix Required thì gom issue của cả 2 report cho `factory-developer` fix, rồi resume `factory-code-reviewer` và `factory-security-auditor` để re-verify.

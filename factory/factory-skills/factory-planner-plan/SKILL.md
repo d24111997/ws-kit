@@ -16,12 +16,11 @@ description: >-
 
 - Mã Task triển khai và các trường `description`, `input`, `output` dự kiến, `acceptance_criteria`.
 - Handover của stage trước nếu có, trong trường `input` của Task triển khai.
-- `plan-context.md` do Factory Jack viết.
-- Thư mục artifact của Task triển khai do Factory Jack chốt.
+- Artifact `plan-context.md` của Task.
 
 ## Output
 
-- `plan.md` theo [Mẫu plan](assets/plan-template.md).
+- Artifact `plan.md` của Task theo [Mẫu plan](assets/plan-template.md).
 
 ## How it works
 
@@ -29,7 +28,7 @@ description: >-
    - **Đọc đầu vào của Task triển khai.**
      - Task triển khai trong kho Task theo mã Jack đưa — `description`, `input`, `output` dự kiến và `acceptance_criteria`
      - Handover của stage trước nếu có, trong `input` của Task
-     - `plan-context.md` — quyết định đã chốt
+     - Artifact `plan-context.md` của Task
      - Prompt của Factory Jack khi giao việc
    - **Đọc project context.** Dùng skill `factory-subagent-load-context` để đọc lớp nền của repo.
    - **Load các skill hỗ trợ phù hợp.** Dựa vào tính chất task, load skill tương ứng:
@@ -71,11 +70,9 @@ description: >-
      - **Always**: mục nào tự động làm (gen-docs? update timestamp?)
      - **Ask First**: có thay đổi nào cần hỏi trước không? (dependency mới? DB schema? breaking change?)
      - **Never**: có vi phạm rule nào không? (commit secret? skip test? push main?)
-3. **Viết Plan.** Sang bước sau khi tạo xong `plan.md` theo mẫu.
-   - **Chọn thư mục artifact.**
-     - Dùng thư mục artifact của Task triển khai do Factory Jack chốt và giao.
-   - **Tạo `plan.md` theo mẫu.** Xem [plan-template.md](assets/plan-template.md). Tạo `plan.md` theo cấu trúc đó.
-4. **Báo cáo plan cho Factory Jack.** Sau khi tạo xong `plan.md`, báo Factory Jack rằng plan đã tạo tại thư mục artifact của Task triển khai.
+3. **Viết Plan.** Sang bước sau khi tạo xong artifact `plan.md` của Task theo mẫu.
+   - **Tạo artifact `plan.md` của Task theo mẫu.** Xem [plan-template.md](assets/plan-template.md). Tạo artifact `plan.md` của Task theo cấu trúc đó.
+4. **Báo cáo plan cho Factory Jack.** Sau khi tạo xong artifact `plan.md` của Task, báo Factory Jack rằng plan đã tạo.
 
 ## Don'ts
 
@@ -106,6 +103,7 @@ description: >-
 
 Sau khi tạo xong `plan.md`, tự kiểm tra đầu cuối:
 - [ ] Conventions được trích dẫn đúng project — không lấy BE convention áp cho FE và ngược lại?
+- [ ] Đã ghi artifact `plan.md` của Task đúng mẫu?
 - [ ] Plan có đường dẫn tuyệt đối, không có chỗ nào viết chung chung?
 - [ ] Mỗi slice là demo được, không có slice nào quá to?
 - [ ] Đã liệt kê đủ verify steps (linter, typecheck, test) cho từng project?

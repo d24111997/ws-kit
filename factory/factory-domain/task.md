@@ -17,9 +17,26 @@ Task là đơn vị công việc duy nhất của Factory.
 | `links` | Quan hệ với Task khác: cha–con, chặn |
 | `input` | Tài liệu có thể làm thay đổi nội dung, cách làm hoặc `output`. Nhận `output` của Task trước khi có |
 | `output` | Thứ Task trả lại |
+| `artifact` | Các artifact gắn với Task (xem mục Artifact bên dưới) |
 | `acceptance_criteria` | Điều kiện trên `output` |
 | `status` | Trạng thái hiện tại; mặc định `todo` |
 | `note` | Tình hình hiện tại. Ghi đè |
+
+## Artifact
+
+Task có các artifact gắn với Task. Artifact là sản phẩm làm việc có tên của Task.
+
+Các loại artifact của stage triển khai:
+
+- Artifact `plan-context.md` của Task
+- Artifact `plan.md` của Task
+- Artifact `impl-review-N.md` của Task
+- Artifact `test-coverage-N.md` của Task
+- Artifact `code-review-N.md` của Task
+- Artifact `security-audit-N.md` của Task
+- Artifact `subagent-registry.json` của Task
+
+Artifact thuộc Task. Chỗ lưu, cách đọc/ghi và cơ chế phiên bản là việc của binding kho Task; domain không quy định.
 
 ## Trạng thái
 

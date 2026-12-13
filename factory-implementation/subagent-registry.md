@@ -1,13 +1,15 @@
 # Registry của subagent — `subagent-registry.json`
 
-> File này là bản duy nhất cho cấu trúc và luật của registry. `jack` giữ phần tóm tắt; persona khác chỉ đọc nhánh `test` theo `~/.config/opencode/references/test-registry.md`.
+> File này là bản duy nhất cho cấu trúc và luật của registry. `jack` giữ phần tóm tắt; persona khác đọc nhánh `test` bằng `artifact_get` theo ref của task, luật đầy đủ ở `~/.config/opencode/references/test-registry.md`.
 
-### File: `<plan-folder>/subagent-registry.json`
+### Artifact: `subagent-registry.json` trên task TMS
 
-Jack tạo và quản lý file này xuyên suốt lifecycle. File giữ **hai nhánh độc lập**:
+Jack tạo artifact này lúc mở stage và quản lý nó xuyên suốt lifecycle. Store append-only: mỗi lần ghi sinh `rev` mới, bản cũ giữ nguyên. Artifact giữ **hai nhánh độc lập**:
 
-- `subagents` — `session_id` (child session ID) của từng subagent để resume, tránh spawn lại. **Chỉ Jack ghi.**
-- `test` — tham số chạy test (`config`) và lịch sử chạy test (`runs` · `last`). **Mọi persona ghi nhánh này** qua `~/.config/opencode/bin/registry write` (luật đầy đủ: `~/.config/opencode/references/test-registry.md`); Jack không phải người ghi hộ, và Jack **không** chạy test bằng tay rồi tự viết mục `runs`.
+- `subagents` — `session_id` (child session ID) của từng subagent để resume, tránh spawn lại. **Chỉ Jack ghi**, bằng `artifact_put` sau khi đọc bản mới nhất.
+- `test` — tham số chạy test (`config`) và lịch sử chạy test (`runs` · `last`). **Mọi persona ghi nhánh này** bằng `registry write <ref>` (REST; luật đầy đủ: `~/.config/opencode/references/test-registry.md`); Jack không phải người ghi hộ, và Jack **không** chạy test bằng tay rồi tự viết mục `runs`.
+
+Ghi theo kiểu đọc-sửa-ghi: `artifact_get` bản mới nhất → sửa đúng nhánh của mình → `artifact_put` toàn bộ tài liệu. Không bao giờ gửi lại bản cũ đã đọc trước đó.
 
 > Ghi chú: tool v2 là `subagent` — spawn bằng `subagent(agent=..., description=..., prompt=...)`; resume child session bằng cách truyền lại `sessionID` đã lưu.
 
@@ -95,14 +97,14 @@ Jack tạo và quản lý file này xuyên suốt lifecycle. File giữ **hai nh
 
 ### Rules
 
-1. **Tạo registry** khi bắt đầu BUILD phase (nếu chưa có), kèm `test.config` đã chốt lúc mở flow — persona chỉ chạy test khi đã có `test.config` trong file
+1. **Tạo artifact** khi bắt đầu BUILD phase (nếu chưa có): `artifact_put` với `test.config` đã chốt lúc mở flow, `subagents` rỗng — persona chỉ chạy test khi đã có `test.config`
 2. **Ghi session_id** (sessionID trả về) ngay sau khi spawn subagent lần đầu
 3. **Update status** sau mỗi report:
    - PASS → `done`
    - Fix Required → `fix-required` + tăng `round`
 4. **Resume:** đọc session_id từ registry → gọi `subagent(sessionID="...", prompt=...)`
 5. **Round limit:** nếu `round >= 3` → force spawn mới (fresh review)
-6. **Cleanup:** KHÔNG xoá registry hay bất kỳ artifact files nào. Tất cả đều là tài liệu cho người dùng.
-7. **Nhánh `test`:** Jack ghi `test.config` lúc mở flow; `test.runs`/`test.last` do persona tự ghi sau mỗi lần chạy test — Jack không ghi hộ, chỉ đọc khi cần kiểm.
+6. **Cleanup:** KHÔNG xoá artifact của task. Store append-only; mọi `rev` là tài liệu cho người dùng.
+7. **Nhánh `test`:** `test.config` do Jack ghi bằng `artifact_put`; `test.runs`/`test.last` do script ghi; script không chạm `subagents`. Jack không ghi hộ, chỉ đọc khi cần kiểm.
 
 ---

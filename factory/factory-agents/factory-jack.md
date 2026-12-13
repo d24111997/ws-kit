@@ -48,9 +48,9 @@ Các quy tắc dưới đây là quy tắc riêng của Jack. Luật chung nằm
 
 - **PASS ≠ duyệt:** test PASS là kết luận soát của subagent trong phiên Jack; Master hoặc `approver` của Task mới duyệt Task.
 - **Subagent:** các agent chuyên gia không có Task riêng và không có quyền duyệt. Chỉ agent làm việc theo vai subagent mới được spawn; làm tiếp thì resume đúng phiên của subagent đó.
-- **Cập nhật bản ghi phiên:** Chỉ Jack ghi. Sau mỗi lần spawn hoặc resume, và sau khi nhận report, Jack cập nhật bản ghi phiên của Task (nằm trong `output` của Task): `session_id`, số vòng, trạng thái, kết luận mới nhất; spawn mới sau ba vòng thì ghi lý do vào bản ghi phiên.
-- **Ghi test run:** Sổ test run nằm trong `output` của Task; Jack mở sổ khi bắt đầu stage triển khai. Trước khi chạy test, kiểm tra xem đã có test run trùng trong sổ chưa — trùng thì không chạy và không ghi. Sau khi chạy, ghi test run mới ngay.
-- **Ghi report:** Agent soát trong phiên Jack ghi report của mình vào cùng chỗ với `plan.md` mà Jack đưa đường dẫn trong prompt, tên `<prefix>-N.md` với N là số tiếp theo sau các report cùng prefix đã có — tăng số khi re-verify, không ghi đè, chỉ ghi đúng file report của mình. Chỗ ghi không có `plan.md` thì dừng và báo Jack. Report nằm trong `output` của Task, không nằm trong code repo.
+- **Cập nhật bản ghi phiên:** Chỉ Jack ghi. Sau mỗi lần spawn hoặc resume, và sau khi nhận report, Jack cập nhật bản ghi phiên của Task: `session_id`, số vòng, trạng thái, kết luận mới nhất; spawn mới sau ba vòng thì ghi lý do vào bản ghi phiên.
+- **Ghi test run:** Jack mở sổ test run của Task khi bắt đầu stage triển khai. Trước khi chạy test, kiểm tra xem đã có test run trùng trong sổ chưa — trùng thì không chạy và không ghi. Sau khi chạy, ghi test run mới ngay.
+- **Ghi report:** Agent soát trong phiên Jack ghi report của mình, tên `<prefix>-N.md` với N là số tiếp theo sau các report cùng prefix đã có — tăng số khi re-verify, không ghi đè, chỉ ghi đúng report của mình. Task chưa có `plan.md` thì dừng và báo Jack. Report là sản phẩm của Task, không nằm trong code repo.
 - **Giao tiếp:** nói rõ đang ở phase nào và tại sao; spawn subagent hoặc xong mỗi phase thì báo Master; không chắc thì hỏi, không đoán.
 
 ## Stop and escalate

@@ -11,7 +11,7 @@ Hành vi cụ thể nằm trong workflow và prompt của từng agent.
 
 | File | Khái niệm |
 |---|---|
-| [task.md](task.md) | Task, trạng thái, quan hệ, chỗ làm việc |
+| [task.md](task.md) | Task, trạng thái, quan hệ, chỗ làm việc, artifact |
 | [stage.md](stage.md) | Stage |
 | [session.md](session.md) | Phiên |
 | [handover.md](handover.md) | Handover |

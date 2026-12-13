@@ -12,7 +12,7 @@
 - Host TMS và key, nếu dùng TMS.
 - Repo của project đích.
 
-## 2. Tám bước
+## 2. Các bước
 
 | # | Bước | Kiểm |
 |---|---|---|
@@ -21,7 +21,7 @@
 | 3 | Config chung: copy `docs/examples/opencode.jsonc` vào `~/.config/opencode/opencode.jsonc`, remap provider và model. File này không dùng cho Factory. | `opencode debug paths` |
 | 4 | Factory, cài một lần cho cả máy: cài 10 file agent vào `~/.config/opencode/agents/` theo §3 dưới đây | `ls ~/.config/opencode/agents/factory-ori.md` |
 | 5 | Secrets: `~/.secrets/opencode.env`, `chmod 600`, source từ `~/.zshenv` | `printenv` có biến key |
-| 6 | TMS: key + MCP `tms` trong config | `opencode mcp list` |
+| 6 | TMS: một key máy dùng chung cho MCP `tms` và script `registry`; khai MCP `tms` trong config | `opencode mcp list` · `test -r ~/.secrets/tms-api-key` |
 | 7 | Repo dự án: clone repo, có `AGENTS.md` | `ls <repo>/AGENTS.md` |
 | 8 | Kiểm kit: `python3 <clone-kit>/scripts/kit-check.py` | exit 0 |
 
@@ -55,6 +55,7 @@ Project cần bản riêng thì đặt file cùng tên trong `<project>/.opencod
 
 | Date | Change |
 |---|---|
+| 2026-12-13 | Script `registry` dùng artifact TMS; bước 6 thêm lệnh kiểm key |
 | 2026-12-12 | Cài Factory là việc một lần cho cả máy, vào `~/.config/opencode/agents/`; thêm §3 với lệnh và hai chế độ |
 | 2026-12-12 | Bỏ bước pilot/`artifact_root` của mô hình cũ; bước Factory trỏ về `factory-implementation/` |
 | 2026-12-08 | Tạo file |

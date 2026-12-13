@@ -6,7 +6,7 @@
 
 1. **Đã tự nạp — không đọc lại.** `AGENTS.md` của project + các file trong `instructions` của config đã nằm trong context. Chỉ đối chiếu xem còn thiếu gì.
 2. **Index của repo.** `DOCS_INDEX.md`, hoặc bảng "đọc khi cần" trong `AGENTS.md` của repo → chọn đúng bộ tài liệu cho task. **Tên file và folder khác nhau giữa các repo** — tìm theo index, không đoán theo tên quen.
-3. **Tư liệu của task.** `plan.md` (folder artifact lấy từ task TMS — luật `references/report-output.md`); `plan-context.md` nếu là planner; các tài liệu mà task liệt kê.
+3. **Tư liệu của task.** `plan.md` là artifact trên task TMS — đọc bằng `artifact_get` theo ref; `plan-context.md` nếu là planner; tên đã có lấy bằng `artifact_list`; các tài liệu mà task liệt kê.
 4. **Source code liên quan.** Đọc code thật, không đoán từ tên file.
 
 ## Trước một phiên thảo luận
