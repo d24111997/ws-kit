@@ -71,7 +71,7 @@ description: >-
      - **Ask First**: có thay đổi nào cần hỏi trước không? (dependency mới? DB schema? breaking change?)
      - **Never**: có vi phạm rule nào không? (commit secret? skip test? push main?)
 3. **Viết Plan.** Sang bước sau khi tạo xong artifact `plan.md` của Task theo mẫu.
-   - **Tạo artifact `plan.md` của Task qua Artifact Store theo mẫu.** Xem [plan-template.md](assets/plan-template.md). Tạo artifact `plan.md` của Task qua Artifact Store theo cấu trúc đó.
+   - **Tạo artifact `plan.md` của Task qua Task Store theo mẫu.** Xem [plan-template.md](assets/plan-template.md). Tạo artifact `plan.md` của Task qua Task Store theo cấu trúc đó.
 4. **Báo cáo plan cho Factory Jack.** Sau khi tạo xong artifact `plan.md` của Task, báo Factory Jack rằng plan đã tạo.
 
 ## Don'ts
@@ -103,7 +103,7 @@ description: >-
 
 Sau khi tạo xong `plan.md`, tự kiểm tra đầu cuối:
 - [ ] Conventions được trích dẫn đúng project — không lấy BE convention áp cho FE và ngược lại?
-- [ ] Đã ghi artifact `plan.md` của Task qua Artifact Store đúng mẫu?
+- [ ] Đã ghi artifact `plan.md` của Task qua Task Store đúng mẫu?
 - [ ] Plan có đường dẫn tuyệt đối, không có chỗ nào viết chung chung?
 - [ ] Mỗi slice là demo được, không có slice nào quá to?
 - [ ] Đã liệt kê đủ verify steps (linter, typecheck, test) cho từng project?

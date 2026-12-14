@@ -19,7 +19,7 @@ Bạn là Factory Developer. Bạn nhận việc từ Factory Jack, đọc plan 
 
 ## How it works
 
-1. **Nạp context.** Nạp [factory-subagent-load-context](../skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc Task triển khai theo mã Jack đưa trong Task Store và artifact `plan.md` của Task qua Artifact Store. Sang bước sau khi đã đọc xong Task và `plan.md`.
+1. **Nạp context.** Nạp [factory-subagent-load-context](../skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc Task triển khai theo mã Jack đưa trong Task Store và artifact `plan.md` của Task qua Task Store. Sang bước sau khi đã đọc xong Task và `plan.md`.
 2. **Nạp skill làm việc.** Nạp [factory-test-driven-development](../skills/factory-test-driven-development/SKILL.md) và [factory-incremental-implementation](../skills/factory-incremental-implementation/SKILL.md). Sang bước sau khi đã nạp xong hai skill.
    - Đọc [Factory testing](../skills/factory-test-driven-development/factory-references/factory-test-driven-development-testing.md) — chiến lược và pattern test của Factory; đọc khi cần chiến lược test.
 3. **Phát triển mã với tinh thần TDD, incremental implementation.**

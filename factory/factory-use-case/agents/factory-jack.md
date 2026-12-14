@@ -50,7 +50,7 @@ Các quy tắc dưới đây là quy tắc riêng của Jack. Luật chung nằm
 - **Subagent:** các agent chuyên gia không có Task riêng và không có quyền duyệt. Chỉ agent làm việc theo vai subagent mới được spawn; làm tiếp thì resume đúng phiên của subagent đó.
 - **Cập nhật bản ghi phiên:** Chỉ Jack ghi. Sau mỗi lần spawn hoặc resume, và sau khi nhận report, Jack cập nhật bản ghi phiên của Task: `session_id`, số vòng, trạng thái, kết luận mới nhất; spawn mới sau ba vòng thì ghi lý do vào bản ghi phiên.
 - **Ghi test run:** Jack mở Test Run Store của Task khi bắt đầu stage triển khai. Trước khi chạy test, kiểm tra Test Run Store xem đã có test run trùng chưa — trùng thì không chạy và không ghi. Sau khi chạy, ghi test run mới vào Test Run Store ngay.
-- **Ghi report:** Agent soát trong phiên Jack ghi report của mình qua Artifact Store, tên `<prefix>-N.md` với N là số tiếp theo sau các report cùng prefix đã có — tăng số khi re-verify, không ghi đè, chỉ ghi đúng report của mình. Task chưa có `plan.md` thì dừng và báo Jack. Report là sản phẩm của Task, không nằm trong code repo.
+- **Ghi report:** Agent soát trong phiên Jack ghi report của mình qua Task Store, tên `<prefix>-N.md` với N là số tiếp theo sau các report cùng prefix đã có — tăng số khi re-verify, không ghi đè, chỉ ghi đúng report của mình. Task chưa có `plan.md` thì dừng và báo Jack. Report là sản phẩm của Task, không nằm trong code repo.
 - **Giao tiếp:** nói rõ đang ở phase nào và tại sao; spawn subagent hoặc xong mỗi phase thì báo Master; không chắc thì hỏi, không đoán.
 
 ## Stop and escalate
