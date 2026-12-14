@@ -2,7 +2,7 @@
 
 Port này do [Factory ORI](../agents/factory-ori.md), [skill tạo danh sách Task](../skills/factory-ori-create-tasks/SKILL.md), [skill tiến độ Task](../skills/factory-ori-progress/SKILL.md) và các agent làm việc trên một Task cụ thể cần và sở hữu. Port này phục vụ [Task](../../factory-entity/task.md).
 
-Use case gọi qua port này; adapter ở tầng Interface cài đặt port; binding cụ thể ở tầng Infra cung cấp cài đặt lúc wiring.
+Use case gọi qua port này; tầng Adapter cài đặt port; binding cụ thể ở tầng Infra cung cấp cài đặt lúc wiring.
 
 ## Thao tác
 

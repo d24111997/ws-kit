@@ -2,7 +2,7 @@
 
 Tài liệu cài đặt của binding đang dùng, gồm hai phần: Task giữ ở đâu trong kho Task, và ORI mở phiên qua Adapter OpenCode như thế nào.
 
-Khái niệm không đổi ở đây: mô tả Factory nằm trong [factory-entity](../factory/factory-entity/README.md); port Session Gateway nằm ở [session-gateway](../factory/factory-use-case/ports/session-gateway.md); adapter nằm ở [session-gateway-adapter](../factory/factory-interface/session-gateway-adapter.md).
+Khái niệm không đổi ở đây: mô tả Factory nằm trong [factory-entity](../factory/factory-entity/README.md); port Session Gateway nằm ở [session-gateway](../factory/factory-use-case/ports/session-gateway.md); adapter nằm ở [session-gateway-adapter](../factory/factory-adapter/session-gateway-adapter.md).
 
 ## Phần 1 — Dữ liệu: nối Task sang kho Task
 

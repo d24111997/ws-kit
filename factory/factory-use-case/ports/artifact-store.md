@@ -2,7 +2,7 @@
 
 Port này do [skill triển khai của Jack](../skills/factory-jack-implement-task/SKILL.md), [skill lập plan](../skills/factory-planner-plan/SKILL.md) và các skill soát trong phiên Jack cần và sở hữu. Port này phục vụ artifact gắn với [Task](../../factory-entity/task.md).
 
-Use case gọi qua port này; adapter ở tầng Interface cài đặt port; binding cụ thể ở tầng Infra cung cấp cài đặt lúc wiring.
+Use case gọi qua port này; tầng Adapter cài đặt port; binding cụ thể ở tầng Infra cung cấp cài đặt lúc wiring.
 
 ## Thao tác
 

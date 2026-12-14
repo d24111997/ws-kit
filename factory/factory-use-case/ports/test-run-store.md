@@ -2,7 +2,7 @@
 
 Port này do [Factory Jack](../agents/factory-jack.md) và [Factory Developer](../agents/factory-developer.md) cần và sở hữu. Port này phục vụ lượt chạy test của [Task](../../factory-entity/task.md) và việc soát kết quả test của Task.
 
-Use case gọi qua port này; adapter ở tầng Interface cài đặt port; binding cụ thể ở tầng Infra cung cấp cài đặt lúc wiring.
+Use case gọi qua port này; tầng Adapter cài đặt port; binding cụ thể ở tầng Infra cung cấp cài đặt lúc wiring.
 
 ## Thao tác
 
