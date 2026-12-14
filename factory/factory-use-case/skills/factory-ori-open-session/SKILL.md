@@ -18,6 +18,7 @@ Mở phiên chỉ cần mã Task. Prompt mở phiên chứa mã Task và yêu c�
 - Mã Task do Master nhắc trong lượt này.
 - [Cách làm việc chung](../../references/workflow.md) — bước chạy từng stage, mở phiên cho `assignee` của Task.
 - [Task](../../../factory-entity/task.md) — trường, trạng thái và quan hệ của Task.
+- [Session Gateway](../../ports/session-gateway.md) — định nghĩa cổng do use case sở hữu.
 
 ## Output
 

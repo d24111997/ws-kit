@@ -1,6 +1,8 @@
 # Task Store
 
-Task Store là interface quản lý [Task](../factory-entity/task.md) ở tầng Infra. Interface này mô tả việc gì tầng Infra phải làm cho Use Case quản lý Task. Các Use Case cần Task Store gồm [Factory ORI](../factory-use-case/agents/factory-ori.md), [skill tạo danh sách Task](../factory-use-case/skills/factory-ori-create-tasks/SKILL.md), [skill tiến độ Task](../factory-use-case/skills/factory-ori-progress/SKILL.md) và các agent làm việc trên một Task cụ thể.
+Port này do [Factory ORI](../agents/factory-ori.md), [skill tạo danh sách Task](../skills/factory-ori-create-tasks/SKILL.md), [skill tiến độ Task](../skills/factory-ori-progress/SKILL.md) và các agent làm việc trên một Task cụ thể cần và sở hữu. Port này phục vụ [Task](../../factory-entity/task.md).
+
+Use case gọi qua port này; adapter ở tầng Interface cài đặt port; binding cụ thể ở tầng Infra cung cấp cài đặt lúc wiring.
 
 ## Thao tác
 
@@ -12,7 +14,7 @@ Task Store là interface quản lý [Task](../factory-entity/task.md) ở tầng
 | Ghi quyết định | Mã Task và nội dung quyết định | Quyết định đã ghi kèm số thứ tự do store cấp |
 | Đọc quyết định của Task | Mã Task | Danh sách quyết định của Task |
 
-## Quy tắc bắt buộc
+## Quy tắc phía bên gọi
 
 - Bên gọi không tự đặt mã Task. Store cấp mã Task khi tạo Task.
 - Mỗi lần sửa Task chỉ sửa đúng một trường.

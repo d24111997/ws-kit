@@ -20,7 +20,7 @@ description: >-
 - `session_id` trong bản ghi phiên của Task khi khôi phục phiên.
 - [Task](../../../factory-entity/task.md) — trường, trạng thái và quan hệ của Task.
 - [Phiên](../../../factory-entity/session.md) — phiên giữ `task_id`; một Task có thể có nhiều phiên.
-- [Harness](../../../factory-entity/harness.md) — khái niệm Harness và Adapter.
+- [Session Gateway](../../ports/session-gateway.md) — định nghĩa cổng do use case sở hữu.
 
 ## Output
 
@@ -46,7 +46,7 @@ description: >-
 
 - Bên gọi suy thư mục làm việc từ `repo` + `branch` của Task trước khi mở phiên mới.
 - Bên gọi giữ `session_id` trong bản ghi phiên của Task.
-- `session_id`: định danh phiên do Harness sinh khi mở phiên mới.
+- `session_id`: định danh phiên do hệ thống phiên sinh khi mở phiên mới.
 - Với `open`, `identify` và `inspect`, bên gọi nhận kết quả mở và đối chiếu trong cùng một lần gọi Session Gateway.
 
 ## Stop and escalate
