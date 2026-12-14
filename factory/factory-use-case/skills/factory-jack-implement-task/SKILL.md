@@ -44,9 +44,9 @@ Bảng subagent của lifecycle:
 2. **DISCUSS.** Dùng các skill thảo luận để trao đổi với Master qua các kênh trao đổi. Làm rõ các điểm mơ hồ, trade-off và quyết định. Sang bước sau khi Master đã chốt các điểm mơ hồ, trade-off và quyết định.
 3. **PLAN.** Sau khi thảo luận xong, chưng cất toàn bộ quyết định đã chốt thành `plan-context.md` rồi lập plan. Sang bước sau khi `approver` duyệt `plan.md`.
    - **Viết artifact `plan-context.md` của Task qua Task Store theo [mẫu plan-context](assets/plan-context-template.md).** Ghi artifact `plan-context.md` của Task qua Task Store.
-   - **Mở bản ghi phiên của Task và Task Store của Task** trước khi spawn `factory-developer`.
-   - **Spawn `factory-planner`.** Prompt nêu rõ: mã Task, đọc artifact `plan-context.md` của Task qua Task Store, làm theo `factory-planner-plan`, ghi artifact `plan.md` của Task qua Task Store.
-   - **Kiểm artifact `plan.md` của Task qua Task Store** đúng mẫu của `factory-planner-plan`. Sai mẫu thì resume `factory-planner` để làm lại.
+   - **Mở bản ghi phiên của Task và phần lượt chạy test của Task trong Task Store** trước khi spawn `factory-developer`.
+   - **Spawn `factory-planner`.** Prompt nêu rõ: mã Task, đọc artifact `plan-context.md` của Task và ghi artifact `plan.md` của Task qua Task Store, làm theo `factory-planner-plan`.
+   - **Kiểm artifact `plan.md` của Task trong Task Store** theo đúng mẫu của `factory-planner-plan`. Sai mẫu thì resume `factory-planner` để làm lại.
    - **Chờ `approver` duyệt `plan.md`.**
 4. **BUILD.** `factory-developer` viết mã theo `plan.md` đã duyệt. Developer chỉ báo BUILD DONE hoặc FIX DONE, không trả report file. Sang bước sau khi nhận BUILD DONE.
    - **Spawn `factory-developer`.** Prompt nêu rõ: mã Task, đọc artifact `plan.md` của Task qua Task Store, triển khai mã theo `plan.md`, báo BUILD DONE khi xong.
@@ -69,7 +69,7 @@ Bảng subagent của lifecycle:
    - Khi nhận đủ 2 report, nếu Fix Required thì gom issue của cả 2 report cho `factory-developer` fix, rồi resume `factory-code-reviewer` và `factory-security-auditor` để re-verify.
    - Hai report lệch snapshot thì chụp lại snapshot rồi chạy lại vòng.
 8. **VERIFY.** Chạy kiểm chứng cuối và kết thúc stage.
-   - **Chạy test, lint, type-check và build.** Ghi test run vào Task Store của Task ngay sau mỗi lần chạy.
+   - **Chạy test, lint, type-check và build.** Ghi test run của Task vào Task Store ngay sau mỗi lần chạy.
    - **Kết thúc stage theo [Cách làm việc chung](../../references/workflow.md).** Gửi mã lên theo `repo` và `branch` của Task, ghi handover vào `output` của Task, đổi `assignee` cho người tiếp theo.
 
 ## Don'ts
@@ -98,5 +98,5 @@ Bảng subagent của lifecycle:
 ## Verification
 
 - [ ] Mỗi phase có PASS hoặc report tương ứng.
-- [ ] Mỗi vòng đều có test run trong Task Store của Task.
+- [ ] Mỗi vòng đều có test run của Task trong Task Store.
 - [ ] Handover có commit ID và kết quả test.

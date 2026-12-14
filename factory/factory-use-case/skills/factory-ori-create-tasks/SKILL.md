@@ -19,7 +19,7 @@ Dùng khi Master đã duyệt danh sách Task đề xuất và bảo tạo.
 
 ## Output
 
-- Các Task trong Task Store với mã thật do Task Store cấp.
+- Các Task trong Task Store, kèm mã thật được cấp khi tạo.
 - Báo cáo cho Master: mã của từng Task.
 
 ## How it works
