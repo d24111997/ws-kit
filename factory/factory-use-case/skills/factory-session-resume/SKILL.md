@@ -2,7 +2,7 @@
 name: factory-session-resume
 description: >-
   Khôi phục đúng phiên đã lưu qua Session Gateway bằng `session_id` trong bản ghi phiên của Task.
-  Dùng chủ yếu khi Jack resume subagent trong phiên triển khai. Không dùng khi cần phiên mới (dùng `factory-session-create-new` thay vào đó).
+  Dùng chủ yếu khi Jack resume subagent trong phiên triển khai. Không dùng khi cần phiên mới (dùng `factory-jack-open-sub-session` thay vào đó).
 ---
 
 # Skill: `factory-session-resume`
@@ -10,7 +10,7 @@ description: >-
 ## When to use
 
 - Dùng khi cần khôi phục đúng phiên subagent/Task đã lưu trong bản ghi phiên (chủ yếu Jack resume subagent).
-- Không dùng khi cần phiên mới (dùng `factory-session-create-new` thay vào đó).
+- Không dùng khi cần phiên mới (dùng `factory-jack-open-sub-session` thay vào đó).
 
 ## Input
 

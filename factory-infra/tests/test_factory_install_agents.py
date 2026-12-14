@@ -19,7 +19,7 @@ MODES = {
 }
 SKILLS = [
     "factory-ori-consult", "factory-ori-create-tasks", "factory-ori-progress",
-    "factory-ori-open-session",
+    "factory-ori-open-primary-session",
     "factory-jack-implement-task", "factory-subagent-load-context",
     "factory-planner-plan", "factory-test-driven-development",
     "factory-incremental-implementation", "factory-code-review-and-quality",

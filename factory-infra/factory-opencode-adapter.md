@@ -62,7 +62,7 @@ TMS chỉ có ba trạng thái: `todo`, `doing`, `done`. Task không làm nữa 
 
 ### Session và handover khi nối
 
-- Phiên giữ `task_id`: title phiên chứa mã Task, prompt mở phiên chứa mã Task. Cách mở phiên và kiểm Adapter nằm ở Phần 2 dưới đây và skill `factory-ori-open-session`.
+- Phiên giữ `task_id`: title phiên chứa mã Task, prompt mở phiên chứa mã Task. Cách mở phiên và kiểm Adapter nằm ở Phần 2 dưới đây và skill `factory-ori-open-primary-session`.
 - Handover lưu thành một file trong `output` của chính Task của stage, được liệt kê ở mục `## Output` kèm đường dẫn cụ thể. `## Đầu vào` của Task đọc tiếp ghi đường dẫn đó. Nơi lưu khác sau này (ví dụ bản ghi trong kho Task) vẫn dùng được khi Task vẫn trỏ tới được handover. Xem [Handover](../factory/factory-entity/handover.md).
 - Báo cáo của sáu subagent trong phiên Jack (plan, impl-review, test-coverage, code-review, security-audit) là artifact trên task, tên `<prefix>-N.md`, liệt kê ở `## Output` khi Task triển khai xong. Chúng là sản phẩm Jack đọc để làm tiếp và để bàn giao về người duyệt; không có hàng duyệt riêng ghi vào kho.
 

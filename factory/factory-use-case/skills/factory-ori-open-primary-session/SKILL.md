@@ -1,11 +1,11 @@
 ---
-name: factory-ori-open-session
+name: factory-ori-open-primary-session
 description: >-
   Dùng skill này khi Master nhắc mở phiên cho một Task cụ thể, ví dụ "mở Task T-270" hoặc "tiếp Task này".
   Skill mở phiên mới đúng agent và thư mục làm việc của Task, hoặc báo lý do dừng.
 ---
 
-# Skill: `factory-ori-open-session`
+# Skill: `factory-ori-open-primary-session`
 
 ## When to use
 

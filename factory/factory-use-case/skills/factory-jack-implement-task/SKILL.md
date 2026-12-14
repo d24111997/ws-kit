@@ -17,7 +17,7 @@ description: >-
 - Mã Task triển khai và các trường `description`, `input`, `output` dự kiến, `acceptance_criteria`, `repo`, `branch`, `base`.
 - `repo`, `branch`, `base` đã chốt với Master.
 - [Cách làm việc chung](../../references/workflow.md) — các bước chạy stage, bàn giao, đóng Task.
-- [factory-session-create-new](../factory-session-create-new/SKILL.md) — mở phiên mới cho subagent khi spawn lần đầu.
+- [factory-jack-open-sub-session](../factory-jack-open-sub-session/SKILL.md) — spawn subagent lần đầu và ghi `session_id` vào bản ghi phiên của Task.
 - [factory-session-resume](../factory-session-resume/SKILL.md) — khôi phục đúng phiên subagent đã lưu khi làm tiếp.
 
 ## Output

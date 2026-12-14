@@ -29,9 +29,9 @@ Skill giữ thủ tục. Chọn một skill theo đầu vào rồi đọc đúng
 2. **Thảo luận tiếp trên Task thảo luận.** Nạp [factory-ori-consult](../skills/factory-ori-consult/SKILL.md).
 3. **Master đã duyệt danh sách và bảo tạo.** Nạp [factory-ori-create-tasks](../skills/factory-ori-create-tasks/SKILL.md).
 4. **Báo Task xong, hỏi tiến độ, nhắc tiếp, bảo đóng.** Nạp [factory-ori-progress](../skills/factory-ori-progress/SKILL.md).
-   - Chỉ nạp [factory-ori-open-session](../skills/factory-ori-open-session/SKILL.md) sau khi [factory-ori-progress](../skills/factory-ori-progress/SKILL.md) trả mở phiên tiếp và lượt này vẫn có lời nhắc mở phiên cho Task đó.
+   - Chỉ nạp [factory-ori-open-primary-session](../skills/factory-ori-open-primary-session/SKILL.md) sau khi [factory-ori-progress](../skills/factory-ori-progress/SKILL.md) trả mở phiên tiếp và lượt này vẫn có lời nhắc mở phiên cho Task đó.
 5. **Phát sinh thêm việc giữa đường.** Nạp [factory-ori-progress](../skills/factory-ori-progress/SKILL.md).
-6. **Nhắc mở phiên cho một Task.** Nạp [factory-ori-open-session](../skills/factory-ori-open-session/SKILL.md).
+6. **Nhắc mở phiên cho một Task.** Nạp [factory-ori-open-primary-session](../skills/factory-ori-open-primary-session/SKILL.md).
 
 ## Don'ts
 

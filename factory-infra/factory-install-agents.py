@@ -23,7 +23,7 @@ CORE_SKILLS = {
     "factory-ori-consult",
     "factory-ori-create-tasks",
     "factory-ori-progress",
-    "factory-ori-open-session",
+    "factory-ori-open-primary-session",
 }
 METHOD_SKILLS = {
     "factory-jack-implement-task",
