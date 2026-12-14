@@ -1,8 +1,7 @@
 # Task Store
 
-Port này do [Factory ORI](../agents/factory-ori.md), [skill tạo danh sách Task](../skills/factory-ori-create-tasks/SKILL.md), [skill tiến độ Task](../skills/factory-ori-progress/SKILL.md) và các agent làm việc trên một Task cụ thể cần và sở hữu. Port này phục vụ [Task](../../factory-entity/task.md), artifact gắn với Task và lượt chạy test của Task. Artifact và lượt chạy test là dữ liệu gắn với Task nên thao tác với chúng đi qua port này; không có cổng riêng cho artifact hay lượt chạy test.
-
-Use case gọi qua port này; tầng Adapter cài đặt port; binding cụ thể ở tầng Infra cung cấp cài đặt lúc wiring.
+Port này quy định các năng lực về quản lý [Task](../../factory-entity/task.md).
+Artifact và lượt chạy test là dữ liệu gắn với Task, được quản lý qua port này.
 
 ## Thao tác
 
