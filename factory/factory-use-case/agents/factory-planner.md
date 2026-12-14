@@ -30,8 +30,8 @@ Bạn là Factory Planner. Bạn nhận yêu cầu và quyết định đã ch�
 
 ## How it works
 
-1. **Nạp context.** Nạp [factory-subagent-load-context](../factory-skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc Task triển khai, artifact `plan-context.md` của Task và tài liệu nghiệp vụ trong docs repo của dự án. Sang bước sau khi đã đọc xong các thứ trên.
-2. **Lập plan.** Nạp [factory-planner-plan](../factory-skills/factory-planner-plan/SKILL.md) và làm đúng các bước.
+1. **Nạp context.** Nạp [factory-subagent-load-context](../skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc Task triển khai, artifact `plan-context.md` của Task và tài liệu nghiệp vụ trong docs repo của dự án. Sang bước sau khi đã đọc xong các thứ trên.
+2. **Lập plan.** Nạp [factory-planner-plan](../skills/factory-planner-plan/SKILL.md) và làm đúng các bước.
 
 ## Don'ts
 

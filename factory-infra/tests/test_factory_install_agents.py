@@ -8,9 +8,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-FACTORY = Path(__file__).resolve().parent.parent
-SCRIPTS = FACTORY / "factory-scripts"
-SCRIPT = SCRIPTS / "factory-install-agents.py"
+REPO = Path(__file__).resolve().parents[2]
+FACTORY = REPO / "factory"
+SCRIPT = REPO / "factory-infra" / "factory-install-agents.py"
 
 MODES = {
     "factory-ori": "primary",
@@ -38,21 +38,21 @@ def run(*args):
 
 def make_package(tmp):
     root = Path(tmp) / "factory"
-    (root / "factory-agents").mkdir(parents=True)
+    (root / "factory-use-case" / "agents").mkdir(parents=True)
     for agent, mode in MODES.items():
-        (root / "factory-agents" / f"{agent}.md").write_text(
+        (root / "factory-use-case" / "agents" / f"{agent}.md").write_text(
             f"---\ndescription: {agent}\nmode: {mode}\n---\n\nBody {agent}\n",
             encoding="utf-8",
         )
     for skill in SKILLS:
-        directory = root / "factory-skills" / skill
+        directory = root / "factory-use-case" / "skills" / skill
         directory.mkdir(parents=True)
         (directory / "SKILL.md").write_text(
             f"---\nname: {skill}\ndescription: d\n---\n", encoding="utf-8"
         )
     (root.parent / "references").mkdir()
     (root.parent / "references" / "factory-opencode.jsonc").write_text(
-        '{"skills": ["<abs>/factory/factory-skills"]}\n', encoding="utf-8"
+        '{"skills": ["<abs>/factory/factory-use-case/skills"]}\n', encoding="utf-8"
     )
     return root
 
@@ -75,7 +75,7 @@ class InstallAgentsTest(unittest.TestCase):
                 "--package-root", FACTORY, "--agents-dir", agents_dir, "--mode", "copy",
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
-            expected = len(list((FACTORY / "factory-agents").glob("factory-*.md")))
+            expected = len(list((FACTORY / "factory-use-case" / "agents").glob("factory-*.md")))
             self.assertEqual(len(list(agents_dir.glob("*.md"))), expected)
 
     def test_agents_dir_under_existing_config_is_used_directly(self):
@@ -112,7 +112,7 @@ class InstallAgentsTest(unittest.TestCase):
     def test_package_without_agents_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             package = make_package(tmp)
-            for path in (package / "factory-agents").glob("*.md"):
+            for path in (package / "factory-use-case" / "agents").glob("*.md"):
                 path.unlink()
             proc = run(
                 "--package-root", package, "--agents-dir", Path(tmp) / "agents",
@@ -124,7 +124,7 @@ class InstallAgentsTest(unittest.TestCase):
     def test_empty_body_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             package = make_package(tmp)
-            (package / "factory-agents" / "factory-ori.md").write_text(
+            (package / "factory-use-case" / "agents" / "factory-ori.md").write_text(
                 "---\ndescription: x\nmode: primary\n---\n", encoding="utf-8"
             )
             proc = run(
@@ -148,7 +148,7 @@ class InstallAgentsTest(unittest.TestCase):
     def test_duplicate_skill_id_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             package = make_package(tmp)
-            path = package / "factory-skills" / "factory-ori-progress" / "SKILL.md"
+            path = package / "factory-use-case" / "skills" / "factory-ori-progress" / "SKILL.md"
             path.write_text(
                 path.read_text(encoding="utf-8").replace(
                     "name: factory-ori-progress", "name: factory-ori-consult"

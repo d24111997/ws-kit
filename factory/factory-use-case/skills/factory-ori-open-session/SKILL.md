@@ -16,8 +16,8 @@ Mở phiên chỉ cần mã Task. Prompt mở phiên chứa mã Task và yêu c�
 ## Input
 
 - Mã Task do Master nhắc trong lượt này.
-- [Cách làm việc chung](../../factory-references/factory-workflow.md) — bước chạy từng stage, mở phiên cho `assignee` của Task.
-- [Task](../../factory-domain/task.md) — trường, trạng thái và quan hệ của Task.
+- [Cách làm việc chung](../../references/workflow.md) — bước chạy từng stage, mở phiên cho `assignee` của Task.
+- [Task](../../../factory-entity/task.md) — trường, trạng thái và quan hệ của Task.
 
 ## Output
 
@@ -44,7 +44,7 @@ Mở phiên chỉ cần mã Task. Prompt mở phiên chứa mã Task và yêu c�
 5. **Kiểm Adapter.** Kiểm Adapter đã cấu hình cho harness đang chạy. Sang bước 6 khi có Adapter. Sang bước 7 khi chưa có Adapter.
    - Chưa có Adapter: báo cần mở thủ công. Đưa Master ba thứ: agent, thư mục làm việc ở bước 3 và prompt ở bước 4. Dừng.
 6. **Mở và đối chiếu phiên.** Gọi Adapter với agent, thư mục, title và prompt ở trên.
-   - Đối chiếu theo [Phiên](../../factory-domain/session.md) — phiên giữ `task_id`; một Task có thể có nhiều phiên. Adapter trả kết quả mở đúng một phiên và thông tin đối chiếu khớp agent, thư mục và title: báo mã phiên cho Master rồi dừng.
+   - Đối chiếu theo [Phiên](../../../factory-entity/session.md) — phiên giữ `task_id`; một Task có thể có nhiều phiên. Adapter trả kết quả mở đúng một phiên và thông tin đối chiếu khớp agent, thư mục và title: báo mã phiên cho Master rồi dừng.
    - Thiếu kết quả, nhiều phiên, thông tin lệch hoặc lỗi: dừng và báo lý do một lần.
    - Chưa rõ phiên đã mở hay chưa: dừng và báo Master.
 7. **Mở thủ công khi không có Adapter.** Trường hợp này thay cho bước 6 khi chưa có Adapter ở bước 5.

@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPT = REPO / "factory-implementation" / "factory-opencode-open.py"
+SCRIPT = REPO / "factory-infra" / "factory-opencode-open.py"
 
 TITLE = "T-285 — thử kế thừa model"
 PROMPT = "T-285. Trả lời đúng một từ: OK."

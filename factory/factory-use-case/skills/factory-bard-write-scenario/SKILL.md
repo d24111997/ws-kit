@@ -16,7 +16,7 @@ description: >-
 
 - Task kịch bản: `description`, `input`, `output`, `acceptance_criteria`.
 - Trong `input`: yêu cầu/spec; quyết định đã chốt trong thảo luận; file thiết kế và handover của stage giao diện nếu có; component, validation và API contract nếu có.
-- [Scenario](../../factory-domain/scenario.md) — năm phần một scenario phải kể.
+- [Scenario](../../../factory-entity/scenario.md) — năm phần một scenario phải kể.
 - [Luật timeless](factory-references/factory-bard-write-scenario-timeless.md) — đọc trước khi viết file đầu tiên và trước khi nộp.
 
 ## Output

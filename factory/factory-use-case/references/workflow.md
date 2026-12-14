@@ -2,7 +2,7 @@
 
 > Sửa file này theo tinh thần: chưa gặp lỗi thì cứ làm cách bình thường; chỉ thêm điều cấm khi lỗi đó đã xảy ra thật.
 
-File này mô tả cách làm việc chung của Factory. Khái niệm nằm trong [factory-domain](../factory-domain/README.md). Sáu trường hợp cụ thể nằm trong [factory-example-workflows](../factory-example-workflows/README.md).
+File này mô tả cách làm việc chung của Factory. Khái niệm nằm trong [factory-entity](../../factory-entity/README.md). Sáu trường hợp cụ thể nằm trong [factory-example-workflows](../example-workflows/README.md).
 
 ## Các bước chung
 
@@ -38,7 +38,7 @@ File này mô tả cách làm việc chung của Factory. Khái niệm nằm tro
 **Bước 5 — Duyệt vật phẩm và bàn giao**
 
 - **5.1** Trong stage, người duyệt duyệt từng vật phẩm trong `output` ngay khi có, chẳng hạn từng kịch bản hoặc từng màn hình.
-- **5.2** Cuối stage, assignee ghi handover vào `output` của Task theo [Handover](../factory-domain/handover.md) (phần đã chốt trong stage; phần cần bổ sung).
+- **5.2** Cuối stage, assignee ghi handover vào `output` của Task theo [Handover](../../factory-entity/handover.md) (phần đã chốt trong stage; phần cần bổ sung).
 - **5.3** Assignee đổi `assignee` cho người tiếp theo (thường là `approver` nếu Task có `approver`; trống thì Master quyết; bàn giao không đổi `approver`).
 
 **Bước 6 — Đóng Task**

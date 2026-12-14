@@ -1,6 +1,6 @@
 # Factory Implementation — chi tiết cài đặt
 
-Folder này là detail implementation của Factory: cách nối các khái niệm trong [factory-domain](../factory/factory-domain/README.md) vào kho Task và harness cụ thể đang dùng.
+Folder này là detail implementation của Factory: cách nối các khái niệm trong [factory-entity](../factory/factory-entity/README.md) vào kho Task và harness cụ thể đang dùng.
 
 | File | Nội dung cài đặt |
 |---|---|
@@ -12,4 +12,4 @@ Folder này là detail implementation của Factory: cách nối các khái ni�
 
 Cài agent vào máy là việc dựng máy, một lần cho cả máy — xem [`docs/09-new-machine.md`](../docs/09-new-machine.md). Profile mẫu và luật gán model — xem [`references/factory-profile.md`](../references/factory-profile.md).
 
-Đổi kho Task hoặc harness thì sửa file trong folder này. Khái niệm trong `factory-domain/` không đổi theo.
+Đổi kho Task hoặc harness thì sửa file trong folder này. Khái niệm trong `factory-entity/` không đổi theo.

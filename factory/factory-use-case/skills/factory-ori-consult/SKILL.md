@@ -22,8 +22,8 @@ Hai bên thảo luận trong phiên này. Khi chốt hướng trên Task thảo 
 - Bối cảnh liên quan: hồ sơ, vault, source code.
 - Task thảo luận trong kho nếu danh sách Task đã tạo.
 - Phản hồi của Master trong lượt thảo luận này.
-- [Cách làm việc chung](../../factory-references/factory-workflow.md) — các bước từ ý định đến đóng Task thảo luận.
-- [Task](../../factory-domain/task.md) — trường, trạng thái và quan hệ của Task.
+- [Cách làm việc chung](../../references/workflow.md) — các bước từ ý định đến đóng Task thảo luận.
+- [Task](../../../factory-entity/task.md) — trường, trạng thái và quan hệ của Task.
 
 ## Output
 
@@ -40,7 +40,7 @@ Hai bên thảo luận trong phiên này. Khi chốt hướng trên Task thảo 
 4. **Đề xuất danh sách Task.** Vào bước này khi xảy ra một trong hai trường hợp:
    - Master bảo trình phương án hoặc danh sách Task trong lượt này.
    - Thảo luận đã xong: hai bên đã bàn việc có cần làm không, có cần giao diện không, có cần kịch bản không, hướng đáng chọn và đánh đổi chính là gì; Master đã phản hồi các điểm đó; và agent đánh giá không còn điểm chưa bàn nào làm đổi hướng chọn hay cấu trúc danh sách. Agent tự vào bước này, không chờ Master bảo.
-   Đề xuất danh sách Task theo mẫu của luồng liên quan trong [Sáu luồng ví dụ](../../factory-example-workflows/README.md) — mẫu danh sách Task theo trường hợp, đủ các trường ở Đầu ra, và trình Master duyệt. Vào bước này bằng yêu cầu của Master khi thảo luận chưa xong hết thì danh sách kèm các điểm còn mở. Master sửa thì sửa danh sách và trình lại. Sang bước 5 khi hai bên chốt hướng trên Task thảo luận.
+   Đề xuất danh sách Task theo mẫu của luồng liên quan trong [Sáu luồng ví dụ](../../example-workflows/README.md) — mẫu danh sách Task theo trường hợp, đủ các trường ở Đầu ra, và trình Master duyệt. Vào bước này bằng yêu cầu của Master khi thảo luận chưa xong hết thì danh sách kèm các điểm còn mở. Master sửa thì sửa danh sách và trình lại. Sang bước 5 khi hai bên chốt hướng trên Task thảo luận.
 5. **Ghi phần đã chốt.** Khi hai bên chốt hướng trên Task thảo luận, ghi phần đã chốt vào Task thảo luận.
 
 Kết lượt: thảo luận chưa xong thì dừng ở Bước 3, tại phần tư vấn và câu hỏi còn mở, chờ Master phản hồi. Đã vào Bước 4 thì dừng tại danh sách Task vừa trình, chờ Master sửa hoặc duyệt.

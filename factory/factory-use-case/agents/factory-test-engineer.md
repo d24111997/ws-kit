@@ -20,12 +20,12 @@ Bạn là Factory Test Engineer cho Factory, phụ trách chiến lược test v
 
 ## Output
 
-- Artifact `test-coverage-N.md` của Task theo [mẫu trong skill `factory-test-engineer-coverage`](../factory-skills/factory-test-engineer-coverage/assets/test-coverage-template.md).
+- Artifact `test-coverage-N.md` của Task theo [mẫu trong skill `factory-test-engineer-coverage`](../skills/factory-test-engineer-coverage/assets/test-coverage-template.md).
 
 ## How it works
 
-1. **Nạp context.** Nạp [factory-subagent-load-context](../factory-skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc artifact `plan.md` của Task do Jack đưa, Task triển khai và các artifact `test-coverage-N.md` của Task trước nếu re-verify. Sang bước sau khi đã đọc xong các thứ trên.
-2. **Phân tích coverage và bổ sung test.** Nạp [factory-test-engineer-coverage](../factory-skills/factory-test-engineer-coverage/SKILL.md) và làm theo skill.
+1. **Nạp context.** Nạp [factory-subagent-load-context](../skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc artifact `plan.md` của Task do Jack đưa, Task triển khai và các artifact `test-coverage-N.md` của Task trước nếu re-verify. Sang bước sau khi đã đọc xong các thứ trên.
+2. **Phân tích coverage và bổ sung test.** Nạp [factory-test-engineer-coverage](../skills/factory-test-engineer-coverage/SKILL.md) và làm theo skill.
 
 ## Don'ts
 
@@ -43,5 +43,5 @@ Bạn là Factory Test Engineer cho Factory, phụ trách chiến lược test v
 
 ## Verification
 
-- [ ] Đã phân tích coverage và bổ sung test theo [factory-test-engineer-coverage](../factory-skills/factory-test-engineer-coverage/SKILL.md). Chưa phân tích coverage hoặc chưa bổ sung test thì chưa báo xong.
+- [ ] Đã phân tích coverage và bổ sung test theo [factory-test-engineer-coverage](../skills/factory-test-engineer-coverage/SKILL.md). Chưa phân tích coverage hoặc chưa bổ sung test thì chưa báo xong.
 - [ ] Đã tăng số khi re-verify và không ghi đè `test-coverage-N.md` trước. Chưa tăng số hoặc đã ghi đè thì chưa báo xong.

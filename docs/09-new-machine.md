@@ -30,7 +30,7 @@
 Cài các file agent vào thư mục agent toàn cục của OpenCode. Việc này làm một lần; mọi project trên máy dùng chung.
 
 ```bash
-python3 <clone-kit>/factory/factory-scripts/factory-install-agents.py \
+python3 <clone-kit>/factory-infra/factory-install-agents.py \
   --package-root <clone-kit>/factory \
   --agents-dir ~/.config/opencode/agents \
   --mode symlink
@@ -40,7 +40,7 @@ Cài script luật chạy test vào `~/.config/opencode/bin/`, vì persona gọi
 
 ```bash
 mkdir -p ~/.config/opencode/bin
-ln -sf <clone-kit>/factory-implementation/registry ~/.config/opencode/bin/registry
+ln -sf <clone-kit>/factory-infra/registry ~/.config/opencode/bin/registry
 ~/.config/opencode/bin/registry            # in usage, exit 2
 ```
 
@@ -57,5 +57,5 @@ Project cần bản riêng thì đặt file cùng tên trong `<project>/.opencod
 |---|---|
 | 2026-12-13 | Script `registry` dùng artifact TMS; bước 6 thêm lệnh kiểm key |
 | 2026-12-12 | Cài Factory là việc một lần cho cả máy, vào `~/.config/opencode/agents/`; thêm §3 với lệnh và hai chế độ |
-| 2026-12-12 | Bỏ bước pilot/`artifact_root` của mô hình cũ; bước Factory trỏ về `factory-implementation/` |
+| 2026-12-12 | Bỏ bước pilot/`artifact_root` của mô hình cũ; bước Factory trỏ về `factory-infra/` |
 | 2026-12-08 | Tạo file |

@@ -19,8 +19,8 @@ Skill chỉ đọc kho Task và trả quyết định cho lượt này.
 - Báo cáo của Master trong lượt này: đã xong phần nào, còn thiếu gì.
 - Lời nhắc mở phiên tiếp nếu có.
 - Phát sinh mới nếu có: thiếu gì, ở stage nào phát hiện.
-- [Cách làm việc chung](../../factory-references/factory-workflow.md) — bàn giao, đóng Task, đổi phạm vi.
-- [Task](../../factory-domain/task.md) — trường, trạng thái và quan hệ của Task.
+- [Cách làm việc chung](../../references/workflow.md) — bàn giao, đóng Task, đổi phạm vi.
+- [Task](../../../factory-entity/task.md) — trường, trạng thái và quan hệ của Task.
 
 ## Output
 
@@ -49,7 +49,7 @@ Skill chỉ đọc kho Task và trả quyết định cho lượt này.
    - Assignee xong phần của mình thì đã tự đổi `assignee` cho người tiếp theo và ghi `note`. Chưa bàn giao thì báo assignee còn việc.
    - Master hoặc approver của Task nói OK/đạt cả Task trong lượt này: sang bước 6 để đóng.
 5. **Phát sinh giữa đường.** Xử lý nhánh phát sinh giữa đường. Hoàn tất nhánh này thì sang bước 7.
-   - Đọc Task đang chạy và handover của Task phát hiện, cùng [Luồng đổi phạm vi giữa đường](../../factory-example-workflows/04-scope-change.md).
+   - Đọc Task đang chạy và handover của Task phát hiện, cùng [Luồng đổi phạm vi giữa đường](../../example-workflows/04-scope-change.md).
    - Trình Master hai cách xử lý: (a) Cập nhật Task đang mở, không tạo Task mới; (b) tạo Task mới là con của Task tổng, thêm `blocked_by` vào Task bị ảnh hưởng. Master chọn cách nào thì làm cách đó ở các lượt sửa tương ứng.
    - Thiếu sót trên Task đã `done` ghi vào Task đang mở hoặc Task mới.
    - Chưa có quyết của Master thì dừng ở trình bày.

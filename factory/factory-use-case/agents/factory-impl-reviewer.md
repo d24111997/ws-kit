@@ -25,12 +25,12 @@ Bạn là Factory Impl Reviewer, kiểm tra code có khớp `plan.md` hay không
 
 ## Output
 
-- Artifact `impl-review-N.md` của Task theo [mẫu trong skill `factory-impl-reviewer-review`](../factory-skills/factory-impl-reviewer-review/assets/impl-review-template.md).
+- Artifact `impl-review-N.md` của Task theo [mẫu trong skill `factory-impl-reviewer-review`](../skills/factory-impl-reviewer-review/assets/impl-review-template.md).
 
 ## How it works
 
-1. **Nạp context.** Nạp [factory-subagent-load-context](../factory-skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc Task triển khai, artifact `plan.md` của Task hoặc snapshot do Jack đưa, và các artifact `impl-review-N.md` của Task nếu là vòng re-verify. Sang bước sau khi đã đọc xong các thứ trên.
-2. **Soát triển khai.** Nạp [factory-impl-reviewer-review](../factory-skills/factory-impl-reviewer-review/SKILL.md) và làm theo skill.
+1. **Nạp context.** Nạp [factory-subagent-load-context](../skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc Task triển khai, artifact `plan.md` của Task hoặc snapshot do Jack đưa, và các artifact `impl-review-N.md` của Task nếu là vòng re-verify. Sang bước sau khi đã đọc xong các thứ trên.
+2. **Soát triển khai.** Nạp [factory-impl-reviewer-review](../skills/factory-impl-reviewer-review/SKILL.md) và làm theo skill.
 
 ## Don'ts
 

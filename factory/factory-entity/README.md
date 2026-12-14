@@ -17,4 +17,4 @@ Hành vi cụ thể nằm trong workflow và prompt của từng agent.
 | [handover.md](handover.md) | Handover |
 | [approval.md](approval.md) | Approval |
 | [scenario.md](scenario.md) | Scenario |
-| [harness.md](harness.md) | Harness, Adapter, năng lực của harness |
+| [harness.md](../factory-domain/harness.md) | Harness, Adapter, năng lực của harness |

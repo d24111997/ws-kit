@@ -36,7 +36,7 @@ tags:
 ## 2. Quy trình làm việc
 
 - **Dùng TMS** — hướng dẫn ở `GET https://<tms-host>/guide` (công khai, markdown): tool, đường vào, key, mã lỗi.
-- **Cách làm việc** — nhận task → làm rõ → các phase → chốt quyết định — do bộ agent + skill của `ws-kit` thực thi (`agents/` · `factory/factory-skills` · `skills/discuss-*`), không nằm trong docs repo.
+- **Cách làm việc** — nhận task → làm rõ → các phase → chốt quyết định — do bộ agent + skill của `ws-kit` thực thi (`agents/` · `factory/factory-use-case/skills` · `skills/discuss-*`), không nằm trong docs repo.
 - **Task · quyết định · thảo luận** sống trong store của TMS; docs repo giữ tài liệu của dự án.
 - **Backlog · known issue · bug** — không có template trong kit; tự chọn chỗ lưu (TMS hoặc file trong docs repo).
 - Không chép nội dung guide của TMS vào docs repo; đổi cách dùng TMS thì sửa guide.

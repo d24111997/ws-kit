@@ -2,7 +2,7 @@
 
 Tài liệu cài đặt của binding đang dùng, gồm hai phần: Task giữ ở đâu trong kho Task, và ORI mở phiên qua Adapter OpenCode như thế nào.
 
-Khái niệm không đổi ở đây: mô tả Factory nằm trong [factory-domain](../factory/factory-domain/README.md); Harness, Adapter và bốn năng lực nằm ở [domain harness](../factory/factory-domain/harness.md).
+Khái niệm không đổi ở đây: mô tả Factory nằm trong [factory-entity](../factory/factory-entity/README.md); Harness, Adapter và bốn năng lực nằm ở [domain harness](../factory/factory-domain/harness.md).
 
 ## Phần 1 — Dữ liệu: nối Task sang kho Task
 
@@ -42,7 +42,7 @@ Tài liệu của stage triển khai là **artifact trên task TMS**. Tên cố 
 
 Thiếu sót triển khai hiện còn: lệnh ghi Task qua MCP chưa có tham số đặt cha, dù kho TMS đã có cột `parent_id`. Bổ sung tham số này ở tầng kho là việc riêng ngoài gói Factory; trong lúc thiếu, không dùng `body_md` thay thế cột native.
 
-Task của stage khác stage triển khai (giao diện, kịch bản) dùng cùng quy ước `plans/<task>/` cho thư mục tài liệu của chính nó; không ghi vào thư mục của Task triển khai. Đường dẫn file handover ghi vào `## Output` của chính Task đó, theo [Handover](../factory/factory-domain/handover.md).
+Task của stage khác stage triển khai (giao diện, kịch bản) dùng cùng quy ước `plans/<task>/` cho thư mục tài liệu của chính nó; không ghi vào thư mục của Task triển khai. Đường dẫn file handover ghi vào `## Output` của chính Task đó, theo [Handover](../factory/factory-entity/handover.md).
 
 ### Trạng thái `cancelled`
 
@@ -63,7 +63,7 @@ TMS chỉ có ba trạng thái: `todo`, `doing`, `done`. Task không làm nữa 
 ### Session và handover khi nối
 
 - Phiên giữ `task_id`: title phiên chứa mã Task, prompt mở phiên chứa mã Task. Cách mở phiên và kiểm Adapter nằm ở Phần 2 dưới đây và skill `factory-ori-open-session`.
-- Handover lưu thành một file trong `output` của chính Task của stage, được liệt kê ở mục `## Output` kèm đường dẫn cụ thể. `## Đầu vào` của Task đọc tiếp ghi đường dẫn đó. Nơi lưu khác sau này (ví dụ bản ghi trong kho Task) vẫn dùng được khi Task vẫn trỏ tới được handover. Xem [Handover](../factory/factory-domain/handover.md).
+- Handover lưu thành một file trong `output` của chính Task của stage, được liệt kê ở mục `## Output` kèm đường dẫn cụ thể. `## Đầu vào` của Task đọc tiếp ghi đường dẫn đó. Nơi lưu khác sau này (ví dụ bản ghi trong kho Task) vẫn dùng được khi Task vẫn trỏ tới được handover. Xem [Handover](../factory/factory-entity/handover.md).
 - Báo cáo của sáu subagent trong phiên Jack (plan, impl-review, test-coverage, code-review, security-audit) là artifact trên task, tên `<prefix>-N.md`, liệt kê ở `## Output` khi Task triển khai xong. Chúng là sản phẩm Jack đọc để làm tiếp và để bàn giao về người duyệt; không có hàng duyệt riêng ghi vào kho.
 
 ### Registry của subagent — `subagent-registry.json`
@@ -85,13 +85,13 @@ Ba điều binding cần nhớ:
 
 - Trước khi chạy test, gọi `registry check <ref>`: trả `run` thì chạy; trả `bỏ qua …` thì không chạy, không ghi.
 - `fail` ở cùng mã nội dung chặn mọi lần bỏ qua.
-- Script đọc key máy từ `TMS_API_KEY` hoặc `TMS_API_KEY_FILE` (mặc định `~/.secrets/tms-api-key`), gốc REST từ `TMS_BASE_URL` (mặc định `https://tms.markp.space`); cấu hình ở [`docs/09-new-machine.md`](../docs/09-new-machine.md) §3. Script nguồn trong kit là `factory-implementation/registry`, cài vào `~/.config/opencode/bin/registry`. Persona gọi theo đường dẫn cài, chạy từ gốc code repo nơi test chạy, không chạy từ docs repo.
+- Script đọc key máy từ `TMS_API_KEY` hoặc `TMS_API_KEY_FILE` (mặc định `~/.secrets/tms-api-key`), gốc REST từ `TMS_BASE_URL` (mặc định `https://tms.markp.space`); cấu hình ở [`docs/09-new-machine.md`](../docs/09-new-machine.md) §3. Script nguồn trong kit là `factory-infra/registry`, cài vào `~/.config/opencode/bin/registry`. Persona gọi theo đường dẫn cài, chạy từ gốc code repo nơi test chạy, không chạy từ docs repo.
 
 ## Phần 2 — Mở phiên qua Adapter OpenCode
 
 Phần này dùng cho ORI trong lượt mở phiên khi Harness là OpenCode. Đây không phải tài liệu OpenCode chung.
 
-ORI không gọi OpenCode trực tiếp. ORI gọi Adapter `factory-implementation/factory-opencode-open.py`. Adapter làm ba năng lực trong một lần gọi: mở phiên (`open`), lấy Session ID (`identify`) và đọc metadata (`inspect`). Năng lực thứ tư `resume-session` dùng ở phiên Jack — xem mục Resume phiên bên dưới.
+ORI không gọi OpenCode trực tiếp. ORI gọi Adapter `factory-infra/factory-opencode-open.py`. Adapter làm ba năng lực trong một lần gọi: mở phiên (`open`), lấy Session ID (`identify`) và đọc metadata (`inspect`). Năng lực thứ tư `resume-session` dùng ở phiên Jack — xem mục Resume phiên bên dưới.
 
 ### Chính sách mở phiên
 
@@ -105,7 +105,7 @@ ORI không gọi OpenCode trực tiếp. ORI gọi Adapter `factory-implementati
 ### Gọi Adapter
 
 ```bash
-python3 factory-implementation/factory-opencode-open.py \
+python3 factory-infra/factory-opencode-open.py \
   --workdir "<absolute workspace>" \
   --agent "<agent>" \
   --title "<mã Task> — <title Task>" \

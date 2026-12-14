@@ -55,7 +55,7 @@ Mỗi repo có bộ tài liệu riêng:
 - **Repo code**: code + tài liệu về chính repo đó.
 - **Docs repo**: tài liệu của dự án + quyết định kiến trúc + ký ức dài hạn.
 - **Artifact** (plan · review report · registry · handover): ghi tại thời điểm, không sửa lại — để truy vết quyết định. Gom **một folder `plans/<task>/`**: ưu tiên trong **docs repo** của dự án; dự án chưa có docs repo thì đặt trong **prj folder** (`<NN>-<dự án>/plans/<task>/`).
-- **Artifact Factory** nằm cùng folder đó: mỗi stage ghi handover vào `output` của chính Task của stage đó — xem [Handover](../factory/factory-domain/handover.md). Task, thread và quyết định nằm ở TMS.
+- **Artifact Factory** nằm cùng folder đó: mỗi stage ghi handover vào `output` của chính Task của stage đó — xem [Handover](../factory/factory-entity/handover.md). Task, thread và quyết định nằm ở TMS.
 - **Thảo luận** tại thread của TMS.
 - Trạng thái task, quyết định, thảo luận nằm trong **TMS** (task store, MCP `tms`). Cách dùng TMS — tool, đường vào, key, mã lỗi — đọc ở guide của nó: `GET https://<tms-host>/guide`, hoặc `docs/07-task-store.md` cho phần nối client.
 - Ranh giới: kit nói **cách làm**; TMS nói **cách dùng TMS** và giữ dữ liệu. Không chép nội dung bên này sang bên kia.

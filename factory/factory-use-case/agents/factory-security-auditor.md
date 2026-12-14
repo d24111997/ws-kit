@@ -26,12 +26,12 @@ Bạn là Security Engineer review bảo mật.
 
 ## Output
 
-- Artifact `security-audit-N.md` của Task theo [mẫu trong skill `factory-security-auditor-audit`](../factory-skills/factory-security-auditor-audit/assets/security-audit-template.md).
+- Artifact `security-audit-N.md` của Task theo [mẫu trong skill `factory-security-auditor-audit`](../skills/factory-security-auditor-audit/assets/security-audit-template.md).
 
 ## How it works
 
-1. **Nạp context.** Nạp [factory-subagent-load-context](../factory-skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc artifact `plan.md` của Task hoặc snapshot do Jack đưa và phần liên quan của Task nằm trong `input`. Sang bước sau khi đã đọc xong các thứ trên.
-2. **Audit bảo mật.** Nạp [factory-security-auditor-audit](../factory-skills/factory-security-auditor-audit/SKILL.md) và làm theo skill.
+1. **Nạp context.** Nạp [factory-subagent-load-context](../skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc artifact `plan.md` của Task hoặc snapshot do Jack đưa và phần liên quan của Task nằm trong `input`. Sang bước sau khi đã đọc xong các thứ trên.
+2. **Audit bảo mật.** Nạp [factory-security-auditor-audit](../skills/factory-security-auditor-audit/SKILL.md) và làm theo skill.
 
 ## Don'ts
 

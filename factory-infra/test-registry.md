@@ -4,7 +4,7 @@
 >
 > Không chứa giá trị của repo nào: mọi giá trị đến từ nhánh `test` của file registry.
 >
-> 🔴 Thuật toán — mã nội dung, luật bỏ qua, kiểm `scope` — nằm **duy nhất** trong script `registry` (nguồn trong kit: `factory-implementation/registry`, cài vào `~/.config/opencode/bin/registry` theo `docs/09-new-machine.md`). Persona **không** chép lại, không tự suy, không viết mã bằng tay.
+> 🔴 Thuật toán — mã nội dung, luật bỏ qua, kiểm `scope` — nằm **duy nhất** trong script `registry` (nguồn trong kit: `factory-infra/registry`, cài vào `~/.config/opencode/bin/registry` theo `docs/09-new-machine.md`). Persona **không** chép lại, không tự suy, không viết mã bằng tay.
 >
 > Script đọc và ghi artifact `subagent-registry.json` của task qua REST TMS.
 

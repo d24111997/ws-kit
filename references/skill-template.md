@@ -322,7 +322,7 @@ Vị trí thư mục skill khác nhau theo platform. Cấu trúc bên trong thư
 
 Quan sát tại ws-kit ngày 2026-12-11:
 
-- Skill chung nằm ở `skills/<tên-skill>/SKILL.md`. Skill Factory nằm ở `factory/factory-skills/<tên-skill>/SKILL.md`.
+- Skill chung nằm ở `skills/<tên-skill>/SKILL.md`. Skill Factory nằm ở `factory/factory-use-case/skills/<tên-skill>/SKILL.md`.
 - `scripts/kit-check.py` kiểm ba điểm: thư mục skill có `SKILL.md`, `name` trùng tên thư mục, `description` không rỗng.
 - Kit chưa kiểm độ dài 64 và 1024 ký tự. Kit chưa kiểm charset của `name`. Kit chưa kiểm các field tùy chọn của specification.
 - Thân bài của skill trong kit không có một khung duy nhất. Nhóm skill generic dùng mở đầu bằng Overview và When to Use. Nhóm `discuss-*` dùng Nguyên tắc và các Bước. Nhóm Factory ORI dùng Khi dùng, Tài liệu, Đầu vào, Đầu ra và Các bước.

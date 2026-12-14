@@ -8,14 +8,14 @@ Chỉ dùng Python 3 stdlib. Không cài provider, không ghi secret, không s�
 
 Các mắt xích, theo thứ tự:
 
-    clone-check       clone có `factory/factory-domain/README.md`
+    clone-check       clone có `factory/factory-entity/README.md`
     opencode-check    `opencode --version` chạy được
     mcp-tms           `opencode mcp list` có MCP `tms`
     agent-install     cài agent vào `~/.config/opencode/agents` (mode symlink)
     bin-registry      symlink `~/.config/opencode/bin/registry`
-    mirror-links      symlink gương factory-domain · factory-references · factory-skills
+    mirror-links      symlink gương factory-domain · factory-entity · factory-use-case
     entry-<harness>   block entry trong file global của harness có trên máy
-    skills-config     `opencode.jsonc` trỏ skills tới `<clone>/factory/factory-skills`
+    skills-config     `opencode.jsonc` trỏ skills tới `<clone>/factory/factory-use-case/skills`
 
 Chạy lại nhiều lần cho cùng kết quả: block không nhân bản, symlink đúng thì bỏ qua.
 Thoát 0 khi mọi mắt xích bắt buộc PASS; thoát 1 khi có mắt xích bắt buộc FAIL.
@@ -43,9 +43,8 @@ HARNESS_FILES = (
 
 MIRROR_LINKS = (
     "factory-domain",
-    "factory-example-workflows",
-    "factory-references",
-    "factory-skills",
+    "factory-entity",
+    "factory-use-case",
 )
 AGENTS_SUBDIR = Path(".config/opencode/agents")
 BIN_SUBDIR = Path(".config/opencode/bin")
@@ -223,11 +222,11 @@ class Report:
 
 
 def step_clone(report: Report, clone: Path) -> bool:
-    marker = clone / "factory" / "factory-domain" / "README.md"
+    marker = clone / "factory" / "factory-entity" / "README.md"
     if not marker.is_file():
         report.fail(
             "clone-check",
-            f"{clone} không chứa factory/factory-domain/README.md — sai clone kit?",
+            f"{clone} không chứa factory/factory-entity/README.md — sai clone kit?",
         )
         return False
     report.add("clone-check", "PASS", str(clone))
@@ -276,7 +275,7 @@ def step_mcp(report: Report) -> None:
 
 
 def step_agents(report: Report, clone: Path, home: Path) -> None:
-    script = clone / "factory" / "factory-scripts" / "factory-install-agents.py"
+    script = clone / "factory-infra" / "factory-install-agents.py"
     if not script.is_file():
         report.fail("agent-install", f"thiếu script {script}")
         return
@@ -305,7 +304,7 @@ def step_agents(report: Report, clone: Path, home: Path) -> None:
 def step_bin_registry(report: Report, clone: Path, home: Path) -> None:
     status, note = ensure_symlink(
         home / BIN_SUBDIR / "registry",
-        clone / "factory-implementation" / "registry",
+        clone / "factory-infra" / "registry",
         backup=True,
     )
     if status == "conflict":
@@ -353,7 +352,7 @@ def step_entries(report: Report, clone: Path, home: Path, template: str) -> None
 
 def step_skills_config(report: Report, clone: Path, home: Path) -> None:
     config = home / CONFIG_FILE
-    skills = clone / "factory" / "factory-skills"
+    skills = clone / "factory" / "factory-use-case" / "skills"
     if not config.is_file():
         report.add("skills-config", "WARN", f"không thấy {config} — bỏ qua kiểm")
         return
@@ -406,7 +405,7 @@ def main(argv=None) -> int:
     step_bin_registry(report, clone, home)
     step_mirrors(report, clone, home)
 
-    template_path = clone / "factory-implementation" / "factory-entry-template.md"
+    template_path = clone / "factory-infra" / "factory-entry-template.md"
     if template_path.is_file():
         step_entries(
             report, clone, home, template_path.read_text(encoding="utf-8")

@@ -1,7 +1,7 @@
 # Primary Agent Template — Workspace Kit
 
 File này là chuẩn biên tập cho primary agent trong kit.
-Mẫu áp cho agent ở `agents/` và mọi agent trong `factory/factory-agents/`, kể cả agent `mode: subagent` của Factory. Agent `mode: subagent` ngoài Factory không dùng mẫu này.
+Mẫu áp cho agent ở `agents/` và mọi agent trong `factory/factory-use-case/agents/`, kể cả agent `mode: subagent` của Factory. Agent `mode: subagent` ngoài Factory không dùng mẫu này.
 
 Mẫu này chỉ đổi cách sắp xếp nội dung.
 Mẫu này không tự thêm hành vi mới.

@@ -74,9 +74,9 @@ def main(argv=None) -> int:
         return fail("agents-dir phải là đường dẫn tuyệt đối")
     agents_dir.mkdir(parents=True, exist_ok=True)
 
-    sources = {p.stem: p for p in sorted((package / "factory-agents").glob("factory-*.md"))}
+    sources = {p.stem: p for p in sorted((package / "factory-use-case" / "agents").glob("factory-*.md"))}
     if not sources:
-        return fail("package không có agent nào trong factory-agents")
+        return fail("package không có agent nào trong factory-use-case/agents")
 
     for agent_id, source in sources.items():
         staged_path = agents_dir / source.name
@@ -109,7 +109,7 @@ def main(argv=None) -> int:
             if field in meta:
                 return fail(f"{agent_id} không được khai {field}")
 
-    skills = [p for p in (package / "factory-skills").iterdir() if p.is_dir()]
+    skills = [p for p in (package / "factory-use-case" / "skills").iterdir() if p.is_dir()]
     names = []
     for directory in skills:
         skill = directory / "SKILL.md"
@@ -128,8 +128,8 @@ def main(argv=None) -> int:
     if not profile.is_file():
         return fail("thiếu profile ví dụ")
     text = profile.read_text(encoding="utf-8")
-    if "factory/factory-skills" not in text:
-        return fail("profile skills phải trỏ factory/factory-skills")
+    if "factory/factory-use-case/skills" not in text:
+        return fail("profile skills phải trỏ factory/factory-use-case/skills")
     if "ws-kit/skills" in text:
         return fail("profile không được trỏ skills của kit")
 

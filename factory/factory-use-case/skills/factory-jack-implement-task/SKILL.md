@@ -16,8 +16,8 @@ description: >-
 
 - Mã Task triển khai và các trường `description`, `input`, `output` dự kiến, `acceptance_criteria`, `repo`, `branch`, `base`.
 - `repo`, `branch`, `base` đã chốt với Master.
-- [Cách làm việc chung](../../factory-references/factory-workflow.md) — các bước chạy stage, bàn giao, đóng Task.
-- [Harness và Adapter](../../factory-domain/harness.md) — khái niệm harness, Adapter và các năng lực của harness.
+- [Cách làm việc chung](../../references/workflow.md) — các bước chạy stage, bàn giao, đóng Task.
+- [Harness và Adapter](../../../factory-domain/harness.md) — khái niệm harness, Adapter và các năng lực của harness.
 
 ## Output
 
@@ -70,7 +70,7 @@ Bảng subagent của lifecycle:
    - Hai report lệch snapshot thì chụp lại snapshot rồi chạy lại vòng.
 8. **VERIFY.** Chạy kiểm chứng cuối và kết thúc stage.
    - **Chạy test, lint, type-check và build.** Ghi test run vào sổ test run của Task ngay sau mỗi lần chạy.
-   - **Kết thúc stage theo [Cách làm việc chung](../../factory-references/factory-workflow.md).** Gửi mã lên theo `repo` và `branch` của Task, ghi handover vào `output` của Task, đổi `assignee` cho người tiếp theo.
+   - **Kết thúc stage theo [Cách làm việc chung](../../references/workflow.md).** Gửi mã lên theo `repo` và `branch` của Task, ghi handover vào `output` của Task, đổi `assignee` cho người tiếp theo.
 
 ## Don'ts
 
