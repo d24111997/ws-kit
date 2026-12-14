@@ -44,8 +44,8 @@ description: >-
    - **Viết kịch bản khai thác cho finding Critical và High.**
      - Critical hoặc High phải có kịch bản khai thác.
 3. **Viết report.**
-   - **Ghi artifact `security-audit-N.md` của Task theo mẫu.**
-     - Ghi artifact `security-audit-N.md` của Task theo [Mẫu security audit](assets/security-audit-template.md). N là số kế tiếp sau các report cùng tiền tố; tăng số khi re-verify, không ghi đè.
+   - **Ghi artifact `security-audit-N.md` của Task qua Artifact Store theo mẫu.**
+     - Ghi artifact `security-audit-N.md` của Task qua Artifact Store theo [Mẫu security audit](assets/security-audit-template.md). N là số kế tiếp sau các report cùng tiền tố; tăng số khi re-verify, không ghi đè.
 
 ## Don'ts
 

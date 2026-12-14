@@ -2,7 +2,7 @@
 name: factory-ori-create-tasks
 description: >-
   Dùng skill này khi Master đã duyệt danh sách Task và bảo tạo.
-  Skill tạo cả danh sách Task trong kho Task cùng lúc.
+  Skill tạo cả danh sách Task trong Task Store cùng lúc.
 ---
 
 # Skill: `factory-ori-create-tasks`
@@ -14,12 +14,12 @@ Dùng khi Master đã duyệt danh sách Task đề xuất và bảo tạo.
 ## Input
 
 - Danh sách Task đã duyệt: Task tổng, Task thảo luận và các Task con, kèm `assignee`, `approver`, `blocked_by`, chỗ làm việc, `input`, `output` dự kiến và `acceptance_criteria` của từng Task.
-- Project đích trong kho Task.
+- Project đích trong Task Store.
 - [Cách làm việc chung](../../references/workflow.md) — bước chia Task.
 
 ## Output
 
-- Các Task trong kho với mã thật do kho cấp.
+- Các Task trong Task Store với mã thật do Task Store cấp.
 - Báo cáo cho Master: mã của từng Task.
 
 ## How it works
@@ -29,7 +29,7 @@ Dùng khi Master đã duyệt danh sách Task đề xuất và bảo tạo.
    - Mỗi stage đúng một Task con của Task tổng.
    - `assignee` đúng một người. `approver` một người hoặc trống.
    - `blocked_by` chỉ tới Task trong danh sách, không trỏ chính nó, không tạo vòng.
-2. **Ghi nội dung từng Task.** Ghi nội dung từng Task trong danh sách đã duyệt vào kho Task. Sang bước 3 khi nội dung từng Task đã ghi vào kho.
+2. **Ghi nội dung từng Task.** Ghi nội dung từng Task trong danh sách đã duyệt vào Task Store. Sang bước 3 khi nội dung từng Task đã ghi vào Task Store.
    - Handover của mỗi stage thuộc `output` của chính Task của stage đó; Task đọc tiếp tham chiếu tới handover đó trong `input` của nó. Xem [Handover](../../../factory-entity/handover.md).
 3. **Tạo Task tổng và các Task con.** Tạo Task tổng trước, rồi Task thảo luận và các Task con theo thứ tự stage, gắn quan hệ cha–con đã khai. Sang bước 4 khi mọi Task đã tạo và đã gắn quan hệ cha–con.
 4. **Gắn quan hệ chặn.** Gắn quan hệ chặn bằng mã thật của Task chặn ở phía bị chặn. Sang bước 5 khi quan hệ chặn đã gắn bằng mã thật.

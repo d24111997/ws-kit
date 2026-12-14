@@ -2,7 +2,7 @@
 
 > Nguồn: TH-92 comment 3016; sửa stage triển khai theo `T-269/D-19`.
 
-**Việc ví dụ:** thêm bộ lọc trạng thái cho trang đơn hàng. Mã Task dưới đây là ví dụ; kho Task cấp mã thật lúc ghi.
+**Việc ví dụ:** thêm bộ lọc trạng thái cho trang đơn hàng. Mã Task dưới đây là ví dụ; Task Store cấp mã thật lúc ghi.
 
 **Bảng Task**
 
@@ -20,7 +20,7 @@
 2. **Liệt kê và tạo danh sách Task.** Master bảo ORI liệt kê danh sách Task. ORI đưa danh sách năm Task trên. Master OK. ORI tạo cả năm Task cùng lúc, đúng `assignee`, `approver` và trạng thái như bảng. Task 4 `blocked_by` Task 3; Task 5 `blocked_by` Task 4.
 3. **Thảo luận tiếp, đóng Task 2.** Master và ORI thảo luận tiếp theo danh sách đã tạo; có thể ghi một file markdown tuỳ chọn. Master nói kết thúc thảo luận. ORI đóng Task 2 thành `done`.
 4. **Stage giao diện.** ORI mở phiên cho Rei trên Task 3; Task 3 chuyển `doing`. Rei trao đổi với Master trong phiên đó, làm file thiết kế, ghi handover. Rei trả `assignee` của Task 3 về Master. Master duyệt giao diện; đạt thì đóng Task 3 thành `done`.
-5. **Stage kịch bản.** Task 4 hết bị chặn. ORI mở phiên cho Bard trên Task 4; Task 4 chuyển `doing`. Bard đọc Task 4, yêu cầu gốc trong kho, file thiết kế và handover của Task 3. Bard viết kịch bản; Master duyệt từng file kịch bản. Xong thì Bard trả `assignee` về Master; Master đóng Task 4 thành `done`.
+5. **Stage kịch bản.** Task 4 hết bị chặn. ORI mở phiên cho Bard trên Task 4; Task 4 chuyển `doing`. Bard đọc Task 4, yêu cầu gốc trong Task Store, file thiết kế và handover của Task 3. Bard viết kịch bản; Master duyệt từng file kịch bản. Xong thì Bard trả `assignee` về Master; Master đóng Task 4 thành `done`.
 6. **Stage triển khai.** Task 5 hết bị chặn. ORI mở phiên cho Jack trên Task 5; Task 5 chuyển `doing`. Jack đọc Task 5, file thiết kế và handover của Task 3, kịch bản và handover của Task 4. Đọc xong, Jack làm mã theo quy trình của Jack, gửi mã lên, rồi mới ghi handover là báo cáo đã xong vào `output`. Jack trả `assignee` về Master. Master kiểm mã; đạt thì đóng Task 5 thành `done`.
 7. **Đóng việc lớn.** Master đóng Task 1 ở mốc Master chọn cho việc này.
 

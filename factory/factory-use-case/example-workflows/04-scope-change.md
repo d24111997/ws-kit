@@ -2,7 +2,7 @@
 
 > Nguồn: TH-92 comment 3019, duyệt ở `T-269/D-21`; sửa stage triển khai theo `T-269/D-19`.
 
-**Việc ví dụ:** thêm bộ lọc trạng thái cho trang đơn hàng, cùng việc với Luồng 1, nhưng phát sinh thêm một trạng thái khi đang viết kịch bản. Mã Task dưới đây là ví dụ; kho Task cấp mã thật lúc ghi.
+**Việc ví dụ:** thêm bộ lọc trạng thái cho trang đơn hàng, cùng việc với Luồng 1, nhưng phát sinh thêm một trạng thái khi đang viết kịch bản. Mã Task dưới đây là ví dụ; Task Store cấp mã thật lúc ghi.
 
 **Bảng Task**
 

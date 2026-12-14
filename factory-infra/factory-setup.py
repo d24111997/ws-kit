@@ -13,7 +13,7 @@ Các mắt xích, theo thứ tự:
     mcp-tms           `opencode mcp list` có MCP `tms`
     agent-install     cài agent vào `~/.config/opencode/agents` (mode symlink)
     bin-registry      symlink `~/.config/opencode/bin/registry`
-    mirror-links      symlink gương factory-domain · factory-entity · factory-use-case
+    mirror-links      symlink gương factory-entity · factory-use-case
     entry-<harness>   block entry trong file global của harness có trên máy
     skills-config     `opencode.jsonc` trỏ skills tới `<clone>/factory/factory-use-case/skills`
 
@@ -42,7 +42,6 @@ HARNESS_FILES = (
 )
 
 MIRROR_LINKS = (
-    "factory-domain",
     "factory-entity",
     "factory-use-case",
 )

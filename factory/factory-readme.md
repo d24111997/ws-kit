@@ -6,13 +6,13 @@ Gói này mô tả về Factory. Khái niệm nằm trong `factory-entity/`. Cá
 
 | Thư mục | Nội dung |
 |---|---|
-| `factory-entity/` | Khái niệm Factory: Task, stage, phiên, handover, approval, scenario. |
-| `factory-interface/` | Tầng interface của Factory (chưa có file trong đợt tách). |
+| `factory-entity/` | Khái niệm Factory: Task, stage, phiên, handover, approval, scenario, harness. |
+| `factory-interface/` | Tầng interface của Factory gồm bốn file: Task Store (`task-store.md`), Artifact Store (`artifact-store.md`), Test Run Store (`test-run-store.md`), Session Gateway (`session-gateway.md`). |
 | `factory-use-case/` | Tầng use case: agent, skill, luồng ví dụ và cách làm việc chung. |
 | `factory-use-case/agents/` | Các agent trong Factory: ORI, Rei, Bard, Jack, Developer, Planner, Impl Reviewer, Test Engineer, Code Reviewer, Security Auditor. |
 | `factory-use-case/example-workflows/` | Các luồng ví dụ theo trường hợp. |
 | `factory-use-case/references/` | Cách làm việc chung và phương pháp theo chủ sở hữu. |
-| `factory-use-case/skills/` | Các skill của Factory. |
+| `factory-use-case/skills/` | Các skill của Factory, gồm cả `factory-session-management`. |
 
 ## Lệnh kiểm tĩnh
 

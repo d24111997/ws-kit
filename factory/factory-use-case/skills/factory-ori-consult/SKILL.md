@@ -20,7 +20,7 @@ Hai bên thảo luận trong phiên này. Khi chốt hướng trên Task thảo 
 
 - Ý định thô của Master, nguyên văn hoặc tóm sát.
 - Bối cảnh liên quan: hồ sơ, vault, source code.
-- Task thảo luận trong kho nếu danh sách Task đã tạo.
+- Task thảo luận trong Task Store nếu danh sách Task đã tạo.
 - Phản hồi của Master trong lượt thảo luận này.
 - [Cách làm việc chung](../../references/workflow.md) — các bước từ ý định đến đóng Task thảo luận.
 - [Task](../../../factory-entity/task.md) — trường, trạng thái và quan hệ của Task.
