@@ -12,7 +12,7 @@ Gói này mô tả về Factory. Khái niệm nằm trong `factory-entity/`. Cá
 | `factory-use-case/agents/` | Các agent trong Factory: ORI, Rei, Bard, Jack, Developer, Planner, Impl Reviewer, Test Engineer, Code Reviewer, Security Auditor. |
 | `factory-use-case/example-workflows/` | Các luồng ví dụ theo trường hợp. |
 | `factory-use-case/references/` | Cách làm việc chung và phương pháp theo chủ sở hữu. |
-| `factory-use-case/skills/` | Các skill của Factory, gồm cả `factory-session-management`. |
+| `factory-use-case/skills/` | Các skill của Factory, gồm cả `factory-session-create-new` và `factory-session-resume`. |
 
 ## Lệnh kiểm tĩnh
 

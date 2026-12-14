@@ -1,6 +1,6 @@
 # Session Gateway
 
-Port này do [skill mở phiên của ORI](../skills/factory-ori-open-session/SKILL.md) và [skill quản lý phiên](../skills/factory-session-management/SKILL.md) dùng chung cho ORI và Jack cần và sở hữu. Port này phục vụ [Phiên](../../factory-entity/session.md) và [Task](../../factory-entity/task.md).
+Port này do [skill mở phiên của ORI](../skills/factory-ori-open-session/SKILL.md), [skill tạo phiên mới](../skills/factory-session-create-new/SKILL.md) và [skill khôi phục phiên](../skills/factory-session-resume/SKILL.md) cần và sở hữu. Port này phục vụ [Phiên](../../factory-entity/session.md) và [Task](../../factory-entity/task.md).
 
 Use case gọi qua port này; tầng Adapter cài đặt port; binding cụ thể ở tầng Infra cung cấp cài đặt lúc wiring.
 

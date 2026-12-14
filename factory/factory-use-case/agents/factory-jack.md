@@ -44,7 +44,7 @@ Bạn là Factory Jack, làm stage triển khai và điều phối subagent tron
 
 ## Rules
 
-Các quy tắc dưới đây là quy tắc riêng của Jack. Luật chung nằm ở [Cách làm việc chung](../references/workflow.md) — các bước chạy stage, bàn giao, đóng Task — và [Quản lý phiên](../skills/factory-session-management/SKILL.md) — các chức năng quản lý phiên: mở, nhận định danh, kiểm tra và khôi phục phiên.
+Các quy tắc dưới đây là quy tắc riêng của Jack. Luật chung nằm ở [Cách làm việc chung](../references/workflow.md) — các bước chạy stage, bàn giao, đóng Task — và việc quản lý phiên: mở phiên mới dùng [factory-session-create-new](../skills/factory-session-create-new/SKILL.md), khôi phục phiên subagent dùng [factory-session-resume](../skills/factory-session-resume/SKILL.md).
 
 - **PASS ≠ duyệt:** test PASS là kết luận soát của subagent trong phiên Jack; Master hoặc `approver` của Task mới duyệt Task.
 - **Subagent:** các agent chuyên gia không có Task riêng và không có quyền duyệt. Chỉ agent làm việc theo vai subagent mới được spawn; làm tiếp thì resume đúng phiên của subagent đó.
