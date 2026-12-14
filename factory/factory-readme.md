@@ -7,8 +7,8 @@ Gói này mô tả về Factory. Khái niệm nằm trong `factory-entity/`. Cá
 | Thư mục | Nội dung |
 |---|---|
 | `factory-entity/` | Khái niệm Factory: Task, stage, phiên, handover, approval, scenario. |
-| `factory-adapter/` | Tầng adapter của Factory gồm ba file cài đặt các cổng ở Use Case: Task Store Adapter (`task-store-adapter.md`), Test Run Store Adapter (`test-run-store-adapter.md`), Session Gateway Adapter (`session-gateway-adapter.md`). |
-| `factory-use-case/` | Tầng use case: agent, skill, luồng ví dụ và cách làm việc chung. Chứa `ports/` là định nghĩa cổng do use case sở hữu (ba file: `session-gateway.md`, `task-store.md`, `test-run-store.md`); thao tác với artifact gắn Task đi qua Task Store. |
+| `factory-adapter/` | Tầng adapter của Factory gồm hai file cài đặt các cổng ở Use Case: Task Store Adapter (`task-store-adapter.md`), Session Gateway Adapter (`session-gateway-adapter.md`). |
+| `factory-use-case/` | Tầng use case: agent, skill, luồng ví dụ và cách làm việc chung. Chứa `ports/` là định nghĩa cổng do use case sở hữu (hai file: `session-gateway.md`, `task-store.md`); thao tác với artifact và lượt chạy test gắn Task đi qua Task Store. |
 | `factory-use-case/agents/` | Các agent trong Factory: ORI, Rei, Bard, Jack, Developer, Planner, Impl Reviewer, Test Engineer, Code Reviewer, Security Auditor. |
 | `factory-use-case/example-workflows/` | Các luồng ví dụ theo trường hợp. |
 | `factory-use-case/references/` | Cách làm việc chung và phương pháp theo chủ sở hữu. |
