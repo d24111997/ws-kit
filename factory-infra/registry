@@ -109,7 +109,7 @@ http() {
   CODE=$code
 }
 
-# In câu lỗi REST một dòng, đọc `error`/`message` từ $BODY.
+# In câu lỗi REST một dòng, đọc `code`/`message` của envelope từ $BODY.
 die_http() {
   local action=$1 detail
   detail=$(python3 - "$BODY" <<'PY'
@@ -118,12 +118,14 @@ import json, sys
 try:
     with open(sys.argv[1], encoding="utf-8") as handle:
         body = json.load(handle)
-    error = str(body.get("error", ""))
+    code = str(body.get("code", ""))
     message = str(body.get("message", ""))
-    if message:
-        print("%s: %s" % (error, message))
+    if code and message:
+        print("%s: %s" % (code, message))
+    elif code:
+        print(code)
     else:
-        print(error)
+        print(message)
 except Exception:
     print("")
 PY
@@ -136,14 +138,14 @@ PY
   exit 1
 }
 
-# Đọc error code từ $BODY (dùng cho 404/401).
-body_error() {
+# Đọc mã lỗi của envelope từ $BODY (dùng cho 404/401).
+body_code() {
   python3 - "$BODY" <<'PY'
 import json, sys
 
 try:
     with open(sys.argv[1], encoding="utf-8") as handle:
-        print(str(json.load(handle).get("error", "")))
+        print(str(json.load(handle).get("code", "")))
 except Exception:
     print("")
 PY
@@ -151,7 +153,7 @@ PY
 
 # GET artifact mới nhất; ghi $REG và gán REV.
 fetch_registry() {
-  local error
+  local ecode
   http GET "/api/v1/tasks/$REF/artifacts/$NAME"
   case "$CODE" in
     200)
@@ -161,20 +163,24 @@ import json, sys
 body_path, out_path = sys.argv[1:3]
 with open(body_path, encoding="utf-8") as handle:
     body = json.load(handle)
-content = body.get("content")
+data = body.get("data")
+if not isinstance(data, dict):
+    print("[registry] subagent-registry.json không phải object JSON — báo Jack", file=sys.stderr)
+    sys.exit(1)
+content = data.get("content")
 if not isinstance(content, dict):
     print("[registry] subagent-registry.json không phải object JSON — báo Jack", file=sys.stderr)
     sys.exit(1)
 with open(out_path, "w", encoding="utf-8") as handle:
     json.dump(content, handle, ensure_ascii=False, indent=2)
     handle.write("\n")
-print(body.get("rev", ""))
+print(data.get("rev", ""))
 PY
 ) || exit 1
       ;;
     404)
-      error=$(body_error)
-      case "$error" in
+      ecode=$(body_code)
+      case "$ecode" in
         task_not_found)
           err "[registry] task $REF không tồn tại trên TMS"
           exit 1
@@ -189,8 +195,8 @@ PY
       esac
       ;;
     401)
-      error=$(body_error)
-      err "[registry] TMS từ chối key (HTTP 401 $error) — kiểm key máy"
+      ecode=$(body_code)
+      err "[registry] TMS từ chối key (HTTP 401 $ecode) — kiểm key máy"
       exit 1
       ;;
     *)
@@ -496,7 +502,7 @@ with open(out_path, "w", encoding="utf-8") as handle:
 PY
       http POST "/api/v1/tasks/$REF/artifacts" "$TMPD/post.json"
       if [ "$CODE" = "201" ]; then
-        newrev=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("rev",""))' "$BODY")
+        newrev=$(python3 -c 'import json,sys;body=json.load(open(sys.argv[1]));print((body.get("data") or {}).get("rev",""))' "$BODY")
         printf 'ok %s %s %s rev %s\n' "$fp" "$scope" "$result" "$newrev"
         exit 0
       fi
