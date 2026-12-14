@@ -37,7 +37,7 @@ FIXTURE_FILES = [
     "references/scenario-template.md",
     "references/testing-strategy.md",
     "references/context-loading.md",
-    "factory-implementation/subagent-registry.md", "factory-implementation/test-registry.md",
+    "factory-infra/subagent-registry.md", "factory-infra/test-registry.md",
     "factory/factory-readme.md",
 ]
 

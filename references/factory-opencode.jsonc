@@ -4,7 +4,7 @@
   // Cài 10 file Markdown agent một lần cho cả máy theo docs/09-new-machine.md §3.
   // Thay <provider>/<model> bằng model thật của máy.
   "default_agent": "factory-ori",
-  "skills": ["<abs-path>/factory/factory-skills"],
+  "skills": ["<abs-path>/factory/factory-use-case/skills"],
   "agents": {
     "factory-ori": { "model": "<provider>/<model>" },
     "factory-rei": { "model": "<provider>/<model>" },
