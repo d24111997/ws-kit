@@ -1,15 +1,12 @@
 # Session Gateway Adapter
 
-Adapter này cài đặt port [Session Gateway](../factory-use-case/ports/session-gateway.md). Adapter này nối port đó với hệ thống phiên ngoài ở tầng Infra.
+Adapter này nối port [Session Gateway](../factory-use-case/ports/session-gateway.md) với triển khai chi tiết của hệ thống phiên ở tầng Infra.
 
 ## Trách nhiệm của adapter
 
 | Việc adapter làm | Đầu ra cho use case |
 |---|---|
-| Mở phiên mới từ prompt đúng agent và đúng thư mục làm việc | Session mới kèm định danh phiên do hệ thống phiên ngoài sinh |
-| Nhận diện định danh của phiên vừa mở | Đúng một định danh phiên kèm kết quả mở |
-| Đọc thông tin phiên vừa mở đúng một lần, chỉ đọc, và đối chiếu định danh, agent và thư mục với lượt mở | Kết quả đối chiếu |
-| Trả kết quả mở và đối chiếu trong cùng một lần gọi của use case | Session kèm định danh phiên và kết quả đối chiếu trong một lần gọi |
+| Mở phiên mới từ prompt đúng agent và đúng thư mục làm việc | Session mới kèm định danh phiên do hệ thống phiên sinh |
 | Khôi phục phiên theo `session_id` được đưa | Đúng phiên có `session_id` đã đưa |
 
 ## Quy tắc bắt buộc của adapter
