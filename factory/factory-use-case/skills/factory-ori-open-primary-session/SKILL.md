@@ -23,7 +23,6 @@ Mở phiên chỉ cần mã Task. Prompt mở phiên chứa mã Task và yêu c�
 ## Output
 
 - Phiên mới đúng agent của `assignee` và đúng thư mục làm việc của Task; hoặc lý do dừng.
-- Trường hợp không có Session Gateway: agent, thư mục làm việc và prompt mở phiên để Master tự mở phiên.
 
 ## How it works
 
@@ -42,40 +41,26 @@ Mở phiên chỉ cần mã Task. Prompt mở phiên chứa mã Task và yêu c�
    ```
 
    Title phiên là `<mã Task> — <title Task>`. Sang bước 5 khi đã dựng prompt và title phiên.
-5. **Kiểm Session Gateway.** Kiểm Session Gateway đã cấu hình cho harness đang chạy. Sang bước 6 khi có Session Gateway. Sang bước 7 khi chưa có Session Gateway.
-   - Chưa có Session Gateway: báo cần mở thủ công. Đưa Master ba thứ: agent, thư mục làm việc ở bước 3 và prompt ở bước 4. Dừng.
-6. **Mở và đối chiếu phiên.** Gọi Session Gateway với agent, thư mục, title và prompt ở trên.
+5. **Mở và đối chiếu phiên.** Gọi Session Gateway với agent, thư mục, title và prompt ở trên.
    - Đối chiếu theo [Phiên](../../../factory-entity/session.md) — phiên giữ `task_id`; một Task có thể có nhiều phiên. Session Gateway trả kết quả mở đúng một phiên và thông tin đối chiếu khớp agent, thư mục và title: báo mã phiên cho Master rồi dừng.
    - Thiếu kết quả, nhiều phiên, thông tin lệch hoặc lỗi: dừng và báo lý do một lần.
-   - Chưa rõ phiên đã mở hay chưa: dừng và báo Master.
-7. **Mở thủ công khi không có Session Gateway.** Trường hợp này thay cho bước 6 khi chưa có Session Gateway ở bước 5.
-   - ORI đưa agent, thư mục làm việc và prompt rồi dừng. Master mở phiên mới bằng đúng agent và thư mục đó.
-   - Mở thủ công vẫn là phiên của `assignee` của Task.
-
-Master hỏi tiến độ thì dùng skill `factory-ori-progress`.
+   - Chưa rõ phiên đã mở hay chưa: dừng và báo Master, không đề nghị mở thêm.
 
 ## Don'ts
 
 - Không tự tạo thư mục ngoài thỏa thuận.
-- Không tự tìm cách mở phiên ngoài Session Gateway.
-- Không tự coi Task bị chặn bởi Task đã `cancelled` là hết chặn.
-- Không thử lại khi mở phiên lỗi hoặc chưa rõ phiên đã mở hay chưa.
-- Không mở phiên khác khi Session Gateway trả thiếu kết quả, nhiều phiên, thông tin lệch hoặc lỗi.
-- Không đề nghị mở thêm khi chưa rõ phiên đã mở hay chưa.
 - Không theo dõi phiên sau khi mở.
 - Không đánh thức phiên khi phiên xong.
 
 ## Rules
 
-- Chỉ dùng Session Gateway đã cấu hình cho harness đang chạy.
+- Mở phiên qua thao tác `open_session` của Session Gateway trong port.
 
 ## Stop and escalate
 
-- Thiếu file thì dừng và báo Master.
-- Thiếu mã Task, hoặc Master nhắc chung chung không chỉ Task nào, thì dừng và hỏi lại.
 - Thư mục làm việc chưa tồn tại thì dừng và báo Master cần tạo thư mục trước.
 
 ## Verification
 
 - [ ] Đã đọc `title`, `status`, `assignee`, `blocked_by`, `repo`, `branch` của Task và xác định thư mục làm việc tồn tại. Chưa đọc đủ sáu trường này hoặc thư mục chưa tồn tại thì chưa báo xong.
-- [ ] Đã mở đúng một phiên khớp `assignee`, thư mục làm việc và title, hoặc đã đưa agent, thư mục làm việc và prompt cho Master mở thủ công. Chưa mở được phiên và chưa đưa đủ ba thứ này thì chưa báo xong.
+- [ ] Đã mở đúng một phiên khớp `assignee`, thư mục làm việc và title. Chưa mở đúng một phiên khớp `assignee`, thư mục làm việc và title thì chưa báo xong.

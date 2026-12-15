@@ -1,7 +1,7 @@
 ---
 name: factory-jack-open-sub-session
 description: >-
-  Jack mở phiên subagent mới đúng persona và đúng thư mục làm việc của Task qua Session Gateway khi spawn subagent lần đầu trong phiên triển khai. Không dùng khi mở phiên cho `assignee` của Task (dùng `factory-ori-open-primary-session` thay vào đó) hoặc khôi phục phiên đã lưu (dùng `factory-session-resume` thay vào đó).
+  Jack mở phiên subagent mới đúng persona và đúng thư mục làm việc của Task qua Session Gateway khi spawn subagent lần đầu trong phiên triển khai.
 ---
 
 # Skill: `factory-jack-open-sub-session`
