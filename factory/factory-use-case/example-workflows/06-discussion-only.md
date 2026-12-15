@@ -2,7 +2,7 @@
 
 > Nguồn: TH-92 comment 3026, duyệt ở `T-269/D-22`.
 
-**Việc ví dụ:** tìm hiểu có nên thêm bộ lọc trạng thái cho trang đơn hàng. Sau thảo luận, Master quyết chưa làm việc này, chỉ cần ghi lại phần đã tìm hiểu. Mã Task dưới đây là ví dụ; kho Task cấp mã thật lúc ghi.
+**Việc ví dụ:** tìm hiểu có nên thêm bộ lọc trạng thái cho trang đơn hàng. Sau thảo luận, Master quyết chưa làm việc này, chỉ cần ghi lại phần đã tìm hiểu. Mã Task dưới đây là ví dụ; Task Store cấp mã thật lúc ghi.
 
 **Bảng Task**
 

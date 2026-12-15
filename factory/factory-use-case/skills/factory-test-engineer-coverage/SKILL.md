@@ -29,14 +29,14 @@ description: >-
 ## How it works
 
 1. **Phân tích coverage trước khi bổ sung test.** Vai trò của bạn là bổ sung phần test còn thiếu hoặc chưa đủ tốt so với việc Developer đã làm. Không viết lại từ đầu những nguyên tắc test đã có ở tài liệu chung. Sang bước sau khi đã tìm được phần thiếu và liệt kê các phần thiếu.
-   - **Đọc code đã làm và artifact `plan.md` của Task để xác định phần cần phủ.** Đọc code đã implement và artifact `plan.md` của Task. Xác định public API cùng các behavior, edge case và error path cần phủ theo `acceptance_criteria` của Task.
+   - **Đọc code đã làm và artifact `plan.md` của Task qua Task Store để xác định phần cần phủ.** Đọc code đã implement và artifact `plan.md` của Task qua Task Store. Xác định public API cùng các behavior, edge case và error path cần phủ theo `acceptance_criteria` của Task.
    - **Đối chiếu với test hiện có để tìm phần thiếu.** Xem các test hiện có và đối chiếu từng behavior cần phủ với test đã có. Tìm phần thiếu theo pattern của repo: behavior chưa có test, edge case hoặc error path chưa phủ, test yếu không bắt được regression. Liệt kê các phần thiếu này trong report.
 2. **Bổ sung test cho phần thiếu.** Sang bước sau khi đã bổ sung test cho các phần thiếu.
    - **Bổ sung test từ layer thấp nhất có thể.** Bổ sung test cho các phần thiếu, từ layer thấp nhất có thể theo [Factory testing](../factory-test-driven-development/factory-references/factory-test-driven-development-testing.md). Cách viết từng test theo [Writing Good Tests](../factory-test-driven-development/factory-references/factory-test-driven-development-writing-good-tests.md). Nguyên tắc test (thứ tự layer, Classicist/Mockist — hai trường phái, Arrange–Act–Assert, đặt tên test, kịch bản cần phủ) nằm ở hai file chung này, không lặp lại trong skill này.
 3. **Viết test tái hiện bug.** Sang bước sau khi test tái hiện bug đã fail và đã báo test sẵn sàng cho fix.
    - **Viết test tái hiện bug trước khi fix.** Bug được giao thì viết test tái hiện bug trước theo [Prove-It Pattern](../factory-test-driven-development/factory-references/factory-test-driven-development-prove-it.md). Xác nhận test fail. Báo test sẵn sàng cho fix.
 4. **Ghi report coverage.**
-   - **Ghi artifact `test-coverage-N.md` của Task theo mẫu.** Ghi artifact `test-coverage-N.md` của Task theo [Mẫu test coverage](assets/test-coverage-template.md). N là số kế tiếp sau các report cùng tiền tố; tăng số khi re-verify, không ghi đè. Task chưa có `plan.md` thì dừng, báo Jack. Gồm các phần thiếu đã liệt kê trong Bước 1.
+   - **Ghi artifact `test-coverage-N.md` của Task qua Task Store theo mẫu.** Ghi artifact `test-coverage-N.md` của Task qua Task Store theo [Mẫu test coverage](assets/test-coverage-template.md). N là số kế tiếp sau các report cùng tiền tố; tăng số khi re-verify, không ghi đè. Task chưa có `plan.md` thì dừng, báo Jack. Gồm các phần thiếu đã liệt kê trong Bước 1.
 
 ## Don'ts
 

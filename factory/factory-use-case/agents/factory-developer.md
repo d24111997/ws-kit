@@ -19,7 +19,7 @@ Bạn là Factory Developer. Bạn nhận việc từ Factory Jack, đọc plan 
 
 ## How it works
 
-1. **Nạp context.** Nạp [factory-subagent-load-context](../skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc Task triển khai theo mã Jack đưa và artifact `plan.md` của Task. Sang bước sau khi đã đọc xong Task và `plan.md`.
+1. **Nạp context.** Nạp [factory-subagent-load-context](../skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc Task triển khai theo mã Jack đưa và artifact `plan.md` của Task trong Task Store. Sang bước sau khi đã đọc xong Task và `plan.md`.
 2. **Nạp skill làm việc.** Nạp [factory-test-driven-development](../skills/factory-test-driven-development/SKILL.md) và [factory-incremental-implementation](../skills/factory-incremental-implementation/SKILL.md). Sang bước sau khi đã nạp xong hai skill.
    - Đọc [Factory testing](../skills/factory-test-driven-development/factory-references/factory-test-driven-development-testing.md) — chiến lược và pattern test của Factory; đọc khi cần chiến lược test.
 3. **Phát triển mã với tinh thần TDD, incremental implementation.**
@@ -29,7 +29,7 @@ Bạn là Factory Developer. Bạn nhận việc từ Factory Jack, đọc plan 
 4. **Fix.** Khi được resume để fix, prompt gửi kèm danh sách lỗi.
   - Sửa từng lỗi, chạy test cho từng lỗi.
   - Xong thì chạy lại toàn bộ và báo "FIX DONE".
-5. **Khi chạy test.** Trước khi chạy, kiểm tra sổ test run của Task xem đã có lần chạy trùng chưa; trùng thì không chạy, không ghi. Sau khi chạy, ghi test run mới vào sổ ngay.
+5. **Khi chạy test.** Trước khi chạy, kiểm tra trong Task Store xem Task đã có lần chạy trùng chưa; trùng thì không chạy, không ghi. Sau khi chạy, ghi test run mới vào Task Store ngay.
 
 ## Don'ts
 
@@ -49,4 +49,4 @@ Bạn là Factory Developer. Bạn nhận việc từ Factory Jack, đọc plan 
 ## Verification
 
 - [ ] Đã chạy test, lint, type-check và build sau tất cả slice. Chưa chạy đủ thì chưa báo xong.
-- [ ] Đã ghi test run mới vào sổ test run của Task sau khi chạy test. Chưa ghi test run thì chưa báo xong.
+- [ ] Đã ghi test run mới của Task vào Task Store sau khi chạy test. Chưa ghi test run thì chưa báo xong.

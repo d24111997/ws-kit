@@ -2,7 +2,7 @@
 
 > Nguồn: TH-92 comment 3020; sửa stage triển khai theo `T-269/D-19`, sửa người mở phiên mới theo `T-269/D-23`.
 
-**Việc ví dụ:** cùng việc thêm bộ lọc trạng thái cho trang đơn hàng như Luồng 1. Stage triển khai dài nên phiên của Jack phải mở hai lần. Mã Task dưới đây là ví dụ; kho Task cấp mã thật lúc ghi.
+**Việc ví dụ:** cùng việc thêm bộ lọc trạng thái cho trang đơn hàng như Luồng 1. Stage triển khai dài nên phiên của Jack phải mở hai lần. Mã Task dưới đây là ví dụ; Task Store cấp mã thật lúc ghi.
 
 Luồng này không đổi bảng Task so với Luồng 1. Nó chỉ nói một stage chạy qua nhiều phiên thì giữ thông tin ở đâu và phiên sau đọc gì. Ví dụ dưới đây đặt ở stage triển khai; cách giữ thông tin áp dụng cho cả ba stage.
 
@@ -23,7 +23,7 @@ Luồng này không đổi bảng Task so với Luồng 1. Nó chỉ nói một 
 3. **Thảo luận tiếp, đóng Task 2.** Master và ORI thảo luận tiếp theo danh sách đã tạo; có thể ghi một file markdown tuỳ chọn. Master nói kết thúc thảo luận. ORI đóng Task 2 thành `done`.
 4. **Stage giao diện và stage kịch bản chạy xong.** ORI mở phiên cho Rei trên Task 3, rồi mở phiên cho Bard trên Task 4, theo đúng các bước của Luồng 1. Task 3 và Task 4 lần lượt `done`. Task 5 hết bị chặn.
 5. **Phiên thứ nhất của stage triển khai.** ORI mở phiên cho Jack trên Task 5; Task 5 chuyển `doing`. Jack đọc Task 5, file thiết kế và handover của Task 3, kịch bản và handover của Task 4. Jack làm được một phần thì phiên hết khả năng làm tiếp. Jack ghi tình hình hiện tại vào `note` của Task 5: đã chốt gì, còn lại gì, đang dở ở đâu. Jack không đổi `assignee`, không đổi trạng thái, không trả Task về Master. Task 5 vẫn `doing`, `assignee` vẫn là Jack.
-6. **Phiên thứ hai của stage triển khai.** ORI mở hoặc Master tự mở phiên mới cho Jack trên cùng Task 5. Jack đọc Task 5 trước khi làm tiếp: `note` cho tình hình hiện tại, mô tả cho việc cần làm, `input` cho phải đọc gì, `output` cho phải trả gì, điều kiện đạt cho mốc xong. Jack đọc thêm các sản phẩm đang có trong kho và mã đã gửi lên nếu có. Cần thêm chi tiết của phiên trước thì đọc lại hội thoại của phiên đó trong kho phiên. `assignee` giữ nguyên là Jack, vì đổi phiên không phải bàn giao.
+6. **Phiên thứ hai của stage triển khai.** ORI mở hoặc Master tự mở phiên mới cho Jack trên cùng Task 5. Jack đọc Task 5 trước khi làm tiếp: `note` cho tình hình hiện tại, mô tả cho việc cần làm, `input` cho phải đọc gì, `output` cho phải trả gì, điều kiện đạt cho mốc xong. Jack đọc thêm các sản phẩm đang có trong Task Store và mã đã gửi lên nếu có. Cần thêm chi tiết của phiên trước thì đọc lại hội thoại của phiên đó trong kho phiên. `assignee` giữ nguyên là Jack, vì đổi phiên không phải bàn giao.
 7. **Đóng stage triển khai.** Jack làm xong, gửi mã lên, ghi handover là báo cáo đã xong vào `output`. Jack trả `assignee` về Master. Master kiểm mã; đạt thì đóng Task 5 thành `done`.
 8. **Đóng việc lớn.** Master đóng Task 1 ở mốc Master chọn cho việc này.
 

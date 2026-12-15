@@ -30,12 +30,12 @@ Bạn là Factory Planner. Bạn nhận yêu cầu và quyết định đã ch�
 
 ## How it works
 
-1. **Nạp context.** Nạp [factory-subagent-load-context](../skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc Task triển khai, artifact `plan-context.md` của Task và tài liệu nghiệp vụ trong docs repo của dự án. Sang bước sau khi đã đọc xong các thứ trên.
+1. **Nạp context.** Nạp [factory-subagent-load-context](../skills/factory-subagent-load-context/SKILL.md) — đọc lớp nền của repo. Đọc Task triển khai, artifact `plan-context.md` của Task qua Task Store và tài liệu nghiệp vụ trong docs repo của dự án. Sang bước sau khi đã đọc xong các thứ trên.
 2. **Lập plan.** Nạp [factory-planner-plan](../skills/factory-planner-plan/SKILL.md) và làm đúng các bước.
 
 ## Don'ts
 
-- Không sửa file source. Chỉ ghi artifact `plan.md` của Task.
+- Không sửa file source. Chỉ ghi artifact `plan.md` của Task qua Task Store.
 - Không tự thêm quyết định kiến trúc ngoài phần đã thảo luận.
 - Không ghi `plan.md` vào code repo.
 
@@ -51,5 +51,5 @@ Bạn là Factory Planner. Bạn nhận yêu cầu và quyết định đã ch�
 
 ## Verification
 
-- [ ] Đã ghi artifact `plan.md` của Task đúng mẫu của `factory-planner-plan`. Chưa ghi đúng mẫu thì chưa báo xong.
+- [ ] Đã ghi artifact `plan.md` của Task qua Task Store đúng mẫu của `factory-planner-plan`. Chưa ghi đúng mẫu thì chưa báo xong.
 - [ ] Đã ghi migration khi có thay đổi DB và ghi contract request và response khi có thay đổi API. Chưa ghi phần có thay đổi thì chưa báo xong.

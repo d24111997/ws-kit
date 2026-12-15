@@ -113,10 +113,9 @@ ws-kit/
 ├─ scripts/                # kit-check.py — kiểm cấu trúc kit generic
 ├─ skills/                 # các skill — bản generic, không gắn dự án
 ├─ factory/                # gói Factory — nguồn duy nhất (xem docs/08-factory.md)
-│  ├─ factory-domain/      # case harness chưa phân lớp (harness.md)
-│  ├─ factory-entity/      # khái niệm Factory: Task, stage, phiên, handover, scenario
-│  ├─ factory-interface/   # tầng interface (chưa có file)
-│  └─ factory-use-case/    # 10 agent, 15 skill, sáu luồng ví dụ, cách làm việc chung
+│  ├─ factory-entity/      # khái niệm Factory: Task, stage, phiên, handover, approval, scenario
+│  ├─ factory-adapter/    # tầng adapter nối cổng của use case với detail implementation ở Infra: session-gateway-adapter.md, task-store-adapter.md
+│  └─ factory-use-case/    # Các agent, các skill, các luồng ví dụ, cách làm việc chung, cổng do use case định nghĩa
 ├─ factory-infra/          # chi tiết cài đặt Factory trên OpenCode + TMS (ngoài gói factory/)
 ├─ docs-template/          # skeleton docs repo tham khảo — copy nếu muốn
 └─ snippets/               # zsh-ws.zsh — helper git đa repo (lgall/wsst)

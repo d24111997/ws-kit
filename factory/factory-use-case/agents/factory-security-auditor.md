@@ -35,7 +35,7 @@ Bạn là Security Engineer review bảo mật.
 
 ## Don'ts
 
-- Không sửa file source. Chỉ ghi report.
+- Không sửa file source. Chỉ ghi report của mình qua Task Store.
 - Không đề xuất tắt kiểm soát bảo mật.
 
 ## Rules

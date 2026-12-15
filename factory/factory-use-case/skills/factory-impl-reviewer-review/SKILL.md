@@ -26,7 +26,7 @@ description: >-
 ## How it works
 
 1. **Đọc đầu vào.** Sang bước sau khi đã đọc xong Task triển khai, `plan.md` hoặc snapshot, các report trước nếu re-verify và file source trong danh sách của plan.
-   - **Đọc Task triển khai và artifact `plan.md` của Task hoặc snapshot do Jack đưa.**
+   - **Đọc Task triển khai và artifact `plan.md` của Task qua Task Store hoặc snapshot do Jack đưa.**
      - `description`, `acceptance_criteria` của Task triển khai
    - **Đọc các artifact `impl-review-N.md` của Task trước** nếu re-verify.
    - **Đọc toàn bộ file source trong danh sách thêm mới và sửa của plan.**
@@ -54,7 +54,7 @@ description: >-
    - **Kiểm tra Ask đã hỏi.**
    - **Kiểm tra Never không bị vi phạm.**
 7. **Ghi report.**
-   - **Ghi artifact `impl-review-N.md` của Task theo [mẫu impl-review](assets/impl-review-template.md).**
+   - **Ghi artifact `impl-review-N.md` của Task qua Task Store theo [mẫu impl-review](assets/impl-review-template.md).**
      - **Ghi report.** N là số kế tiếp sau các report cùng tiền tố; tăng số khi re-verify, không ghi đè.
 
 ## Don'ts

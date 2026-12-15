@@ -8,6 +8,8 @@
 >
 > Script đọc và ghi artifact `subagent-registry.json` của task qua REST TMS.
 
+Script là cài đặt cụ thể ở binding này cho nhóm thao tác lượt chạy test của [Task Store Adapter](../factory/factory-adapter/task-store-adapter.md). Adapter ở Factory chỉ yêu cầu chuyển đổi qua lại và giữ các định danh do store cấp; cách lập mã nội dung, đối chiếu phạm vi bao phủ và cách ghi lượt nằm ở script này.
+
 ### 1. Nơi ghi
 
 Registry của task là **artifact `subagent-registry.json` trên task TMS** — đúng một artifact cho một task, không có file registry thứ hai, không có bản trong doc repo. Hai nhánh độc lập: `subagents` (session để resume — **chỉ Jack ghi**, bằng `artifact_put`) và `test` (tham số + lịch sử chạy test — **mọi persona ghi** qua script, REST).
