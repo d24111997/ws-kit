@@ -10,7 +10,7 @@ description: >-
 
 - Dùng khi Jack cần spawn subagent lần đầu trong phiên triển khai: một phiên subagent mới cho một persona.
 - Không dùng khi mở phiên cho `assignee` của Task (dùng `factory-ori-open-primary-session` thay vào đó).
-- Không dùng khi khôi phục phiên đã lưu (dùng `factory-session-resume` thay vào đó).
+- Không dùng khi khôi phục phiên đã lưu (dùng `factory-jack-resume-sub-session` thay vào đó).
 
 ## Input
 

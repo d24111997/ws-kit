@@ -18,7 +18,7 @@ description: >-
 - `repo`, `branch`, `base` đã chốt với Master.
 - [Cách làm việc chung](../../references/workflow.md) — các bước chạy stage, bàn giao, đóng Task.
 - [factory-jack-open-sub-session](../factory-jack-open-sub-session/SKILL.md) — spawn subagent lần đầu và ghi `session_id` vào bản ghi phiên của Task.
-- [factory-session-resume](../factory-session-resume/SKILL.md) — khôi phục đúng phiên subagent đã lưu khi làm tiếp.
+- [factory-jack-resume-sub-session](../factory-jack-resume-sub-session/SKILL.md) — khôi phục đúng phiên subagent đã lưu khi làm tiếp.
 
 ## Output
 
