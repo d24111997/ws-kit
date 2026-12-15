@@ -2,7 +2,20 @@
 
 Tài liệu cài đặt của binding đang dùng, gồm hai phần: Task giữ ở đâu trong kho Task, và ORI mở phiên qua Adapter OpenCode như thế nào.
 
-Khái niệm không đổi ở đây: mô tả Factory nằm trong [factory-entity](../factory/factory-entity/README.md); port Session Gateway nằm ở [session-gateway](../factory/factory-use-case/ports/session-gateway.md); adapter nằm ở [session-gateway-adapter](../factory/factory-adapter/session-gateway-adapter.md).
+Khái niệm không đổi ở đây: mô tả Factory nằm trong [factory-entity](../factory/factory-entity/README.md); port Session Gateway nằm ở [session-gateway](../factory/factory-use-case/ports/session-gateway.md); adapter nằm ở [session-gateway-adapter](../factory/factory-adapter/session-gateway-adapter.md). Port Task Store nằm ở [task-store](../factory/factory-use-case/ports/task-store.md); adapter nằm ở [task-store-adapter](../factory/factory-adapter/task-store-adapter.md).
+
+### Adapter cụ thể của binding này
+
+Binding này cài đặt các thao tác của hai port như sau. Ánh xạ trường cụ thể của từng cài đặt nằm ở các phần dưới đây và ở hai file registry.
+
+| Thao tác của port | Cài đặt cụ thể ở binding này |
+|---|---|
+| Đọc Task, tạo Task, sửa một trường của Task | Lệnh TMS ở mục Đọc và ghi bằng lệnh TMS |
+| Ghi và đọc quyết định của Task | Lệnh TMS ở mục Đọc và ghi bằng lệnh TMS |
+| Ghi, đọc và liệt kê artifact của Task | Lệnh artifact của TMS ở bảng Ánh xạ các trường sang TMS |
+| Kiểm trùng, ghi và đọc lượt chạy test | Script `registry` qua artifact `subagent-registry.json`; luật đầy đủ ở [test-registry](test-registry.md). Script tự tính mã nội dung từ nội dung thật khi kiểm trùng và khi ghi. |
+| Mở phiên mới | Script `factory-infra/factory-opencode-open.py` ở Phần 2 |
+| Khôi phục phiên | Tool `subagent` của Harness với đúng `session_id` đã lưu; xem mục Resume phiên ở Phần 2 |
 
 ## Phần 1 — Dữ liệu: nối Task sang kho Task
 
@@ -91,7 +104,7 @@ Ba điều binding cần nhớ:
 
 Phần này dùng cho ORI trong lượt mở phiên khi Harness là OpenCode. Đây không phải tài liệu OpenCode chung.
 
-ORI không gọi OpenCode trực tiếp. ORI gọi Adapter `factory-infra/factory-opencode-open.py`. Adapter làm ba năng lực trong một lần gọi: mở phiên (`open`), lấy Session ID (`identify`) và đọc metadata (`inspect`). Năng lực thứ tư `resume-session` dùng ở phiên Jack — xem mục Resume phiên bên dưới.
+ORI không gọi OpenCode trực tiếp. ORI gọi script `factory-infra/factory-opencode-open.py`, là cài đặt cụ thể của Session Gateway Adapter cho thao tác mở phiên mới. Script làm ba năng lực trong một lần gọi: mở phiên (`open`), lấy Session ID (`identify`) và đọc metadata (`inspect`). Thao tác khôi phục phiên dùng ở phiên Jack có cài đặt cụ thể khác — xem mục Resume phiên bên dưới.
 
 ### Chính sách mở phiên
 
