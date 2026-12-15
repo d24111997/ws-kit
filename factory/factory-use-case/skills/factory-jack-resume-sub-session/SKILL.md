@@ -28,7 +28,7 @@ description: >-
 ## How it works
 
 1. **Xác định việc khôi phục phiên.** Xác nhận việc cần làm là khôi phục đúng phiên đã lưu của Task, không phải mở phiên mới. Sang bước sau khi đã xác định việc khôi phục phiên.
-2. **Khôi phục phiên đã lưu.** Lấy `session_id` từ bản ghi phiên của Task. Đưa đúng `session_id` đó qua Session Gateway (thao tác `resume_session`) để khôi phục đúng phiên. Sang bước sau khi đã khôi phục đúng phiên có `session_id` đã lưu.
+2. **Khôi phục phiên đã lưu.** Lấy `session_id` từ bản ghi phiên của Task. Đưa đúng `session_id` đó qua Session Gateway (thao tác `resume_session`) để khôi phục đúng phiên.
 
 ## Don'ts
 
