@@ -6,6 +6,7 @@ Adapter này cài đặt port [Task Store](../factory-use-case/ports/task-store.
 
 | Việc adapter làm | Đầu ra cho use case |
 |---|---|
+| Chuyển đổi dữ liệu hai chiều giữa use case và nơi lưu ngoài, đổi các trường của Entity sang dạng lưu ngoài và đổi lại | Mọi thao tác của port đều nhận và trả dữ liệu đúng các trường của Entity |
 | Đọc Task theo mã | Task với các trường của Task |
 | Tạo Task | Task đã tạo kèm mã Task do store cấp |
 | Sửa một trường của Task | Task sau khi sửa |
